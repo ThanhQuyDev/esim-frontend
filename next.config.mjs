@@ -13,7 +13,12 @@ const nextConfig = {
   // Without this the only working link carried an /api/ segment in front of
   // customers.
   async rewrites() {
-    return [{ source: "/go/:code", destination: "/api/go/:code" }];
+    return [
+      { source: "/go/:code", destination: "/api/go/:code" },
+      // Partner API reference: a static page in public/api-docs. The path
+      // starts with "api", so the i18n middleware leaves it alone.
+      { source: "/api-docs", destination: "/api-docs/index.html" },
+    ];
   },
   // The HTML sitemap lives at /sitemap and /en/sitemap; the .html addresses
   // answered with the home page, a duplicate (vande-2011 #045, spec 10.3).

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tài liệu API đối tác · esim.vn</title>
+  <meta name="description" content="Tài liệu tích hợp API đối tác esim.vn: bảng giá đại lý, đặt eSIM, QR, topup, webhook và sandbox." />
+  <!-- Tài liệu gửi đối tác đã được duyệt; chưa đưa lên công cụ tìm kiếm. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/api-docs/docs.css?v=1" />
+  <script>
+    // Đặt giao diện sáng / tối trước khi vẽ trang để khỏi nháy.
+    (function () {
+      try {
+        var t = localStorage.getItem('esim-docs-theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        if (localStorage.getItem('esim-docs-layout') === 'single') document.documentElement.classList.add('single');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Mở mục lục">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <a class="brand" href="/" title="esim.vn">
+        <img src="/logo.svg" alt="esim.vn" height="26" />
+      </a>
+      <span class="brand-sub">Tài liệu API đối tác</span>
+      <div class="spacer"></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="search" type="search" placeholder="Tìm lệnh, trường, mã lỗi…" autocomplete="off" />
+        <kbd>/</kbd>
+      </label>
+      <button class="btn-primary" id="postmanBtn" title="Tải bộ lệnh để nhập vào Postman">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Postman collection
+      </button>
+    </div>
+    <div class="topbar-row controls">
+      <label class="ctl">
+        <span>Môi trường</span>
+        <select id="envSel">
+          <option value="live">Chính thức (esk_live_)</option>
+          <option value="test">Sandbox (esk_test_)</option>
+        </select>
+      </label>
+      <label class="ctl layout-ctl">
+        <span>Bố cục</span>
+        <select id="layoutSel">
+          <option value="double">Hai cột</option>
+          <option value="single">Một cột</option>
+        </select>
+      </label>
+      <label class="ctl">
+        <span>Ngôn ngữ</span>
+        <select id="langSel">
+          <option value="curl">cURL</option>
+          <option value="node">Node.js</option>
+          <option value="php">PHP</option>
+          <option value="python">Python</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <span class="base-url" title="Base URL"><code id="baseUrl"></code></span>
+      <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng / tối" title="Sáng / tối">
+        <svg class="moon" viewBox="0 0 24 24" width="18" height="18"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" fill="currentColor"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Mục lục"></nav>
+    <div class="backdrop" id="backdrop"></div>
+    <main class="content" id="content">
+      <noscript><p style="padding:24px">Trang tài liệu cần bật JavaScript.</p></noscript>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/api-docs/data.js?v=1"></script>
+  <script src="/api-docs/app.js?v=1"></script>
+</body>
+</html>
