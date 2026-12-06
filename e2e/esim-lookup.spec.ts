@@ -87,8 +87,24 @@ test("shows the form and rejects a malformed ICCID without calling the API", asy
   await page.getByTestId("lookup-iccid-input").fill("12345");
   await page.getByTestId("lookup-submit").click();
 
-  await expect(page.getByTestId("lookup-error")).toContainText("18–22");
+  await expect(page.getByTestId("lookup-error")).toContainText("16–22");
   expect(called).toBe(false);
+});
+
+// vande-0612 #011 — MicroEsim ICCIDs have 16 digits.
+test("a 16-digit MicroEsim ICCID is looked up", async ({ page }) => {
+  let sent: unknown = null;
+  await page.route(`${API_BASE}/api/v1/esims/lookup/token`, (route) => {
+    sent = route.request().postDataJSON();
+    return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ message: "esimNotFound" }) });
+  });
+
+  await openForm(page);
+  await page.getByTestId("lookup-iccid-input").fill("8986000012345678");
+  await page.getByTestId("lookup-submit").click();
+
+  await expect.poll(() => sent).toEqual({ iccid: "8986000012345678" });
+  await expect(page.getByTestId("lookup-error")).not.toContainText("16–22");
 });
 
 test("an unknown ICCID says so instead of failing silently", async ({ page }) => {

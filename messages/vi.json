@@ -1753,12 +1753,12 @@
       "label": "Mã ICCID",
       "placeholder": "Ví dụ: 8901234567890123456",
       "submit": "Tra cứu",
-      "hint": "ICCID gồm 18–22 chữ số, nằm trong email chúng tôi gửi kèm eSIM.",
+      "hint": "ICCID gồm 16–22 chữ số, nằm trong email chúng tôi gửi kèm eSIM.",
       "another": "Tra cứu thêm eSIM"
     },
     "loading": "Đang tải dữ liệu eSIM...",
     "errors": {
-      "invalid": "ICCID không hợp lệ — vui lòng nhập 18–22 chữ số.",
+      "invalid": "ICCID không hợp lệ — vui lòng nhập 16–22 chữ số.",
       "notFound": "Không tìm thấy eSIM với mã ICCID này.",
       "tokenInvalid": "Link tra cứu không còn hợp lệ. Vui lòng nhập lại ICCID.",
       "generic": "Không tra cứu được lúc này, vui lòng thử lại sau."

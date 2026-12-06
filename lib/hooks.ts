@@ -1729,7 +1729,7 @@ export async function fetchEsimLookupToken(
     return { ok: false, reason: "error" };
   }
   if (res.status === 404) return { ok: false, reason: "notFound" };
-  // The DTO rejects anything that is not 18–22 digits (422 from the global
+  // The DTO rejects anything that is not 16–22 digits (422 from the global
   // validation pipe, 400 from some proxies).
   if (res.status === 422 || res.status === 400) {
     return { ok: false, reason: "invalid" };

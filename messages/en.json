@@ -1753,12 +1753,12 @@
       "label": "ICCID",
       "placeholder": "e.g. 8901234567890123456",
       "submit": "Check",
-      "hint": "The ICCID is 18–22 digits and is in the email we sent with your eSIM.",
+      "hint": "The ICCID is 16–22 digits and is in the email we sent with your eSIM.",
       "another": "Look up another eSIM"
     },
     "loading": "Loading eSIM data...",
     "errors": {
-      "invalid": "That ICCID doesn't look right — please enter 18–22 digits.",
+      "invalid": "That ICCID doesn't look right — please enter 16–22 digits.",
       "notFound": "No eSIM found for that ICCID.",
       "tokenInvalid": "This lookup link is no longer valid. Please enter the ICCID again.",
       "generic": "We couldn't run the lookup just now, please try again later."

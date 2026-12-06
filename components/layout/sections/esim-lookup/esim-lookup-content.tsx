@@ -55,7 +55,7 @@ export function EsimLookupContent({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = iccid.replace(/[\s-]/g, "");
-    if (!/^[0-9]{18,22}$/.test(cleaned)) {
+    if (!/^[0-9]{16,22}$/.test(cleaned)) {
       setFormError(dict.errors.invalid);
       return;
     }
