@@ -237,17 +237,8 @@ export function RgMobile({ p, label, lang, breadcrumb }: Props) {
                   <Ic name="ic-chev-right" w={12} />
                 </span>
               </button>
-              {p.strike > 0 && (
-                  // One block, so the badge never wraps away from its price.
-                  <span style={{ display: "inline-flex", alignItems: "baseline", gap: "inherit", whiteSpace: "nowrap" }}>
-                    <s className="price-old" id="priceOld">
-                      {vnd(p.strike)}
-                    </s>
-                    <span className="price-off" id="priceOff">
-                      -{p.strikeOffPercent}%
-                    </span>
-                  </span>
-                )}
+                {/* With a voucher the design shows the price after it only; the struck-out
+                    price and its percent are in the price details (vande-0612 #002). */}
             </div>
           )}{" "}
           <div className="daily-row">
