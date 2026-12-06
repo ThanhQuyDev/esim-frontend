@@ -318,3 +318,10 @@ test.describe("Price after voucher on the plan page", () => {
     await expect(line(page)).toContainText("20% off");
   });
 });
+
+// vande-0612 #001: visitors get `usedUp` instead of the usage counts.
+test("a code the API marks used up is not advertised", () => {
+  const c = { code: "HELLOESIM", discountPercent: 10, isActive: true, isPublic: true };
+  expect(isPubliclyOfferable({ ...c, usedUp: true })).toBe(false);
+  expect(isPubliclyOfferable({ ...c, usedUp: false })).toBe(true);
+});

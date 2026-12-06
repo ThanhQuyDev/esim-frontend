@@ -23,6 +23,8 @@ export interface VoucherCandidate {
   minOrderAmount?: number | null;
   maxUsage?: number | null;
   usageCount?: number | null;
+  /** Set by the API for visitors in place of the two counts above (vande-0612 #001). */
+  usedUp?: boolean;
   expiresAt?: string | null;
   isActive?: boolean;
   deletedAt?: string | null;
@@ -74,6 +76,9 @@ export function isPubliclyOfferable(
       : Number(coupon.discountPercent) > 0;
   if (!hasValue) return false;
   if (coupon.expiresAt && new Date(coupon.expiresAt) <= now) return false;
+  // The API no longer tells visitors how often a code was used, only whether
+  // it has run out (vande-0612 #001).
+  if (coupon.usedUp) return false;
   if (
     coupon.maxUsage != null &&
     Number(coupon.usageCount ?? 0) >= Number(coupon.maxUsage)
