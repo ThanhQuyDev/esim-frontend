@@ -414,9 +414,10 @@ export function AffiliateRegisterForm({
                       key={option.value}
                       className={cn(
                         "flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition",
+                        // Light grey so the three choices stand out (vande-0612 #015).
                         field.value === option.value
-                          ? "border-primary bg-primary/5"
-                          : "border-gray-200 hover:border-gray-300"
+                          ? "border-primary bg-gray-100 ring-1 ring-primary"
+                          : "border-gray-200 bg-gray-100 hover:border-gray-300"
                       )}
                     >
                       <input

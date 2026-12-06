@@ -305,3 +305,32 @@ test("still confirms the application when the documents fail to upload", async (
   });
   await expect(page.getByTestId("affiliate-register-upload-warning")).toBeVisible();
 });
+
+// vande-0612 #015 — the page is for every kind of partner, not affiliates only.
+for (const c of [
+  {
+    path: PAGE,
+    h1: "Đăng ký đối tác esim.vn",
+    lead: "Chọn hình thức hợp tác phù hợp: giới thiệu eSIM nhận hoa hồng, mua giá sỉ để phân phối hoặc tích hợp API. Điền hồ sơ bên dưới, esim.vn sẽ duyệt và gửi kết quả qua email.",
+    crumb: "Đăng ký đối tác",
+  },
+  {
+    path: "/en/partner-register",
+    h1: "Become an esim.vn partner",
+    lead: "Choose the partnership that fits you: refer eSIMs and earn commission, buy wholesale to resell, or integrate via API. Fill in the form below and we’ll email you the result.",
+    crumb: "Become a partner",
+  },
+]) {
+  test(`speaks to every partner: ${c.path}`, async ({ page }) => {
+    await page.goto(c.path);
+    await expect(page.locator("h1")).toHaveText(c.h1);
+    await expect(page.getByText(c.lead, { exact: true })).toBeVisible();
+    await expect(page.locator("nav[aria-label] li").last()).toContainText(c.crumb);
+    // The three partnership choices sit on light grey (bg-gray-100).
+    await expect(page.getByTestId("partner-kind-kol").locator("xpath=..")).toHaveCSS(
+      "background-color",
+      /rgb\(243, 244, 246\)|oklch\(0\.967/
+    );
+    await page.screenshot({ path: `test-results/partner-register-${c.h1.startsWith("B") ? "en" : "vi"}.png`, fullPage: false });
+  });
+}

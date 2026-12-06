@@ -1917,9 +1917,9 @@
     "viewPlans": "Xem gói"
   },
   "affiliateRegister": {
-    "breadcrumb": "Đăng ký Affiliate",
-    "pageTitle": "Đăng ký chương trình Affiliate",
-    "pageSubtitle": "Giới thiệu eSIM esim.vn tới người theo dõi của bạn và nhận hoa hồng trên mỗi đơn hàng hợp lệ. Điền hồ sơ bên dưới, đội ngũ của chúng tôi sẽ duyệt và gửi kết quả qua email.",
+    "breadcrumb": "Đăng ký đối tác",
+    "pageTitle": "Đăng ký đối tác esim.vn",
+    "pageSubtitle": "Chọn hình thức hợp tác phù hợp: giới thiệu eSIM nhận hoa hồng, mua giá sỉ để phân phối hoặc tích hợp API. Điền hồ sơ bên dưới, esim.vn sẽ duyệt và gửi kết quả qua email.",
     "sectionAccount": "Thông tin đối tác",
     "sectionAccountHelp": "Đây cũng là tài khoản bạn dùng để đăng nhập theo dõi đơn hàng và hoa hồng sau khi được duyệt.",
     "sectionChannel": "Kênh giới thiệu",

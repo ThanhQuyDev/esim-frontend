@@ -1878,9 +1878,9 @@
     "viewPlans": "View plans"
   },
   "affiliateRegister": {
-    "breadcrumb": "Affiliate sign-up",
-    "pageTitle": "Join the esim.vn affiliate programme",
-    "pageSubtitle": "Recommend esim.vn to your audience and earn a commission on every valid order. Fill in the form below — we review each application and email you the result.",
+    "breadcrumb": "Become a partner",
+    "pageTitle": "Become an esim.vn partner",
+    "pageSubtitle": "Choose the partnership that fits you: refer eSIMs and earn commission, buy wholesale to resell, or integrate via API. Fill in the form below and we’ll email you the result.",
     "sectionAccount": "Your details",
     "sectionAccountHelp": "These also become the account you sign in with to follow your orders and commission once you are approved.",
     "sectionChannel": "Where you will promote",
