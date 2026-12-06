@@ -185,7 +185,9 @@ export function useRegionPurchase(
   // ── trip length first (vande #089, "Chọn số ngày trước") ──
   // The visitor says how long the trip is; the plans shown are those sold for
   // it (vande-0411 #063). Days the destination does not sell snap to one it does.
-  const sold = useMemo(() => soldDays({ ...plans, localEsim: [] }), [plans]);
+  // The Viettel eSIMs count too: their 360-day plan was clamped to the longest
+  // travel plan, 30 days (vande-0612 #009).
+  const sold = useMemo(() => soldDays(plans), [plans]);
   const [days, setDaysRaw] = useState(7);
   const [warning, setWarning] = useState<DaysWarning | null>(null);
   useEffect(() => {
