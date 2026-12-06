@@ -81,6 +81,14 @@ const TRACKING_NOTICE = {
   },
 } as const;
 
+/**
+ * Hidden for now (vande-0612 #016): it told every customer how partners are
+ * paid. The click is still recorded and confirmed exactly as before; set
+ * NEXT_PUBLIC_PARTNER_TRACKING_NOTICE=on to show the notice again.
+ */
+export const SHOW_TRACKING_NOTICE =
+  process.env.NEXT_PUBLIC_PARTNER_TRACKING_NOTICE === "on";
+
 function TrackingNotice({ onClose }: { onClose: () => void }) {
   const locale = useLocale() === "en" ? "en" : "vi";
   const copy = TRACKING_NOTICE[locale];
@@ -123,7 +131,7 @@ export function PartnerClickCapture() {
     // this visit came through a partner's link (vande-0411 #052).
     captureTrafficSignals();
     if (!clickPending()) return;
-    setShowNotice(true);
+    if (SHOW_TRACKING_NOTICE) setShowNotice(true);
     return confirmWhenShown();
   }, []);
 
