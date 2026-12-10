@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 
 interface Review {
   name?: string;
@@ -39,9 +39,9 @@ function RatingStars({ rating }: { rating: number }) {
 }
 
 /** User review card (Trustpilot / YouTube) */
-function UserReviewCard({ review }: { review: Review }) {
+function UserReviewCard({ review, wide = false }: { review: Review; wide?: boolean }) {
   return (
-    <div className="grid grid-rows-[min-content_1fr_min-content] gap-4 p-6 content-start bg-white rounded-sm">
+    <div className={`grid grid-rows-[min-content_1fr_min-content] gap-4 p-6 content-start bg-white rounded-sm${wide ? " w-full" : ""}`}>
       <div className="flex flex-row gap-4 items-center justify-between">
         <div className="flex flex-row gap-2 items-center">
           {review.name && (
@@ -58,7 +58,7 @@ function UserReviewCard({ review }: { review: Review }) {
 }
 
 function ReviewCard({ review }: { review: Review }) {
-  return <UserReviewCard review={review} />;
+  return <UserReviewCard review={review} wide />;
 }
 
 /** Chevron left icon */
@@ -95,6 +95,25 @@ export function TestimonialsSection({ dict }: TestimonialsSectionProps) {
     setCurrentSlide((prev) => (prev === totalSlides - 1 ? 0 : prev + 1));
   }, [totalSlides]);
 
+  // A finger swipe on the card turns the slide, not only the arrows
+  // (vande-0612 #046 M33). Vertical moves still scroll the page.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0) goToNext();
+    else goToPrev();
+  };
+
   return (
     <div
       data-section="Testimonials"
@@ -106,7 +125,9 @@ export function TestimonialsSection({ dict }: TestimonialsSectionProps) {
       </div>
       <div className="relative px-4">
         <div className="py-16">
-          <div className="mx-4 sm:mx-auto">
+          {/* Phones: the white card reaches the page's usual 16px margin, as on
+              Saily, instead of 32px (vande-0612 #046 M33). */}
+          <div className="sm:mx-auto">
             <div className="container mx-auto">
               <div className="h-full w-full flex flex-col gap-y-10">
                 {/* Header */}
@@ -128,7 +149,12 @@ export function TestimonialsSection({ dict }: TestimonialsSectionProps) {
                   <div>
                     {/* Mobile: Carousel */}
                     <div className="md:hidden">
-                      <div className="relative w-full mx-auto overflow-hidden">
+                      <div
+                        className="relative w-full mx-auto overflow-hidden touch-pan-y"
+                        data-testid="testimonials-track"
+                        onTouchStart={onTouchStart}
+                        onTouchEnd={onTouchEnd}
+                      >
                         <div
                           className="flex transition-transform duration-300"
                           style={{ transform: `translateX(-${currentSlide * 100}%)` }}
