@@ -15,7 +15,7 @@ import {
 } from "./category-config";
 import { ArticleFooter } from "./article-footer";
 import { ArticleToc, processArticleContent } from "./article-toc";
-import { HelpCenterSearchBox } from "./help-center-search-box";
+import { HelpHeaderToc } from "./header-toc";
 import { ScrollToTop } from "./scroll-to-top";
 import { groupHelpArticles, HELP_CATEGORY_PREVIEW } from "@/lib/help-listing";
 
@@ -204,12 +204,7 @@ export function DetailContent({
 
   return (
     <main role="main">
-      {/* Search box with live results, same as the rest of the help centre (#074) */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="container mx-auto px-4 sm:px-0 py-3">
-          <HelpCenterSearchBox lang={lang} className="max-w-lg" />
-        </div>
-      </div>
+      {/* Search now opens from the magnifier in the header (vande-0612 #046 C23). */}
 
 
       {/* Breadcrumb (Style 2.9) — merged: Trang chủ > Trung tâm trợ giúp > ... */}
@@ -278,9 +273,10 @@ export function DetailContent({
               aria-label={lang === "vi" ? "Danh mục trợ giúp" : "Help categories"}
               className="sticky top-[120px] mt-10 max-h-[calc(100vh-150px)] overflow-y-auto rounded-2xl border border-[#E5E7EB] p-4"
             >
-              <h2 className="mb-3 px-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
+              {/* Not a heading: an <h2> here came before the page's <h1> (vande-0612 #046 C23). */}
+              <p className="mb-3 px-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
                 {lang === "vi" ? "Danh mục" : "Categories"}
-              </h2>
+              </p>
               <ul className="m-0 list-none space-y-1 p-0">
                 {Object.entries(grouped).map(([catKey, parents]) => {
                   const categoryExpanded = expandedCategories.has(catKey);
@@ -419,12 +415,9 @@ export function DetailContent({
                     { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" }
                   )}
                 </div>
-                {/* Mobile TOC — visible only below lg, desktop uses right sidebar */}
-                {articleProcessed.headings.length > 0 && (
-                  <div className="lg:hidden mb-8">
-                    <ArticleToc headings={articleProcessed.headings} lang={lang} />
-                  </div>
-                )}
+                {/* Below lg the TOC sits in the page header, so it stays usable
+                    while scrolling (vande-0612 #046 C23); desktop uses the right sidebar. */}
+                <HelpHeaderToc headings={articleProcessed.headings} lang={lang} />
                 {/* Rich Text Content (Bug 2.4: full formatting with prose) */}
                 <div
                   className="article-body hc-article-body prose prose-sm max-w-[800px]
@@ -449,7 +442,7 @@ export function DetailContent({
             ) : /* === LEVEL 2: Parent section with article list === */
             parent ? (
               <div className="my-10">
-                <h1 className="text-[1.8rem] md:text-4xl font-medium mb-8">
+                <h1 className="text-[1.875rem] md:text-4xl font-medium mb-8">
                   {getParentLabel(parent, lang)}
                 </h1>
                 <ul className="list-none p-0 m-0">
@@ -481,7 +474,7 @@ export function DetailContent({
               /* === LEVEL 1: Category overview with all sections === */
               <div>
                 <div className="mb-10">
-                  <h1 className="mt-10 text-[1.8rem] sm:text-2xl md:text-4xl font-medium">
+                  <h1 className="mt-10 text-[1.875rem] md:text-4xl font-medium">
                     {getCategoryLabel(category, lang)}
                   </h1>
                 </div>

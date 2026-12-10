@@ -7,7 +7,6 @@ import type { HelpCenterArticle } from "@/lib/api";
 import { ScrollToTop } from "./scroll-to-top";
 import { localizedHref } from "@/lib/route-mapping";
 import { helpCenterArticleSlug as getArticleSlug } from "@/lib/help-center-search";
-import { HelpCenterSearchBox } from "./help-center-search-box";
 import { getCategoryLabel, getParentLabel, toLocalizedCategorySlug, toLocalizedParentSlug } from "./category-config";
 
 const API_BASE_URL =
@@ -79,13 +78,6 @@ export function CategoriesContent({ lang }: CategoriesContentProps) {
   if (selectedArticle) {
     return (
       <main role="main" className="min-h-screen bg-gray-50">
-        {/* Search Box */}
-        <div className="bg-white border-b border-gray-200">
-          <div className="container mx-auto py-3">
-            <HelpCenterSearchBox lang={lang} className="max-w-lg" />
-          </div>
-        </div>
-
         {/* Breadcrumb */}
         <div className="bg-gray-100">
           <div className="container mx-auto">
@@ -149,13 +141,6 @@ export function CategoriesContent({ lang }: CategoriesContentProps) {
 
   return (
     <main role="main" className="min-h-screen bg-gray-50">
-      {/* Search Box */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="container mx-auto py-3">
-          <HelpCenterSearchBox lang={lang} className="max-w-lg" />
-        </div>
-      </div>
-
       {/* Breadcrumb */}
       <div className="bg-gray-100">
         <div className="container mx-auto px-4 sm:px-0">

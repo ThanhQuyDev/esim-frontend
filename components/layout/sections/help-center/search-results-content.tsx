@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { HelpCenterArticle } from "@/lib/api";
 import { localizedHref } from "@/lib/route-mapping";
-import { HelpCenterSearchBox } from "./help-center-search-box";
 import { getCategoryLabel, getParentLabel, toLocalizedCategorySlug, toLocalizedParentSlug } from "./category-config";
 import { ScrollToTop } from "./scroll-to-top";
 
@@ -125,13 +124,7 @@ export function SearchResultsContent({ lang }: SearchResultsContentProps) {
 
   return (
     <main role="main">
-      {/* Mobile search bar — visible only on mobile, below breadcrumb */}
-      <div className="xl:hidden bg-white border-b border-gray-200">
-        <div className="container mx-auto px-4 py-3">
-          {/* Same live-results box as everywhere else in the help centre (#074) */}
-          <HelpCenterSearchBox lang={lang} initialQuery={query} />
-        </div>
-      </div>
+      {/* Search opens from the magnifier in the header (vande-0612 #046 C23). */}
 
       {/* Main content */}
       <div className="container mx-auto px-4 sm:px-0">

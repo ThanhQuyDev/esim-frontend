@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { usePathname as useIntlPathname } from "@/i18n/navigation";
 import Link from "next/link";
 import { Menu, X, Search, Globe, ChevronDown } from "lucide-react";
@@ -9,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/icons/brand-logo";
 import { localizedHref } from "@/lib/route-mapping";
 import type { Locale } from "@/lib/i18n-config";
+import { HelpCenterSearchBox } from "@/components/layout/sections/help-center/help-center-search-box";
 
 interface HelpCenterNavbarProps {
     lang: Locale;
@@ -26,15 +26,13 @@ interface HelpCenterNavbarProps {
  *  - Language switcher integrated into the menu
  */
 export function HelpCenterNavbar({ lang }: HelpCenterNavbarProps) {
-    const router = useRouter();
     const intlPathname = useIntlPathname();
     const [isOpen, setIsOpen] = useState(false);
-    const [query, setQuery] = useState("");
+    const [searchOpen, setSearchOpen] = useState(false);
     const [hasScrolled, setHasScrolled] = useState(false);
 
     const isVi = lang === "vi";
     const helpCenterHome = localizedHref(lang, "help-center");
-    const helpCenterSearch = localizedHref(lang, "help-center/search");
     const homeHref = localizedHref(lang, "/");
 
     // intlPathname (from @/i18n/navigation usePathname) returns the internal
@@ -43,11 +41,16 @@ export function HelpCenterNavbar({ lang }: HelpCenterNavbarProps) {
     // So we only hide the search bar when on the exact help-center root.
     const isHelpCenterHome = intlPathname === "/help-center";
     const showSearch = !isHelpCenterHome;
+    // Article pages put their table of contents in the header on phones.
+    const isArticlePage = intlPathname === "/help-center/[slug]";
 
     // Close mobile menu on Escape (parity with `@keydown.escape="toggle"` in spec)
     useEffect(() => {
         function onKey(e: KeyboardEvent) {
-            if (e.key === "Escape") setIsOpen(false);
+            if (e.key === "Escape") {
+                setIsOpen(false);
+                setSearchOpen(false);
+            }
         }
         document.addEventListener("keydown", onKey);
         return () => document.removeEventListener("keydown", onKey);
@@ -56,6 +59,7 @@ export function HelpCenterNavbar({ lang }: HelpCenterNavbarProps) {
     // Close mobile menu when route changes
     useEffect(() => {
         setIsOpen(false);
+        setSearchOpen(false);
     }, [intlPathname]);
 
     // Track scroll for navbar background transition
@@ -71,16 +75,6 @@ export function HelpCenterNavbar({ lang }: HelpCenterNavbarProps) {
             window.location.href = localizedHref(newLocale, "help-center");
         },
         []
-    );
-
-    const handleSearchSubmit = useCallback(
-        (e: React.FormEvent<HTMLFormElement>) => {
-            e.preventDefault();
-            const trimmed = query.trim();
-            if (!trimmed) return;
-            router.push(`${helpCenterSearch}?q=${encodeURIComponent(trimmed)}`);
-        },
-        [query, router, helpCenterSearch]
     );
 
     const navLinks = [
@@ -134,10 +128,43 @@ export function HelpCenterNavbar({ lang }: HelpCenterNavbarProps) {
                     </Link>
                 </div>
 
+                {/* Phones: an article's table of contents is portalled in here
+                    so it stays at hand while scrolling (vande-0612 #046 C23). */}
+                {isArticlePage && (
+                    <div id="help-header-toc-slot" className="lg:hidden flex-1 min-w-0 flex justify-center px-2" />
+                )}
+
+                {/* Search icon: opens the search box under the header, in place of
+                    the boxes that sat in the header and under the breadcrumb
+                    (vande-0612 #046 C23, like support.saily.com). */}
+                {showSearch && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setSearchOpen((v) => !v);
+                            setIsOpen(false);
+                        }}
+                        data-testid="help-header-search-toggle"
+                        className={cn(
+                            "inline-flex items-center justify-center w-10 h-10 rounded-md transition-colors text-gray-900 hover:bg-gray-100 xl:order-last xl:ml-2",
+                            !isArticlePage && "ml-auto",
+                            searchOpen && "bg-gray-100",
+                        )}
+                        aria-expanded={searchOpen}
+                        aria-controls="help-header-search"
+                        aria-label={isVi ? "Tìm kiếm" : "Search"}
+                    >
+                        {searchOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
+                    </button>
+                )}
+
                 {/* MOBILE: Hamburger toggle */}
                 <button
                     type="button"
-                    onClick={() => setIsOpen((v) => !v)}
+                    onClick={() => {
+                        setIsOpen((v) => !v);
+                        setSearchOpen(false);
+                    }}
                     className="ml-2 inline-flex items-center justify-center w-10 h-10 rounded-md transition-colors xl:hidden text-gray-700 sm:hover:bg-gray-200"
                     aria-expanded={isOpen}
                     aria-controls="help-center-menu"
@@ -163,48 +190,6 @@ export function HelpCenterNavbar({ lang }: HelpCenterNavbarProps) {
                         isOpen ? "max-xl:flex max-xl:opacity-100" : "max-xl:hidden"
                     )}
                 >
-                    {/* SEARCH BAR — hidden on the help-center landing page (its hero already has a search) */}
-                    {showSearch && (
-                        <form
-                            role="search"
-                            onSubmit={handleSearchSubmit}
-                            action={`${helpCenterHome}/search`}
-                            className="flex items-center w-full xl:w-64 xl:mx-4 relative max-xl:px-4 max-xl:py-3 max-xl:border-b max-xl:border-gray-200"
-                        >
-                            <Search
-                                className={cn("absolute left-7 sm:left-3  w-4 h-4 pointer-events-none", "text-gray-400")}
-                                aria-hidden="true"
-                            />
-                            <input
-                                type="text"
-                                name="q"
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder={
-                                    isVi
-                                        ? "Nhập chủ đề, câu hỏi hoặc vấn đề"
-                                        : "Type a topic, question or issue here"
-                                }
-                                aria-label={
-                                    isVi
-                                        ? "Nhập chủ đề, câu hỏi hoặc vấn đề"
-                                        : "Type a topic, question or issue here"
-                                }
-                                className="w-full pl-9 pr-8 py-3 sm:py-1 text-base focus:border-gray-900 rounded-md border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none"
-                            />
-                            {query && (
-                                <button
-                                    type="button"
-                                    onClick={() => setQuery("")}
-                                    className="absolute right-7 top-1/2 -translate-y-1/2 flex items-center justify-center w-5 h-5 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-500 hover:text-gray-700  transition-colors cursor-pointer"
-                                    aria-label={isVi ? "Xóa tìm kiếm" : "Clear search"}
-                                >
-                                    <X className="w-3 h-3" />
-                                </button>
-                            )}
-                        </form>
-                    )}
-
                     {/* LINKS */}
                     {navLinks.map((link) => (
                         <Link
@@ -245,6 +230,17 @@ export function HelpCenterNavbar({ lang }: HelpCenterNavbarProps) {
                     </div>
                 </div>
             </nav>
+            {showSearch && searchOpen && (
+                <div
+                    id="help-header-search"
+                    data-testid="help-header-search"
+                    className="absolute left-0 right-0 top-full bg-white border-t border-gray-200 shadow-[0_0.5rem_1rem_rgba(0,0,0,0.06)]"
+                >
+                    <div className="container mx-auto px-4 sm:px-0 py-3">
+                        <HelpCenterSearchBox lang={lang} className="max-w-2xl mx-auto" autoFocus />
+                    </div>
+                </div>
+            )}
         </header>
     );
 }

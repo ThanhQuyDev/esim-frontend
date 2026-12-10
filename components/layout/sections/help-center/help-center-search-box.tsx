@@ -31,6 +31,8 @@ interface HelpCenterSearchBoxProps {
   /** Pre-fill, used on the results page so the box shows the current query. */
   initialQuery?: string;
   className?: string;
+  /** Put the cursor in the box on mount (the header's drop-down search). */
+  autoFocus?: boolean;
 }
 
 /**
@@ -49,6 +51,7 @@ export function HelpCenterSearchBox({
   variant = "compact",
   initialQuery = "",
   className,
+  autoFocus = false,
 }: HelpCenterSearchBoxProps) {
   const router = useRouter();
   const listboxId = useId();
@@ -202,6 +205,7 @@ export function HelpCenterSearchBox({
           />
           <input
             ref={inputRef}
+            autoFocus={autoFocus}
             type="text"
             role="combobox"
             aria-expanded={showPopup}
@@ -218,7 +222,7 @@ export function HelpCenterSearchBox({
             className={
               isHero
                 ? "w-full h-14 pl-12 pr-12 rounded-full text-base sm:text-[1.125rem] bg-white text-[#1a1a1a] placeholder:text-[#4D5761] border border-[#E5E7EB] shadow-sm hover:border-[#1a1a1a] focus:border-[#1a1a1a] focus:shadow-[inset_0_0_0_1px_#1a1a1a] focus:outline-none transition-colors"
-                : "w-full pl-10 pr-10 py-2.5 rounded-full text-base sm:text-sm border border-gray-300 shadow-sm bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent"
+                : "w-full h-12 pl-10 pr-10 rounded-full text-base bg-white text-[#1a1a1a] placeholder:text-[#4D5761] border border-[#E5E7EB] shadow-sm hover:border-[#1a1a1a] focus:border-[#1a1a1a] focus:shadow-[inset_0_0_0_1px_#1a1a1a] focus:outline-none transition-colors"
             }
             value={query}
             onChange={(e) => {

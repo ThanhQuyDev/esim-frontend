@@ -90,14 +90,23 @@ interface ArticleTocProps {
   /** Raw HTML — will be parsed if headings is not supplied */
   content?: string;
   lang?: string;
+  /** Leave out the "Mục lục" title (the header drop-down has its own). */
+  hideTitle?: boolean;
+  /** Start with every heading shown. */
+  defaultExpanded?: boolean;
+  /** Called after a heading is picked, e.g. to close the drop-down. */
+  onNavigate?: () => void;
 }
 
 export function ArticleToc({
   headings: headingsProp,
   content,
   lang = routing.defaultLocale,
+  hideTitle = false,
+  defaultExpanded = false,
+  onNavigate,
 }: ArticleTocProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [activeId, setActiveId] = useState<string>("");
 
   const headings = useMemo<TocItem[]>(() => {
@@ -267,6 +276,7 @@ export function ArticleToc({
     if (typeof window !== "undefined" && window.history?.pushState) {
       window.history.pushState(null, "", `#${id}`);
     }
+    onNavigate?.();
   };
 
   const showAllText = lang === "vi"
@@ -280,7 +290,7 @@ export function ArticleToc({
       aria-label="Table of contents"
       className="max-h-[calc(100vh-160px)] overflow-y-auto"
     >
-      <div className="text-xl sm:text-base font-semibold text-gray-900 mb-4">{tocTitle}</div>
+      {!hideTitle && <div className="text-xl sm:text-base font-semibold text-gray-900 mb-4">{tocTitle}</div>}
       <ul className="list-none p-0 m-0 space-y-2 border-l border-gray-200">
         {visibleHeadings.map((h) => {
           const isActive = activeId === h.id;
@@ -315,7 +325,7 @@ export function ArticleToc({
                       onClick={(e) => handleClick(e, h.id)}
                       tabIndex={expanded ? 0 : -1}
                       className={`block -ml-px pl-3 py-1 text-base sm:text-sm border-l-2 transition-colors no-underline ${isActive
-                          ? "border-l-gray-900 text-gray-900 font-medium"
+                          ? "border-[#ffdc52] !border-l-[4px] text-gray-900 font-medium"
                           : "border-l-transparent text-gray-600 hover:text-gray-900 hover:border-l-gray-300"
                         }`}
                     >
