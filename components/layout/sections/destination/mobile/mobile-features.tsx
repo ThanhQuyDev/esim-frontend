@@ -1,5 +1,6 @@
 "use client";
 
+import { carrierNetworkLine } from "@/lib/plan-network";
 import { useState, useCallback } from "react";
 import { planVoiceInfo } from "@/lib/plan-voice";
 import { VoiceFeatureRow } from "../voice-feature-row";
@@ -224,7 +225,12 @@ export function MobileFeatures({
   const hasTopup = selectedPlan?.topUp ?? true
   const durations = selectedPlan ? selectedPlan?.durationDays : false
   const isHostSpotAllDay = selectedPlan?.type === "fixed"
-  const operatorName = selectedPlan?.operatorName || null;
+  // A Vietnamese carrier's stock reads "Viettel 5G – Hạ tầng Viettel", as its
+  // import file writes it (vande-0612 #019); a supplier's plan lists carriers.
+  const operatorName =
+    (selectedPlan?.isLocalInventory ? carrierNetworkLine(selectedPlan, lang) : null) ||
+    selectedPlan?.operatorName ||
+    null;
   const speed = selectedPlan?.speed || null;;
 
   return (

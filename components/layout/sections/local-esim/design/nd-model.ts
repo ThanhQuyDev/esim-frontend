@@ -1,3 +1,4 @@
+import { carrierNetworkLine } from "@/lib/plan-network";
 import { tr } from "./design-i18n-core";
 import type { DomesticOffer, Plan } from "@/lib/api";
 import { isPlanSoldOut } from "@/lib/plan-stock";
@@ -167,8 +168,14 @@ export function hotspotLabel(plan: Plan, lang: string): string | null {
   return `${m[1]} ${unit}/${perLabel(plan, lang)}`;
 }
 
-/** "Wintel 4G/5G – Hạ tầng VinaPhone" / "VNSKY 5G – Hạ tầng MobiFone". */
+/**
+ * "Wintel 4G/5G – Hạ tầng VinaPhone" / "VNSKY 5G – Hạ tầng MobiFone": from
+ * the plan's own Carrier, Network and Infrastructure as the import file writes
+ * them (vande-0612 #019); the built-in carrier table only for a plan without.
+ */
 export function networkLabel(meta: CarrierMeta, plan: Plan | null, lang: string): string {
+  const own = carrierNetworkLine(plan, lang);
+  if (own) return own;
   const tech = plan && techOf(plan) === "5G" && !(plan.speed ?? "").includes("4G") ? "5G" : "4G/5G";
   return meta.network ? tr(lang, "{0} {1} – Hạ tầng {2}", meta.label, tech, meta.network) : `${meta.label} ${tech}`;
 }
@@ -212,6 +219,13 @@ export function listVnd(plan: Plan): number {
   const price = Number(plan.price);
   const retail = Number(plan.retailPrice);
   const vnd = priceVnd(plan);
+  // Stock imported by file: "Sell Price" is the carrier's retail price in VND,
+  // struck through as it is (vande-0612 #019). Scaling it by cost/price, as
+  // for a supplier's USD prices, gave a figure nobody wrote.
+  if (plan.isLocalInventory) {
+    const list = Math.round(retail);
+    return retail > 0 && list > vnd ? list : 0;
+  }
   if (!(price > 0) || !(retail > 0)) return 0;
   const list = Math.round((vnd * retail) / price / 1000) * 1000;
   return list > vnd ? list : 0;

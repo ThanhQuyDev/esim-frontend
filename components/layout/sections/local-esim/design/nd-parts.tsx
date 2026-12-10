@@ -33,6 +33,7 @@ import {
   dayLabel,
   networkLabel,
   phonePrefixLabel,
+  listVnd,
   priceVnd,
   renewalLabel,
   renewalShort,
@@ -285,6 +286,7 @@ export function PlanCard({
             {body}
           </span>{" "}
           <span className="plan-r">
+            <WasPrice list={listVnd(plan)} now={priceVnd(plan)} />
             <span className="plan-price">{vnd(priceVnd(plan))}</span>
             {renewalShort(plan, lang, vnd) && <span className="plan-per">{renewalShort(plan, lang, vnd)}</span>}
           </span>
@@ -297,6 +299,7 @@ export function PlanCard({
               <span className="plan-name">{plan.providerPlanId}</span>
               {techTag}
             </span>
+            <WasPrice list={listVnd(plan)} now={priceVnd(plan)} />
             <span className="plan-price">{vnd(priceVnd(plan))}</span>
           </span>{" "}
           {body}
@@ -435,6 +438,22 @@ export function StockAlert({ p }: { p: PriceState }) {
           : ""}
       </span>
     </div>
+  );
+}
+
+/**
+ * The carrier's retail price struck through, and how much less we sell for
+ * (vande-0612 #019): "~~470.000₫~~ −39%". Nothing when it is not higher.
+ */
+export function WasPrice({ list, now }: { list: number; now: number }) {
+  const vnd = useVnd();
+  if (!(now > 0) || !(list > now)) return null;
+  const pct = Math.round(((list - now) / list) * 100);
+  return (
+    <span className="nd-was" data-testid="nd-was-price">
+      <s>{vnd(list)}</s>
+      {pct > 0 && <span className="nd-off">−{pct}%</span>}
+    </span>
   );
 }
 

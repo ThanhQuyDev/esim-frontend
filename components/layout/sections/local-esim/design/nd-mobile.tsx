@@ -28,6 +28,7 @@ import {
   type Brand,
   VnFlag,
   type DomesticCountry,
+  WasPrice,
 } from "./nd-parts";
 import { DeviceNow } from "./device-check-tabs";
 import { ClampDesc, SpecModal } from "./m-shared";
@@ -202,6 +203,7 @@ export function NdMobile({ p, meta, lang, otherCarriers, crossHref, breadcrumb, 
               <span className="price-now" id="priceNet">
                 {plan ? vnd(p.net) : "—"}
               </span>
+            {plan && <WasPrice list={p.listTotal} now={p.total} />}
               <span className="pv-lbl">
                 <Ic name="ic-ticket" w={14} />
                 {p.voucher ? tx("Giá sau voucher") : tx("Chi tiết giá")}

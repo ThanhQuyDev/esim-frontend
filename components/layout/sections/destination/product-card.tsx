@@ -1,5 +1,6 @@
 "use client";
 
+import { carrierNetworkLine } from "@/lib/plan-network";
 import { useState } from "react";
 import { planVoiceInfo } from "@/lib/plan-voice";
 import { applySeoVars, type SeoTemplateVars } from "@/lib/seo-vars";
@@ -118,7 +119,12 @@ export function ProductCard({
   const durations = selectedPlan ? selectedPlan?.durationDays : false
   const isHostSpotAllDay = selectedPlan?.type === "fixed"
 
-  const operatorName = selectedPlan?.operatorName || null;
+  // A Vietnamese carrier's stock reads "Viettel 5G – Hạ tầng Viettel", as its
+  // import file writes it (vande-0612 #019); a supplier's plan lists carriers.
+  const operatorName =
+    (selectedPlan?.isLocalInventory ? carrierNetworkLine(selectedPlan, lang) : null) ||
+    selectedPlan?.operatorName ||
+    null;
   const speed = selectedPlan?.speed || null;
 
   // Country preview (flag images) for the button — falls back to emoji when flagUrl is missing

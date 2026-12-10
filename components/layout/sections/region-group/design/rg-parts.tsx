@@ -7,6 +7,7 @@ import { useDesignLang, useT } from "../../local-esim/design/design-i18n";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Destination, Plan } from "@/lib/api";
 import { formatActivationDate } from "@/lib/plan-activation";
+import { carrierNetworkLine } from "@/lib/plan-network";
 import { dailyResetText } from "@/lib/plan-daily-reset";
 import { validityStartText } from "@/lib/plan-validity-start";
 import { refundRule } from "@/lib/plan-refund";
@@ -1503,10 +1504,17 @@ const no = (t: ReactNode) => (
 /** Networks of the plan, as many as fit on one line, then "+N nhà mạng". */
 function Nets({ plan, onMore }: { plan: Plan | null; onMore: () => void }) {
   const tx = useT();
-  const nets = (plan?.operatorName ?? "")
-    .split(/[,;/]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const lang = useDesignLang();
+  // A Vietnamese carrier's own stock: one line, as its import file writes it,
+  // "Viettel 5G – Hạ tầng Viettel" (vande-0612 #019). A supplier's plan lists
+  // the carriers it roams on.
+  const own = plan?.isLocalInventory ? carrierNetworkLine(plan, lang) : null;
+  const nets = own
+    ? [own]
+    : (plan?.operatorName ?? "")
+        .split(/[,;/]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(2);
   const [long, setLong] = useState(true);

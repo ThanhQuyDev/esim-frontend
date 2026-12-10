@@ -30,6 +30,7 @@ import {
   type Brand,
   VnFlag,
   type DomesticCountry,
+  WasPrice,
 } from "./nd-parts";
 import { DevNote, DeviceAnswer, DeviceCheckTabs, useQrHandoff } from "./device-check-tabs";
 import { CycleChips, NdEkycNote, NdKycModal, NdpCard } from "./nd-v70";
@@ -255,6 +256,7 @@ export function NdDesktop({ p, meta, carrier, lang, otherCarriers, crossHref, br
                 <span className="price-now" id="priceNet">
                   {plan ? vnd(p.net) : "—"}
                 </span>
+              {plan && <WasPrice list={p.listTotal} now={p.total} />}
                 <span className="pv-lbl">
                   <Ic name="ic-ticket" w={14} />
                   {p.voucher ? tx("Giá sau voucher") : tx("Chi tiết giá")}

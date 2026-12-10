@@ -10,13 +10,14 @@ import {
   dataTitle,
   dayLabel,
   groupSoldOut,
+  listVnd,
   offerOf,
   priceVnd,
   techOf,
   variantFor,
   type OfferGroup,
 } from "./nd-model";
-import { AccItem, Overlay, Tip } from "./nd-parts";
+import { AccItem, Overlay, Tip, WasPrice } from "./nd-parts";
 import { useVnd, type DomesticPurchase } from "./nd-state";
 
 /**
@@ -99,6 +100,7 @@ export function NdpCard({
       </span>
       {fee ? <span className="ndp-pm">{tx("Gia hạn {0}/{1}", vnd(fee), dayLabel(cycleDaysOf(plan), lang))}</span> : <span className="ndp-pm" />}
       <span className="ndp-p">
+        <WasPrice list={listVnd(plan)} now={priceVnd(plan)} />
         <span className="ndp-pv">{vnd(priceVnd(plan))}</span>
       </span>
     </div>

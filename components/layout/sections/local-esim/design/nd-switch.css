@@ -5,3 +5,8 @@
    phones instead of clipping, as on the region page (rg-switch.css). */
 .ndm.m .sr>.sv-text.sv-wrap,.ndm .sr>.sv-text.sv-wrap,.ndd .sr>.sv-text.sv-wrap{flex:1 1 auto;min-width:0;white-space:normal}
 .ndm .sr:has(>.sv-wrap)>.sl,.ndd .sr:has(>.sv-wrap)>.sl{flex:0 0 auto;max-width:45%}
+
+/* The carrier's retail price struck through, and the saving (vande-0612 #019). */
+.nd-was{display:inline-flex;align-items:center;gap:6px;margin-right:6px;font-size:13px;font-weight:500;color:#9ca3af;white-space:nowrap;vertical-align:middle}
+.nd-was s{text-decoration:line-through}
+.nd-off{padding:1px 5px;border-radius:4px;background:#fef2f2;color:#dc2626;font-size:12px;font-weight:700}

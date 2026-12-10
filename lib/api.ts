@@ -258,6 +258,8 @@ export interface Plan {
   purchaseKind?: "topup" | "addon" | "none" | null;
   speed?: string;
   operatorName?: string;
+  /** "Infrastructure" of the import file, "VinaPhone" (vande-0612 #019). */
+  infrastructure?: string | null;
   fupSpeed?: string;
   isCheapest: boolean;
   isAbleMultidate?: boolean;
