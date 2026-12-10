@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/dictionaries";
 import { getSeoMetadata } from "@/lib/seo";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n-config";
+import { allDestinationCards } from "@/lib/destination-cards-server";
 
 export async function generateMetadata() {
   const locale = (await getLocale()) as Locale;
@@ -18,7 +19,10 @@ export async function generateMetadata() {
 
 export default async function AllDestinationsPage() {
   const locale = (await getLocale()) as Locale;
-  const dict = await getDictionary(locale);
+  const [dict, initialCards] = await Promise.all([
+    getDictionary(locale),
+    allDestinationCards(locale),
+  ]);
 
   return (
     <main role="main">
@@ -29,6 +33,7 @@ export default async function AllDestinationsPage() {
       <AllDestinationsContent
         dict={dict.allDestinations}
         lang={locale}
+        initialCards={initialCards}
       />
       <FooterSection dict={dict.footer} lang={locale} />
     </main>

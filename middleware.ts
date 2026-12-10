@@ -33,7 +33,20 @@ const MOVED: Record<string, string> = {
   '/vi/ho-tro/support': '/ho-tro/yeu-cau-ho-tro',
   '/vi/ho-tro/lien-he': '/ho-tro/yeu-cau-ho-tro',
   '/blog/mobile-connectivity': '/blog/ket-noi-di-dong',
+  // The old terms page duplicated the legal one (vande-0612 #043).
+  '/dieu-khoan-dich-vu': '/phap-ly/dieu-khoan-dieu-kien',
+  '/vi/dieu-khoan-dich-vu': '/phap-ly/dieu-khoan-dieu-kien',
+  '/en/terms-of-service': '/en/legal/terms-of-service',
+  '/terms-of-service': '/phap-ly/dieu-khoan-dieu-kien',
 };
+
+/** Moves answered with 301, as asked; the rest keep 308. */
+const PERMANENT_301 = new Set([
+  '/ho-tro/yeu-cau-ho-tro',
+  '/ho-tro/yeu-cau-ho-tro/thanh-cong',
+  '/phap-ly/dieu-khoan-dieu-kien',
+  '/en/legal/terms-of-service',
+]);
 
 /** English legal slugs reached without /en (spec 13.5: /legal/privacy-policy). */
 const LEGAL_EN_SLUGS = new Set(['refund-policy', 'delivery-policy', 'terms-of-service', 'privacy-policy']);
@@ -43,8 +56,9 @@ export default function middleware(request: NextRequest) {
   if (moved) {
     const url = request.nextUrl.clone();
     url.pathname = moved;
-    // 301 for the support form, as asked (vande-0612 #041); the rest keep 308.
-    return NextResponse.redirect(url, moved.startsWith('/ho-tro/yeu-cau-ho-tro') ? 301 : 308);
+    // 301 for the support form (vande-0612 #041) and the old terms page
+    // (#043), as asked; the rest keep 308.
+    return NextResponse.redirect(url, PERMANENT_301.has(moved) ? 301 : 308);
   }
   const legalEn = request.nextUrl.pathname.match(/^\/legal\/([^/]+)\/?$/);
   if (legalEn && LEGAL_EN_SLUGS.has(legalEn[1])) {

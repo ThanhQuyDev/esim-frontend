@@ -16,11 +16,16 @@ import {
   PickerTabs,
   destinationSub,
 } from "@/components/layout/sections/destination-picker/destination-picker";
-import { destinationCardHref, destinationCardName } from "@/lib/destination-cards";
+import { destinationCardHref, destinationCardName, type DestinationCards } from "@/lib/destination-cards";
 
 interface AllDestinationsContentProps {
   dict: Record<string, any>;
   lang: Locale;
+  /**
+   * The "all" tab's cards, fetched by the server so they are in the page's
+   * HTML for crawlers that run no script (vande-0612 #043).
+   */
+  initialCards?: DestinationCards | null;
 }
 
 type TabKey = "all" | "country" | "city" | "region" | "local";
@@ -56,6 +61,7 @@ function DestinationCard({
 export function AllDestinationsContent({
   dict,
   lang,
+  initialCards,
 }: AllDestinationsContentProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("all");
   // Seeded from ?q= so a search started elsewhere — the 404 page, for one —
@@ -112,14 +118,18 @@ export function AllDestinationsContent({
   // A city under a country ("Hà Nội" under Vietnam) is listed apart from the
   // countries: under "Thành phố" in "Tất cả" and on its own tab (vande-0612 #022).
   const isCity = (item: any) => !showRegions && item.parentId != null;
-  const cityItems = listed.filter(isCity);
-  const allItems =
-    activeTab === "city" ? cityItems : listed.filter((item: any) => !isCity(item));
-
-  const regionItems = useMemo(
+  const regionList = useMemo(
     () => toRegionListItems((regions ?? []).filter((r: any) => r.isActive), lang),
     [regions, lang]
   );
+  // The "all" tab without a search shows the server's list: every card is in
+  // the HTML from the start, in the order the ItemList names them (#042/#043).
+  const fromServer = !!initialCards && isAllTab && !debouncedSearch.trim();
+  const cityItems: any[] = fromServer ? initialCards!.cities : listed.filter(isCity);
+  const allItems: any[] = fromServer
+    ? initialCards!.countries
+    : activeTab === "city" ? cityItems : listed.filter((item: any) => !isCity(item));
+  const regionItems: any[] = fromServer ? initialCards!.regions : regionList;
 
   const tabs: { key: TabKey; label: string }[] = [
     { key: "all", label: dict.tabs.all },
@@ -228,7 +238,7 @@ export function AllDestinationsContent({
                     />
                   </div>
                 )}
-                {isLoading || (isAllTab && isLoadingRegions) ? (
+                {!fromServer && (isLoading || (isAllTab && isLoadingRegions)) ? (
                 <div className="flex items-center justify-center py-16">
                   <Loader2 className="w-8 h-8 text-text-tertiary animate-spin" />
                 </div>

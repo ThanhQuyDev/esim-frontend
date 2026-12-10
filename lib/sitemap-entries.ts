@@ -73,7 +73,8 @@ export const STATIC_ROUTES = [
   "/distribution-partners",
   "/api-partners",
   "/affiliate/register",
-  "/terms-of-service",
+  // "/terms-of-service" (/dieu-khoan-dich-vu) redirects to the legal terms
+  // page, which the legal policies list already (vande-0612 #043).
   // The legal index (vande-2011 #043).
   "/legal",
 ] as const;

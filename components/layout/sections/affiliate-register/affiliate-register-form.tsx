@@ -885,7 +885,7 @@ export function AffiliateRegisterForm({
                 <span className="text-sm text-gray-600">
                   {dict.acceptTerms}{" "}
                   <Link
-                    href={localizedHref(lang, "/terms-of-service")}
+                    href={lang === "en" ? "/en/legal/terms-of-service" : "/phap-ly/dieu-khoan-dieu-kien"}
                     className="text-primary underline underline-offset-2"
                     target="_blank"
                   >

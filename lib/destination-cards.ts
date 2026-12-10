@@ -30,6 +30,8 @@ export function destinationCards(
   };
 }
 
+export type DestinationCards = ReturnType<typeof destinationCards>;
+
 type CardItem = {
   slug: string;
   slugVi?: string | null;

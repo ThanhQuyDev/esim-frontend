@@ -1,6 +1,7 @@
 import { routing } from "@/i18n/routing";
-import { fetchSeoConfigByUrl, getDestinations, getRegions } from "@/lib/api";
-import { destinationCardHref, destinationCardName, destinationCards } from "@/lib/destination-cards";
+import { fetchSeoConfigByUrl } from "@/lib/api";
+import { destinationCardHref, destinationCardName } from "@/lib/destination-cards";
+import { allDestinationCards } from "@/lib/destination-cards-server";
 import { getCmsSeoUrlForPage } from "@/lib/cms-seo-url";
 import { getDictionary } from "@/lib/dictionaries";
 import { resolveBreadcrumbTrail } from "@/lib/breadcrumb-trail";
@@ -40,13 +41,8 @@ const MEDIA_RELATIONS: Json = {
  * from the same list the grid is built from (spec v1.4, 5.15).
  */
 async function destinationsItemList(list: Json, lang: "vi" | "en"): Promise<void> {
-  const [destinations, regions] = await Promise.all([
-    getDestinations({ limit: 1000, orderBy: "name", order: "ASC" }).then((r) => r.data),
-    getRegions({ limit: 100, orderBy: "name", order: "ASC", filters: JSON.stringify({ isActive: true }) }).then(
-      (r) => r.data
-    ),
-  ]);
-  const cards = destinationCards(destinations, regions, lang);
+  const cards = await allDestinationCards(lang);
+  if (!cards) return;
   const items = [...cards.countries, ...cards.cities, ...cards.regions];
   list.numberOfItems = items.length;
   list.itemListElement = items.map((item, i) => ({
