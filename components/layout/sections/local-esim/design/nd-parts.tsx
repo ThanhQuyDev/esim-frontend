@@ -704,26 +704,16 @@ export function DeliveryRows({ plan }: { plan: Plan | null }) {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
-export type Brand = "apple" | "samsung" | "pixel" | "other";
-export const BRANDS: { key: Brand; label: string }[] = [
-  { key: "apple", label: "Apple" },
-  { key: "samsung", label: "Samsung" },
-  { key: "pixel", label: "Google Pixel" },
-  { key: "other", label: "Khác" },
-];
-
-function brandOf(manufacturer: string): Brand {
-  const m = manufacturer.toLowerCase();
-  if (m.includes("iphone") || m.includes("apple") || m.includes("ipad")) return "apple";
-  if (m.includes("samsung")) return "samsung";
-  if (m.includes("google") || m.includes("pixel")) return "pixel";
-  return "other";
-}
+/**
+ * A brand as the CMS names it ("iPhone", "Samsung", "Xiaomi"…): every brand
+ * there is shown under its own name, not folded into four (vande-0612 #026).
+ */
+export type Brand = string;
 
 const fold = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
 
-/** Every supported device, by the design's four brand tabs. */
+/** Every supported device, with its CMS brand. */
 export function useDeviceList(lang: string) {
   const { data } = useQuery({
     queryKey: ["supported-devices", "grouped", lang],
@@ -744,12 +734,72 @@ export function useDeviceList(lang: string) {
         for (const d of mfr.devices) {
           if (seen.has(d.device)) continue;
           seen.add(d.device);
-          list.push({ name: d.device, brand: brandOf(mfr.manufacturer) });
+          list.push({ name: d.device, brand: mfr.manufacturer.trim() });
         }
       }
     }
     return list;
   }, [data]);
+}
+
+/** The brands of a device list, in CMS order, each once. */
+export function brandsOf(list: { brand: Brand }[]): Brand[] {
+  return Array.from(new Set(list.map((d) => d.brand).filter(Boolean)));
+}
+
+const isAppleBrand = (b: string) => /iphone|ipad|apple/.test(fold(b));
+
+/**
+ * The CMS brand a detected name belongs to ("iPhone 16 / 15" → "iPhone",
+ * "Samsung Galaxy S20 5G · Android 13" → "Samsung"), or "" (vande-0612 #026).
+ */
+export function brandFromName(name: string, brands: Brand[]): Brand {
+  const n = fold(name);
+  if (!n) return "";
+  const byName = brands
+    .filter((b) => {
+      const k = fold(b);
+      return k && (n === k || n.startsWith(`${k} `) || n.includes(` ${k} `));
+    })
+    .sort((a, b) => b.length - a.length)[0];
+  if (byName) return byName;
+  // "iPhone …" when the CMS calls the brand "Apple", and the other way round.
+  if (/^ip(hone|ad)\b/.test(n)) {
+    const want = n.startsWith("ipad") ? "ipad" : "iphone";
+    return brands.find((b) => fold(b).includes(want)) ?? brands.find(isAppleBrand) ?? "";
+  }
+  if (/^google /.test(n)) return brands.find((b) => /google|pixel/.test(fold(b))) ?? "";
+  return "";
+}
+
+/** Typed text narrows a select's options; the one picked always stays (vande-0612 #026). */
+function narrow<T extends { value: string; label: string; unknown?: boolean }>(options: T[], q: string, keep: string): T[] {
+  const needle = fold(q.trim());
+  if (!needle) return options;
+  return options.filter((o) => o.unknown || o.value === keep || fold(o.label).includes(needle));
+}
+
+/** The search box over a select (vande-0612 #026). */
+function SelectSearch({ id, value, onChange, label }: { id: string; value: string; onChange: (v: string) => void; label: string }) {
+  const tx = useT();
+  return (
+    <div className="search dc-q" style={{ marginTop: "0.375rem", marginBottom: "0.375rem", height: "2.5rem" }}>
+      <Ic name="ic-search" w={14} />
+      <input
+        id={id}
+        type="search"
+        autoComplete="off"
+        aria-label={label}
+        placeholder={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        style={{ flex: 1, minWidth: 0, border: 0, outline: "none", background: "transparent" }}
+      />
+      <button className="search-clr" type="button" aria-label={tx("Xoá tìm kiếm")} hidden={!value} onClick={() => onChange("")}>
+        <Ic name="ic-close" w={12} />
+      </button>
+    </div>
+  );
 }
 
 /** The design's custom select (`.dd`), built from a native `<select>`'s options. */
@@ -881,23 +931,45 @@ export function DeviceCheck({
   onAll,
   native,
   flash,
+  hint,
 }: {
   lang: string;
   onAll: (brand: Brand | "") => void;
   /** Mobile keeps native selects with a `.dc-v` label over them. */
   native?: boolean;
   flash?: number;
+  /** The phone's detected name: its brand is picked already (vande-0612 #026). */
+  hint?: string;
 }) {
   const tx = useT();
   const devices = useDeviceList(lang);
+  const brands = useMemo(() => brandsOf(devices), [devices]);
   const [brand, setBrand] = useState<Brand | "">("");
   const [model, setModel] = useState("");
+  const [qBrand, setQBrand] = useState("");
+  const [qModel, setQModel] = useState("");
+  // "Chọn đời máy của bạn" after "iPhone": the brand is set, only the model is left.
+  const hinted = useRef("");
+  useEffect(() => {
+    if (!hint || hinted.current === hint || !brands.length) return;
+    hinted.current = hint;
+    const b = brandFromName(hint, brands);
+    if (b) {
+      setBrand(b);
+      setModel("");
+      setQModel("");
+    }
+  }, [hint, brands]);
   const [ok, copy] = useCopied();
   const brandId = useId();
   void brandId;
   const models = devices.filter((d) => d.brand === brand);
   const modelOptions = brand
-    ? [...models.map((d) => ({ value: d.name, label: d.name })), { value: "?", label: tx("Không thấy máy của tôi"), unknown: true }]
+    ? narrow(
+        [...models.map((d) => ({ value: d.name, label: d.name })), { value: "?", label: tx("Không thấy máy của tôi"), unknown: true }],
+        qModel,
+        model,
+      )
     : [];
   const result =
     model === "?"
@@ -905,7 +977,11 @@ export function DeviceCheck({
       : model
         ? { cls: "ok", text: tx("✓ Có, {0} hỗ trợ eSIM.", model) }
         : null;
-  const brandOptions = BRANDS.map((b) => ({ value: b.key, label: b.label }));
+  const brandOptions = narrow(
+    brands.map((b) => ({ value: b, label: b })),
+    qBrand,
+    brand,
+  );
 
   const selectFor = (
     kind: "brand" | "model",
@@ -971,19 +1047,22 @@ export function DeviceCheck({
         {" "}
         <div className="dc-f">
           <label className="dc-fl" htmlFor={native ? "dcBrand" : "dcBrandBtn"} id="dcBrandL">{tx("Hãng")}</label>
+          <SelectSearch id="dcBrandQ" value={qBrand} onChange={setQBrand} label={tx("Tìm hãng")} />
           {selectFor("brand", "dcBrand", "dcBrandL", brand, brandOptions, tx("Chọn hãng"), false, (v) => {
             setBrand(v as Brand | "");
             setModel("");
+            setQModel("");
           })}
         </div>{" "}
         <div className="dc-f">
           <label className="dc-fl" htmlFor={native ? "dcModel" : "dcModelBtn"} id="dcModelL">{tx("Kiểu máy")}</label>
+          <SelectSearch id="dcModelQ" value={qModel} onChange={setQModel} label={tx("Tìm kiểu máy")} />
           {selectFor("model", "dcModel", "dcModelL", model, modelOptions, tx("Chọn kiểu máy"), !brand, setModel)}
         </div>{" "}
       </div>{" "}
       <div className={`dc-res${result ? " " + result.cls : ""}`} id="dcRes" role="status" hidden={!result} aria-live="polite">
         {result?.text}
-        {result?.cls === "ok" && brand === "apple" && <small> {tx(APPLE_NOTE)}</small>}
+        {result?.cls === "ok" && isAppleBrand(brand) && <small> {tx(APPLE_NOTE)}</small>}
       </div>{" "}
       <button className="dc-all" type="button" aria-haspopup="dialog" onClick={() => onAll(brand)}>{tx("Xem tất cả thiết bị hỗ trợ")}<Ic name="ic-chev-right" w={13} />
       </button>{" "}
@@ -1005,18 +1084,29 @@ export function DeviceModal({
 }) {
   const tx = useT();
   const devices = useDeviceList(lang);
+  const brands = useMemo(() => brandsOf(devices), [devices]);
   const [q, setQ] = useState("");
-  const [brand, setBrand] = useState<Brand>("apple");
+  const [picked, setBrand] = useState<Brand>("");
   useEffect(() => {
     if (open) {
       setQ("");
-      setBrand(initialBrand || "apple");
+      setBrand(initialBrand);
     }
   }, [open, initialBrand]);
+  // Every CMS brand is a tab, under its own name (vande-0612 #026).
+  const brand = picked && brands.includes(picked) ? picked : (brands[0] ?? "");
+  // With every brand a tab the row scrolls: bring the chosen one into view.
+  useEffect(() => {
+    if (!open || !brand) return;
+    const t = window.setTimeout(() => {
+      const tab = Array.from(document.querySelectorAll<HTMLElement>("#devTabs .dv-tab")).find((el) => el.dataset.brand === brand);
+      tab?.scrollIntoView({ block: "nearest", inline: "center" });
+    }, 50);
+    return () => window.clearTimeout(t);
+  }, [open, brand]);
   const needle = fold(q.trim());
-  const brandLabel = (b: Brand) => fold(BRANDS.find((x) => x.key === b)!.label);
   const shown = devices.filter((d) =>
-    needle ? fold(d.name).includes(needle) || brandLabel(d.brand).includes(needle) : d.brand === brand,
+    needle ? fold(d.name).includes(needle) || fold(d.brand).includes(needle) : d.brand === brand,
   );
   return (
     <Overlay id="devOv" open={open} onClose={onClose}>
@@ -1049,19 +1139,19 @@ export function DeviceModal({
             </button>
           </div>{" "}
           <div className="dv-tabs" id="devTabs" role="group" aria-label={tx("Hãng")}>
-            {BRANDS.map((b) => (
+            {brands.map((b) => (
               <button
-                key={b.key}
+                key={b}
                 className="dv-tab"
                 type="button"
-                aria-pressed={!needle && b.key === brand}
-                data-brand={b.key}
+                aria-pressed={!needle && b === brand}
+                data-brand={b}
                 onClick={() => {
-                  setBrand(b.key);
+                  setBrand(b);
                   setQ("");
                 }}
               >
-                {b.label}
+                {b}
               </button>
             ))}
           </div>{" "}
@@ -1070,7 +1160,7 @@ export function DeviceModal({
           {" "}
           <ul className="dv-list" id="devList">
             {shown.map((d) => (
-              <li className="dv-item" data-b={d.brand} key={d.name}>
+              <li className="dv-item" data-b={isAppleBrand(d.brand) ? "apple" : d.brand} key={d.name}>
                 {d.name}
               </li>
             ))}{" "}

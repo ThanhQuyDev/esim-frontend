@@ -118,7 +118,12 @@ export function NdMobile({ p, meta, lang, otherCarriers, crossHref, breadcrumb, 
 
   // "Không đúng máy của bạn?" (spec B9.8): open the device check, bring it into view, flash it.
   const [devGo, setDevGo] = useState(0);
-  const goDeviceCheck = () => setDevGo((n) => n + 1);
+  // The detected name ("iPhone") picks its brand in the check (vande-0612 #026).
+  const [devHint, setDevHint] = useState("");
+  const goDeviceCheck = (hint?: string) => {
+    setDevHint(hint ?? "");
+    setDevGo((n) => n + 1);
+  };
   useEffect(() => {
     if (!devGo) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -342,6 +347,7 @@ export function NdMobile({ p, meta, lang, otherCarriers, crossHref, breadcrumb, 
               <DeviceCheck
                 lang={lang}
                 native
+                hint={devHint}
                 onAll={(b) => {
                   setDevBrand(b);
                   setDevOpen(true);

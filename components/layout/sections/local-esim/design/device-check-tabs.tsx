@@ -147,7 +147,8 @@ export function DeviceCheckTabs({
         </div>
       </div>{" "}
       <div className="dc-pane" id="dcP2" role="tabpanel" aria-labelledby="dcT2" hidden={tab !== 2}>
-        <DeviceCheck lang={lang} onAll={onAll} flash={flash} />
+        {/* The scanned phone's brand is picked already (vande-0612 #026). */}
+        <DeviceCheck lang={lang} onAll={onAll} flash={flash} hint={qr.result?.name} />
       </div>
     </>
   );
@@ -178,7 +179,7 @@ export function DevNote({ qr, onGo }: { qr: QrHandoff; onGo: () => void }) {
 }
 
 /** Mobile: "Có vẻ thiết bị của bạn là …" under the price (`#dvn`). */
-export function DeviceNow({ lang, onGo }: { lang: string; onGo: () => void }) {
+export function DeviceNow({ lang, onGo }: { lang: string; onGo: (hint?: string) => void }) {
   const tx = useT();
   const v = useOwnDevice(useNames(lang), tx("Điện thoại Android"));
   if (!v) return null;
@@ -193,7 +194,8 @@ export function DeviceNow({ lang, onGo }: { lang: string; onGo: () => void }) {
           {tx(c.badge)}
         </span>
         <span className="dvn-s">{tx(c.note)}</span>
-        <button className="dvn-a" type="button" data-devgo="" onClick={onGo}>
+        {/* Hands the name on, so the check opens on its brand (vande-0612 #026). */}
+        <button className="dvn-a" type="button" data-devgo="" onClick={() => onGo(v.name)}>
           {tx(c.go)}
         </button>
       </div>

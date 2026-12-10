@@ -114,7 +114,12 @@ export function RgMobile({ p, label, lang, breadcrumb }: Props) {
   // "Kiểm tra ngay" (spec §9.8): open the device check, bring it into view,
   // flash its border once.
   const [devGo, setDevGo] = useState(0);
-  const goDeviceCheck = () => setDevGo((n) => n + 1);
+  // The detected name ("iPhone") picks its brand in the check (vande-0612 #026).
+  const [devHint, setDevHint] = useState("");
+  const goDeviceCheck = (hint?: string) => {
+    setDevHint(hint ?? "");
+    setDevGo((n) => n + 1);
+  };
   // Scrolled once the accordion has opened, so the card's final place is known.
   useEffect(() => {
     if (!devGo) return;
@@ -352,6 +357,7 @@ export function RgMobile({ p, label, lang, breadcrumb }: Props) {
               <DeviceCheck
                 lang={lang}
                 native
+                hint={devHint}
                 onAll={(b) => {
                   setDevBrand(b);
                   setDevOpen(true);
