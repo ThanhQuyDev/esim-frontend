@@ -205,7 +205,7 @@ export function DestinationSearch({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="body-md-medium text-text-primary truncate">
-                        {dest.name}
+                        {(lang === "vi" ? dest.titleVi : dest.title) || dest.name}
                       </p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-text-disabled group-hover:text-text-secondary transition-colors flex-shrink-0" />

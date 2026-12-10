@@ -34,6 +34,7 @@ import {
   Loader2,
   MapPin,
   ChevronRight,
+  Check,
 } from "lucide-react";
 import { setCurrency, useCurrency, type Currency } from "@/lib/currency";
 import type { Locale } from "@/lib/i18n-config";
@@ -1268,6 +1269,7 @@ function MobileSidebar({
 }) {
   const [open, setOpen] = useState(false);
   const [expandedItem, setExpandedItem] = useState<string | null>(null);
+  const [langOpen, setLangOpen] = useState(false);
   const { user, openAuthModal } = useAuth();
   const signOut = useSignOut(lang);
 
@@ -1388,7 +1390,8 @@ function MobileSidebar({
                   <input
                     ref={inputRef}
                     placeholder={lang === "vi" ? "Bạn đang đi du lịch ở đâu?" : "Where are you travelling to?"}
-                    className="body-md bg-bg-secondary outline-none appearance-none w-full leading-relaxed py-[12.5px] pl-12 pr-12 text-text-primary placeholder-text-tertiary focus:border focus:border-border-focus transition-colors rounded-full"
+                    className="body-md bg-bg-secondary focus:bg-white outline-none appearance-none w-full leading-relaxed py-[12.5px] pl-12 pr-12 text-text-primary placeholder-text-tertiary focus:border focus:border-border-focus transition-colors rounded-full"
+                    data-testid="mobile-menu-search"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => {
@@ -1400,8 +1403,10 @@ function MobileSidebar({
                   {searchQuery ? (
                     <button
                       onClick={handleClearSearch}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-border-primary transition-colors"
+                      // Where the dark magnifier was, the same size (vande-0612 #046 M32).
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-border-primary transition-colors"
                       aria-label="Clear search"
+                      data-testid="mobile-menu-search-clear"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1550,8 +1555,9 @@ function MobileSidebar({
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="body-md-medium text-text-primary truncate">
-                                  {dest.name}
+                                {/* The CMS "Tiêu đề VI / EN", not the admin name (vande-0612 #046 M32). */}
+                                <p className="body-md-medium text-text-primary truncate" data-testid="mobile-menu-top-dest">
+                                  {(lang === "vi" ? dest.titleVi : dest.title) || dest.name}
                                 </p>
                               </div>
                               <ChevronRight className="w-4 h-4 text-text-disabled group-hover:text-text-secondary transition-colors flex-shrink-0" />
@@ -1570,12 +1576,21 @@ function MobileSidebar({
                   const isExpanded = expandedItem === item;
                   const data = menuData[item];
                   return (
-                    <div key={item} className="border-b py-3">
+                    <div key={item} className="border-b py-3 scroll-mt-[4.5rem]">
                       <button
-                        onClick={() =>
-                          setExpandedItem(isExpanded ? null : item)
-                        }
-                        className="flex items-center  justify-between w-full body-md-medium text-text-primary cursor-pointer hover:bg-bg-primary transition-colors duration-200"
+                        onClick={(e) => {
+                          const next = isExpanded ? null : item;
+                          setExpandedItem(next);
+                          // The opened menu shows from its heading down, so a
+                          // long one needs no scrolling back up (vande-0612 #046 M32).
+                          if (next) {
+                            const row = e.currentTarget.parentElement;
+                            requestAnimationFrame(() => row?.scrollIntoView({ block: "start", behavior: "smooth" }));
+                          }
+                        }}
+                        aria-expanded={isExpanded}
+                        data-testid={`mobile-menu-${item}`}
+                        className="flex items-center  justify-between w-full text-[0.9375rem] font-medium leading-normal text-text-primary cursor-pointer hover:bg-bg-primary transition-colors duration-200"
                       >
                         <span className="flex items-center gap-2">
                           {dict[item]}
@@ -1599,7 +1614,7 @@ function MobileSidebar({
                             {/* Col1 */}
                             <div className="flex flex-col gap-4">
                               {data.col1Label && (
-                                <span className="body-xs-medium text-text-tertiary">
+                                <span className="text-[0.75rem] font-medium leading-relaxed text-text-tertiary">
                                   {data.col1Label}
                                 </span>
                               )}
@@ -1626,7 +1641,7 @@ function MobileSidebar({
                                     </div>
                                     <div className="flex flex-col gap-1">
                                       <div className="flex flex-row items-center gap-2">
-                                        <p className="body-sm-medium text-text-primary text-left">
+                                        <p className="text-[0.875rem] font-medium leading-normal text-text-primary text-left">
                                           {link.title}
                                         </p>
                                         {link.badge && (
@@ -1647,7 +1662,7 @@ function MobileSidebar({
                             {data.col2.length > 0 && (
                               <div className="flex flex-col gap-4">
                                 {data.col2Label && (
-                                  <span className="body-xs-medium text-text-tertiary">
+                                  <span className="text-[0.75rem] font-medium leading-relaxed text-text-tertiary">
                                     {data.col2Label}
                                   </span>
                                 )}
@@ -1674,7 +1689,7 @@ function MobileSidebar({
                                       </div>
                                       <div className="flex flex-col gap-1">
                                         <div className="flex flex-row items-center gap-2">
-                                          <p className="body-sm-medium text-text-primary text-left">
+                                          <p className="text-[0.875rem] font-medium leading-normal text-text-primary text-left">
                                             {link.title}
                                           </p>
                                           {link.badge && (
@@ -1697,10 +1712,12 @@ function MobileSidebar({
                                 showed on a phone. Swiped sideways here. */}
                             {data.explore.length > 0 && (
                               <div className="flex flex-col gap-3" data-testid="mobile-menu-explore">
-                                <span className="body-xs-medium text-text-tertiary">
+                                <span className="text-[0.75rem] font-medium leading-relaxed text-text-tertiary">
                                   {isVi ? "Khám phá" : "Explore"}
                                 </span>
-                                <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
+                                {/* Snapped with the grey box's padding kept on the left, so a card
+                                    lines up with the rows above (vande-0612 #046 M32). */}
+                                <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
                                   {data.explore.map((card) => (
                                     <Link
                                       key={card.title}
@@ -1719,7 +1736,7 @@ function MobileSidebar({
                                           className="h-full w-full object-cover"
                                         />
                                       </div>
-                                      <p className="body-sm-medium mt-2 text-left text-text-primary">{card.title}</p>
+                                      <p className="text-[0.875rem] font-medium leading-normal mt-2 text-left text-text-primary">{card.title}</p>
                                       <p className="body-xs text-left text-text-tertiary">{card.desc}</p>
                                     </Link>
                                   ))}
@@ -1734,20 +1751,46 @@ function MobileSidebar({
                 })}
               </div>
 
-              {/* Language */}
-              <div className="relative mt-4 py-3 rounded-lg cursor-pointer hover:bg-bg-primary transition-colors">
-                <div className="flex items-center gap-2">
-                  <Globe className="w-4 h-4" />
-                  <span className="body-md-medium">{lang === "en" ? "English" : "Tiếng Việt"}</span>
-                </div>
-                <select
-                  className="absolute inset-0 opacity-0 cursor-pointer"
-                  value={lang}
-                  onChange={(e) => onLangChange(e.target.value)}
+              {/* Language: a row with an arrow that opens the two languages, the
+                  current one ticked, as in the design (vande-0612 #046 M32). */}
+              <div className="mt-4 border-b border-border-primary pb-2" data-testid="mobile-lang">
+                <button
+                  type="button"
+                  onClick={() => setLangOpen((v) => !v)}
+                  aria-expanded={langOpen}
+                  className="flex w-full items-center justify-between py-3 cursor-pointer"
                 >
-                  <option value="en">English</option>
-                  <option value="vi">Tiếng Việt</option>
-                </select>
+                  <span className="flex items-center gap-2">
+                    <Globe className="w-4 h-4" />
+                    <span className="text-[0.9375rem] font-medium">{lang === "en" ? "English" : "Tiếng Việt"}</span>
+                  </span>
+                  <ChevronDown
+                    className={cn("w-4 h-4 text-text-tertiary transition-transform duration-200", langOpen && "rotate-180")}
+                  />
+                </button>
+                {langOpen && (
+                  <div role="listbox" className="flex flex-col gap-1 pb-1">
+                    {(["vi", "en"] as const).map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        role="option"
+                        aria-selected={lang === l}
+                        onClick={() => {
+                          setLangOpen(false);
+                          if (l !== lang) onLangChange(l);
+                        }}
+                        className={cn(
+                          "flex items-center justify-between rounded-lg px-2 py-2.5 text-[0.875rem] text-left cursor-pointer",
+                          lang === l ? "bg-bg-secondary font-medium" : "hover:bg-bg-secondary"
+                        )}
+                      >
+                        {l === "vi" ? "Tiếng Việt" : "English"}
+                        {lang === l && <Check className="w-4 h-4" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Currency (vande-0612 #034) */}

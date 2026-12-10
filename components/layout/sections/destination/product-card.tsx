@@ -141,7 +141,7 @@ export function ProductCard({
 
   const buttonLabel = isRegion
     ? dict.viewCountries.replace("{count}", String(countryCount))
-    : (lang === "vi" ? `Bao gồm ${destination.name}` : `Includes ${destination.name}`);
+    : (lang === "vi" ? `Bao gồm ${destination.titleVi || destination.name}` : `Includes ${destination.title || destination.name}`);
 
   const viewAllLabel = lang === "vi" ? "Xem tất cả" : "View all";
 
