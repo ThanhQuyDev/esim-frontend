@@ -616,6 +616,25 @@ export function pickLocalizedTitle(
 
 // ===== Generic fetcher =====
 
+/**
+ * The vouchers anyone can see, read on the server so a product page's first
+ * HTML already shows the price after voucher instead of jumping to it once
+ * the browser loads them (vande-0612 #029). Null when the API is down: the
+ * browser then loads them as before.
+ */
+export async function getPublicCoupons(): Promise<import("./voucher-preview").VoucherCandidate[] | null> {
+  try {
+    const res = await apiFetch<{ data?: import("./voucher-preview").VoucherCandidate[] }>(
+      "/api/v1/coupons",
+      { limit: 50, filters: JSON.stringify({ isActive: true }) },
+      60
+    );
+    return res?.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function apiFetch<T>(
   endpoint: string,
   options: FetchOptions = {},

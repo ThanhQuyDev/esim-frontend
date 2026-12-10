@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Destination, Plan, PlansByDestinationResponse, Region } from "@/lib/api";
 import { useCart, useMultidayTiers, usePlansByRegionSlug, usePlansBySlug, usePublicCoupons } from "@/lib/hooks";
-import { pickBestVoucher } from "@/lib/voucher-preview";
+import { pickBestVoucher, type VoucherCandidate } from "@/lib/voucher-preview";
 import { localizedHref } from "@/lib/route-mapping";
 import { trackJourney } from "@/lib/journey-tracking";
 import { filterTiktokPlans, hasTiktokPlans, isChinaProductPage } from "@/lib/plan-tiktok";
@@ -97,10 +97,12 @@ export function useRegionPurchase(
   initialPlans?: PlansByDestinationResponse | null,
   /** The country's own note from the CMS, shown in the design's note bar. */
   noticeHtml?: string | null,
+  /** Public vouchers read on the server (vande-0612 #029). */
+  initialCoupons?: VoucherCandidate[] | null,
 ) {
   const router = useRouter();
   const { addItem } = useCart();
-  const { data: coupons } = usePublicCoupons();
+  const { data: coupons } = usePublicCoupons(initialCoupons);
   // A day pass bought for several days is priced on its whole cost (vande
   // #014), with the margin tiers checkout uses. Without them the page showed
   // the 1-day price × days, and checkout charged less (doitac-3010 #001).
@@ -266,8 +268,18 @@ export function useRegionPurchase(
     else if (next) setTab("data");
   }, [isLoading, tiers, daily, unl, combo]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tier = sel?.kind === "fixed" ? tierOf(sel.key) : null;
-  const opt = sel && sel.kind !== "fixed" ? optOf(sel.key) : null;
+  // Until the effect above has run — on the server and in the first paint —
+  // the plan it will pick is shown already, so the first HTML carries the
+  // price instead of "—" (vande-0612 #029).
+  const firstPick: Selection | null =
+    sel || isLoading
+      ? null
+      : daily.some((o) => o.key === "vt5")
+        ? { kind: "daily", key: "vt5" }
+        : defaultSelection(tiers, daily, unl, combo, tab);
+  const shown = sel ?? firstPick;
+  const tier = shown?.kind === "fixed" ? tierOf(shown.key) : null;
+  const opt = shown && shown.kind !== "fixed" ? optOf(shown.key) : null;
   // The fixed plan of that size for exactly the trip (vande-0411 #063).
   const fixedPlan: Plan | null = tier ? tier.plans[0] ?? null : null;
   const allowed = null;
@@ -415,7 +427,7 @@ export function useRegionPurchase(
     warning,
     tab,
     switchTab,
-    sel,
+    sel: shown,
     tier,
     opt,
     plan,

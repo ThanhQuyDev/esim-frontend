@@ -555,9 +555,16 @@ export function convertUsdToVnd(usdAmount: number, rate: number): number {
  * Failures resolve to an empty list rather than an error state: a missing
  * voucher line is invisible, while a broken price block is not.
  */
-export function usePublicCoupons() {
+/**
+ * `initial` — the public list the server read for this page (vande-0612 #029):
+ * shown at once, so the price after voucher is in the first paint; still
+ * fetched again on mount, since a signed-in visitor may have vouchers of
+ * their own.
+ */
+export function usePublicCoupons(initial?: VoucherCandidate[] | null) {
   return useQuery({
     queryKey: queryKeys.coupons.public,
+    ...(initial ? { initialData: { data: initial } as PaginatedResponse<VoucherCandidate>, initialDataUpdatedAt: 0 } : {}),
     queryFn: ({ signal }) =>
       clientFetch<PaginatedResponse<VoucherCandidate>>(
         "/api/v1/coupons",

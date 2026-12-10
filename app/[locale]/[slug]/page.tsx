@@ -14,6 +14,7 @@ import {
   getDestinations,
   getRegions,
   getPlansByDestinationSlug,
+  getPublicCoupons,
   getPlansByRegionSlug,
 } from "@/lib/api";
 import { localizedSlug } from "@/lib/slug";
@@ -406,6 +407,7 @@ export default async function UnifiedSlugPage({
             label={group.label}
             lang={locale}
             noticeHtml={firstEntityNoticeHtml(group.members, locale)}
+            initialCoupons={await getPublicCoupons()}
           />
           <div className="max-w-[1168px] mx-auto px-4 sm:px-0">
             <LazyEsimComparison dict={dict.whatIsEsimPage.comparison} />
@@ -523,6 +525,7 @@ export default async function UnifiedSlugPage({
             lang={locale}
             initialPlans={await getPlansByDestinationSlug(params.slug, locale)}
             noticeHtml={entityNoticeHtml(destination, locale)}
+            initialCoupons={await getPublicCoupons()}
           />
         ) : (
           <DestinationPlans
@@ -632,6 +635,7 @@ export default async function UnifiedSlugPage({
         lang={locale}
         initialSlug={params.slug}
         noticeHtml={entityNoticeHtml(region, locale)}
+        initialCoupons={await getPublicCoupons()}
       />
       <div className="max-w-[1168px] mx-auto px-4 sm:px-0">
         <LazyHowItWorksSection dict={howItWorks} />

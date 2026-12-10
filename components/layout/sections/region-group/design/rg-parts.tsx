@@ -1672,7 +1672,13 @@ export function DeliveryRows({ plan }: { plan: Plan | null }) {
       <div className="sr">
         <span className="sl">{tx("Thời hạn kích hoạt")}</span>
         {deadline ? (
-          <span className="sv-text">{tx("Trước ngày")}{" "}<strong id="activateBy">{deadline}</strong>
+          // What happens after that day, in grey under it (vande-0612 #029).
+          <span className="sv-2">
+            <span className="sv-text">{tx("Trước ngày")}{" "}<strong id="activateBy">{deadline}</strong>
+            </span>
+            <small data-testid="activate-after">
+              {plan?.isDomesticEsim ? tx("Sau đó eSIM sẽ KHÔNG thể kích hoạt.") : tx("Sau đó eSIM sẽ tự động được kích hoạt.")}
+            </small>
           </span>
         ) : (
           <span className="sv-text">{tx("Theo quy định của nhà cung cấp (ghi trong email nhận eSIM)")}</span>

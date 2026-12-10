@@ -1,5 +1,7 @@
 "use client";
 
+import type { VoucherCandidate } from "@/lib/voucher-preview";
+
 
 import { DesignLangProvider, tr } from "../local-esim/design/design-i18n";
 import "./design/rg-desktop.css";
@@ -21,6 +23,8 @@ interface RegionDesignProps {
   /** Country page on the same design (vande #032). */
   country?: Destination | null;
   initialPlans?: PlansByDestinationResponse | null;
+  /** Public vouchers read on the server: the price after voucher is in the first HTML (vande-0612 #029). */
+  initialCoupons?: VoucherCandidate[] | null;
   /** Country page: the CMS note, shown in the design's own note bar. */
   noticeHtml?: string | null;
   /** The packs of one region (one for a plain region page). */
@@ -40,9 +44,9 @@ interface RegionDesignProps {
  * plans. Only the layout for the device is rendered — one <h1> per page
  * (#001); both share one purchase state, so a resize keeps the choices.
  */
-export function RegionDesign({ members, label, lang, initialSlug, country, initialPlans, noticeHtml }: RegionDesignProps) {
+export function RegionDesign({ members, label, lang, initialSlug, country, initialPlans, noticeHtml, initialCoupons }: RegionDesignProps) {
   const vnd = useVnd(lang);
-  const p = useRegionPurchase(members, lang, initialSlug, country, initialPlans, noticeHtml);
+  const p = useRegionPurchase(members, lang, initialSlug, country, initialPlans, noticeHtml, initialCoupons);
   const variant = useDeviceVariant();
   const breadcrumb = {
     home: lang === "vi" ? "/" : `/${lang}`,
@@ -88,11 +92,14 @@ export function CountryDesign({
   lang,
   initialPlans,
   noticeHtml,
+  initialCoupons,
 }: {
   destination: Destination;
   label: string;
   lang: Locale;
   initialPlans?: PlansByDestinationResponse | null;
+  /** Public vouchers read on the server: the price after voucher is in the first HTML (vande-0612 #029). */
+  initialCoupons?: VoucherCandidate[] | null;
   noticeHtml?: string | null;
 }) {
   // A city's coverage is its country's: "Việt Nam", not "Hà Nội" (vande-0612 #022).
@@ -119,6 +126,7 @@ export function CountryDesign({
       lang={lang}
       country={destination}
       initialPlans={initialPlans}
+      initialCoupons={initialCoupons}
       noticeHtml={noticeHtml}
     />
   );
