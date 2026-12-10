@@ -201,7 +201,7 @@ export function DestinationDropdown({ lang, dict, onClose }: DestinationDropdown
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute top-1/2 -translate-y-1/2 right-2 flex items-center justify-center rounded-full h-8 w-8 bg-brand-black hover:bg-neutral-800 transition-colors"
+                  className="absolute top-1/2 -translate-y-1/2 right-2 flex items-center justify-center rounded-full h-8 w-8 bg-brand-black hover:bg-[#3C3D44] transition-colors"
                   aria-label="Clear search"
                 >
                   <X className="w-3 h-3 text-primary-on-color" />
@@ -499,7 +499,7 @@ export function DestinationDropdown({ lang, dict, onClose }: DestinationDropdown
           </div>
           <a
             role="button"
-            className="max-md:w-full text-center inline-block text-primary-on-color bg-bg-dark hover:bg-neutral-800 border border-border-primary hover:border-neutral-800 active:bg-bg-dark active:text-primary-on-color box-border touch-manipulation align-bottom rounded-full transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus py-[5.5px] body-sm-medium px-6"
+            className="max-md:w-full text-center inline-block text-primary-on-color bg-bg-dark hover:bg-[#3C3D44] hover:border-[#3C3D44] border-md border-bg-dark active:bg-bg-dark active:text-primary-on-color box-border touch-manipulation align-bottom rounded-full transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus py-[5.5px] body-sm-medium px-6"
             data-testid="primary-cta"
             href={localizedHref(lang, "destinations")}
           >

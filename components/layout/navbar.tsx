@@ -559,8 +559,8 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
         href: localizedHref(lang, 'what-is-esim'),
       },
       bottomRight: {
-        text: isVi ? "Tất cả điểm đến" : "All destinations",
-        href: localizedHref(lang, 'destinations'),
+        text: isVi ? "Trung tâm trợ giúp" : "Help center",
+        href: localizedHref(lang, 'help-center'),
       },
     },
   };
@@ -1016,7 +1016,7 @@ function MainNavbar({ lang, dict, topBars = [], menuSlides }: NavbarProps) {
                   ) : (
                     <button
                       onClick={openAuthModal}
-                      className="flex items-center gap-2 px-4 xl:px-5 py-[5.5px] whitespace-nowrap text-text-primary-on-color bg-bg-dark hover:bg-gray-700 border-md border-bg-dark rounded-full transition-colors body-sm-medium cursor-pointer"
+                      className="flex items-center gap-2 px-4 xl:px-5 py-[5.5px] whitespace-nowrap text-text-primary-on-color bg-bg-dark hover:bg-[#3C3D44] hover:border-[#3C3D44] border-md border-bg-dark rounded-full transition-colors body-sm-medium cursor-pointer"
                     >
                       <User className="w-3.5 h-3.5" />
                       {lang === "vi" ? "Đăng nhập" : "Sign In"}
@@ -1196,7 +1196,7 @@ function MegaMenuDropdown({
           <Link
             href={data.bottomRight.href}
             onClick={onClose}
-            className="inline-block text-text-primary-on-color bg-bg-dark hover:bg-gray-700 border-md border-bg-dark rounded-full transition-colors body-sm-medium px-6 py-[5.5px]"
+            className="inline-block text-text-primary-on-color bg-bg-dark hover:bg-[#3C3D44] hover:border-[#3C3D44] border-md border-bg-dark rounded-full transition-colors body-sm-medium px-6 py-[5.5px]"
           >
             {data.bottomRight.text}
           </Link>
@@ -1760,7 +1760,7 @@ function MobileSidebar({
                 <>
                   <Link
                     href={localizedHref(lang, "profile")}
-                    className="flex items-center justify-center gap-2 w-full px-5 py-3 bg-bg-dark text-white body-md-medium rounded-full cursor-pointer hover:bg-bg-accent-hover transition-colors"
+                    className="flex items-center justify-center gap-2 w-full px-5 py-3 bg-bg-dark text-white body-md-medium rounded-full cursor-pointer hover:bg-[#3C3D44] transition-colors"
                     onClick={() => setOpen(false)}
                   >
                     <User className="w-4 h-4" />
@@ -1778,7 +1778,7 @@ function MobileSidebar({
                 <>
                   <button
                     onClick={() => { openAuthModal(); setOpen(false); }}
-                    className="flex items-center justify-center gap-2 w-full px-5 py-3 bg-bg-dark text-white body-md-medium rounded-full cursor-pointer hover:bg-bg-accent-hover transition-colors"
+                    className="flex items-center justify-center gap-2 w-full px-5 py-3 bg-bg-dark text-white body-md-medium rounded-full cursor-pointer hover:bg-[#3C3D44] transition-colors"
                   >
                     <User className="w-4 h-4" />
                     {lang === "vi" ? "Đăng nhập" : "Sign In"}
