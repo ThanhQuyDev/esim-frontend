@@ -4,7 +4,7 @@ import { formatDate, formatTimeRead, langPrefix } from "./blog-detail-helpers";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Search, BookOpen } from "lucide-react";
 import type { Blog } from "@/lib/api";
 import { authorHref } from "./blog-detail-helpers";
@@ -118,7 +118,7 @@ function BlogCard({ blog, lang }: { blog: Blog; lang: string }) {
                 loading="lazy"
                 width={968}
                 height={507}
-                className="w-full h-auto"
+                className="w-full aspect-[968/507] object-cover"
                 style={{ color: "transparent" }}
                 src={blog.coverImage}
               />
@@ -140,7 +140,7 @@ function BlogCard({ blog, lang }: { blog: Blog; lang: string }) {
               <BlogMeta date={blog.updatedAt} timeRead={String(blog.timeRead || "")} lang={lang} />
             </div>
             <div>
-              <h3 className="heading-sm">
+              <h3 className="font-medium text-[1.25rem] sm:text-[1.375rem] leading-snug">
                 <Link
                   href={blogDetailHref(blog, lang)}
                   className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus hover:underline"
@@ -165,10 +165,11 @@ function BlogCard({ blog, lang }: { blog: Blog; lang: string }) {
 
 interface BlogSearchResultsContentProps {
   lang: string;
+  /** Rendered under the category bar, as on the blog home (vande-0612 #046 C13). */
+  breadcrumb?: React.ReactNode;
 }
 
-export function BlogSearchResultsContent({ lang }: BlogSearchResultsContentProps) {
-  const router = useRouter();
+export function BlogSearchResultsContent({ lang, breadcrumb }: BlogSearchResultsContentProps) {
   const searchParams = useSearchParams();
   const query = searchParams.get("q") || "";
   const currentPage = parseInt(searchParams.get("page") || "1", 10);
@@ -177,7 +178,6 @@ export function BlogSearchResultsContent({ lang }: BlogSearchResultsContentProps
   const [loading, setLoading] = useState(true);
   const [hasNextPage, setHasNextPage] = useState(false);
   const [total, setTotal] = useState<number | null>(null);
-  const [searchInput, setSearchInput] = useState(query);
 
   const fetchResults = useCallback(async () => {
     if (!query.trim()) {
@@ -219,25 +219,14 @@ export function BlogSearchResultsContent({ lang }: BlogSearchResultsContentProps
     fetchResults();
   }, [fetchResults]);
 
-  useEffect(() => {
-    setSearchInput(query);
-  }, [query]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchInput.trim()) {
-      router.push(
-        `${langPrefix(lang)}/blog/search?q=${encodeURIComponent(searchInput.trim())}`
-      );
-    }
-  };
-
   const totalPages = total ? Math.ceil(total / RESULTS_PER_PAGE) : null;
 
   return (
     <div>
-      {/* Category Navigation */}
-      <BlogCategoryNav lang={lang} />
+      {/* Category Navigation. Its search box holds the keyword; the page has no
+          second search box any more (vande-0612 #046 C13). */}
+      <BlogCategoryNav lang={lang} searchQuery={query} />
+      {breadcrumb}
 
       {/* Search Section */}
       <div
@@ -245,43 +234,16 @@ export function BlogSearchResultsContent({ lang }: BlogSearchResultsContentProps
         data-testid="section-blog-search"
         className="relative scroll-mt-20 xl:scroll-mt-24"
       >
-        <div className="py-16 pb-10">
+        <div className="pt-8 sm:pt-12 pb-10">
           <div className="mx-4 sm:mx-auto">
             <div className="container mx-auto">
-              {/* Search input */}
-              <form
-                onSubmit={handleSearchSubmit}
-                role="search"
-                className="max-w-lg mb-8 relative"
-              >
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
-                <input
-                  type="search"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder={
-                    lang === "vi"
-                      ? "Tìm kiếm bài viết..."
-                      : "Search blog posts..."
-                  }
-                  className="w-full pl-12 pr-28 py-3 rounded-full text-xl sm:text-base border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  aria-label={lang === "vi" ? "Tìm kiếm blog" : "Search blog"}
-                />
-                <button
-                  type="submit"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 px-5 py-2 bg-brand-black text-white text-base sm:text-sm font-medium rounded-full hover:opacity-80 transition-opacity"
-                >
-                  {lang === "vi" ? "Tìm kiếm" : "Search"}
-                </button>
-              </form>
-
               {/* Results header */}
               {query.trim() && !loading && (
                 <>
                   <p className="body-md text-secondary">
                     {lang === "vi" ? "Hiển thị kết quả cho:" : "Showing results for:"}
                   </p>
-                  <p className="heading-lg text-primary mt-6 break-words">
+                  <p className="font-medium text-primary text-[1.625rem] sm:text-[2rem] leading-tight mt-4 break-words">
                     {query}
                   </p>
                 </>

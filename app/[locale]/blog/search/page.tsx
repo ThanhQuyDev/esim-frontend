@@ -32,13 +32,6 @@ export default async function BlogSearchPage() {
 
   return (
     <main role="main">
-      <Breadcrumb
-        items={[
-          { label: dict.breadcrumb.blog, href: `/${locale}/blog` },
-          { label: dict.breadcrumb.blogSearch || (locale === "vi" ? "Tìm kiếm" : "Search") },
-        ]}
-        lang={locale}
-      />
       <h1 className="sr-only">
         {dict.breadcrumb.blogSearch || (locale === "vi" ? "Tìm kiếm bài viết" : "Search articles")}
       </h1>
@@ -49,7 +42,18 @@ export default async function BlogSearchPage() {
           </div>
         }
       >
-        <BlogSearchResultsContent lang={locale} />
+        <BlogSearchResultsContent
+          lang={locale}
+          breadcrumb={
+            <Breadcrumb
+              items={[
+                { label: dict.breadcrumb.blog, href: `/${locale}/blog` },
+                { label: dict.breadcrumb.blogSearch || (locale === "vi" ? "Tìm kiếm" : "Search") },
+              ]}
+              lang={locale}
+            />
+          }
+        />
       </Suspense>
       <FooterSection dict={dict.footer} lang={locale} />
     </main>

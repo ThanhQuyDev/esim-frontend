@@ -38,14 +38,31 @@ function categorySlug(cat: string): string {
     .replace(/-+/g, "-");
 }
 
-function BlogSearchInput({ lang, mobile }: { lang: string; mobile?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const [keyword, setKeyword] = useState("");
+function BlogSearchInput({
+  lang,
+  mobile,
+  searchQuery,
+}: {
+  lang: string;
+  mobile?: boolean;
+  /** On the results page: the box starts with the keyword, and on a computer
+   *  it stays open so the next search is one edit away (vande-0612 #046 C13).
+   *  The phone box opens over the page, so it starts closed there. */
+  searchQuery?: string;
+}) {
+  const [open, setOpen] = useState(!mobile && !!searchQuery);
+  const [keyword, setKeyword] = useState(searchQuery ?? "");
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const openedByUser = useRef(false);
 
   useEffect(() => {
-    if (open && inputRef.current) {
+    setKeyword(searchQuery ?? "");
+  }, [searchQuery]);
+
+  useEffect(() => {
+    // Focus when the visitor opens it, not when the results page loads open.
+    if (open && openedByUser.current && inputRef.current) {
       inputRef.current.focus();
     }
   }, [open]);
@@ -84,7 +101,10 @@ function BlogSearchInput({ lang, mobile }: { lang: string; mobile?: boolean }) {
           aria-haspopup="true"
           aria-controls="blog-search"
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          onClick={() => {
+          openedByUser.current = true;
+          setOpen(!open);
+        }}
           className="flex justify-center items-center rounded-full transition-colors hover:bg-neutral-1000/[.08] w-9 h-9"
         >
           {open ? <X size={20} /> : <Search size={20} />}
@@ -152,7 +172,10 @@ function BlogSearchInput({ lang, mobile }: { lang: string; mobile?: boolean }) {
         aria-haspopup="true"
         aria-controls="blog-search"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          openedByUser.current = true;
+          setOpen(!open);
+        }}
         className="flex justify-center items-center rounded-full transition-colors hover:bg-neutral-1000/[.08] w-9 h-9"
       >
         <Search size={20} />
@@ -197,10 +220,12 @@ function MobileCategoryNav({
   categories,
   parents,
   lang,
+  searchQuery,
 }: {
   categories: string[];
   parents: Record<string, string[]>;
   lang: string;
+  searchQuery?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
@@ -233,7 +258,7 @@ function MobileCategoryNav({
             </div>
           </button>
           <div className="px-2">
-            <BlogSearchInput lang={lang} mobile />
+            <BlogSearchInput lang={lang} mobile searchQuery={searchQuery} />
           </div>
         </div>
         <div
@@ -294,10 +319,12 @@ function DesktopCategoryNav({
   categories,
   parents,
   lang,
+  searchQuery,
 }: {
   categories: string[];
   parents: Record<string, string[]>;
   lang: string;
+  searchQuery?: string;
 }) {
   const [openCat, setOpenCat] = useState<string | null>(null);
   const navRef = useRef<HTMLUListElement>(null);
@@ -403,14 +430,14 @@ function DesktopCategoryNav({
           );
         })}
         <li className="ml-auto">
-          <BlogSearchInput lang={lang} />
+          <BlogSearchInput lang={lang} searchQuery={searchQuery} />
         </li>
       </ul>
     </div>
   );
 }
 
-export function BlogCategoryNav({ lang }: { lang: string }) {
+export function BlogCategoryNav({ lang, searchQuery }: { lang: string; searchQuery?: string }) {
   const { data: categories } = useQuery({
     queryKey: ["blog-categories", lang],
     queryFn: () => fetchCategories(lang),
@@ -428,8 +455,8 @@ export function BlogCategoryNav({ lang }: { lang: string }) {
 
   return (
     <div className="bg-primary">
-      <MobileCategoryNav categories={cats} parents={parentMap} lang={lang} />
-      <DesktopCategoryNav categories={cats} parents={parentMap} lang={lang} />
+      <MobileCategoryNav categories={cats} parents={parentMap} lang={lang} searchQuery={searchQuery} />
+      <DesktopCategoryNav categories={cats} parents={parentMap} lang={lang} searchQuery={searchQuery} />
     </div>
   );
 }
