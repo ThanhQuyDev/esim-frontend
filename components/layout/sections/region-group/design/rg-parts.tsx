@@ -1912,12 +1912,19 @@ export function FilterToast({ p }: { p: RegionPurchase }) {
       pending.current = { line: prev.line, apps: prev.apps };
     }
     if (!p.appFilter) pending.current = null;
+    // Settled at the first plan shown after the filter: only a plan the
+    // filter itself swapped is announced. If the same plan is still there,
+    // nothing is said, and a later click of the visitor's own is never
+    // taken for the swap (vande-0612 #027). While the swap is under way no
+    // plan is shown yet, so an empty line waits.
     const hold = pending.current;
-    if (hold && line && line !== hold.line) {
-      setMsg({
-        text: tx("Đang hiện gói {0} (gói {1} không dùng được {2})", line, hold.line, hold.apps === "notiktok" ? "TikTok" : "TikTok, ChatGPT, Claude"),
-        n: Date.now(),
-      });
+    if (hold && line) {
+      if (line !== hold.line) {
+        setMsg({
+          text: tx("Đang hiện gói {0} (gói {1} không dùng được {2})", line, hold.line, hold.apps === "notiktok" ? "TikTok" : "TikTok, ChatGPT, Claude"),
+          n: Date.now(),
+        });
+      }
       pending.current = null;
     }
     was.current = { on: p.appFilter, line, apps: p.apps as string };
