@@ -14,7 +14,7 @@ import { AuthProvider } from "@/lib/auth";
 import { getMenuSlides, getTopBars } from "@/lib/api";
 import { getDictionary } from "@/lib/dictionaries";
 import { buildLanguageAlternates, SITE_BASE_URL } from "@/lib/hreflang";
-import { defaultOgImages } from "@/lib/seo";
+import { defaultOgImages, socialBase } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n-config";
 import type { Metadata } from "next";
@@ -41,7 +41,12 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     // Every page shares the default card unless it names its own (vande-0411
     // #070); this replaced the generated `opengraph-image` route.
-    openGraph: { images: defaultOgImages(locale) },
+    // Type, site name, locale, URL and image alt on every page, also those
+    // whose metadata names no card of its own (vande-0612 #043).
+    openGraph: {
+      ...socialBase({ locale, url: canonical }),
+      images: defaultOgImages(locale).map((image) => ({ ...image, alt: dict.metadata.title })),
+    },
     twitter: {
       card: "summary_large_image",
       images: defaultOgImages(locale).map((image) => image.url),

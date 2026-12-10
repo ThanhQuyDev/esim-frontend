@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { fetchSeoConfigByUrl } from "./api";
-import { SITE_BASE_URL } from "./hreflang";
+import { buildLanguageAlternates, SITE_BASE_URL } from "./hreflang";
+import { headers } from "next/headers";
 import { getCloudinaryTransformedUrl } from "./image-utils";
 import { getLocale } from "next-intl/server";
 import { interpolate } from "./utils";
@@ -37,6 +38,19 @@ export interface SeoMetadataOptions {
    * as the share image when the CMS sets none (vande-0411 #070).
    */
   image?: string | null;
+  /**
+   * A blog post: `og:type=article` with its dates, author page and section,
+   * from the same data as its BlogPosting (vande-0612 #043).
+   */
+  article?: {
+    publishedTime?: string | null;
+    modifiedTime?: string | null;
+    /** Absolute URL of the author's page. */
+    author?: string | null;
+    section?: string | null;
+    /** The post's cover, used as is (it is what the BlogPosting names). */
+    image?: string | null;
+  };
 }
 
 /** Facebook / Zalo expect a territory-qualified locale, not a bare language. */
@@ -59,12 +73,43 @@ function ogLocale(locale?: string): string | undefined {
  * name, type, locale or canonical URL — the parts crawlers use to attribute the
  * link and to pick a preview language.
  */
-function socialBase(options?: SeoMetadataOptions) {
+export function socialBase(options?: SeoMetadataOptions) {
   return {
     type: "website" as const,
     siteName: SITE_NAME,
     locale: ogLocale(options?.locale),
     url: options?.url,
+  };
+}
+
+/**
+ * The page's canonical URL, for `og:url` (vande-0612 #043: missing on every
+ * page) — the same one the layout writes as `<link rel="canonical">`.
+ */
+export async function requestCanonicalUrl(): Promise<string | undefined> {
+  try {
+    const pathname = (await headers()).get("x-pathname");
+    return pathname ? buildLanguageAlternates(pathname).canonical : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** `og:image:alt`: what the card shows — the page's title. */
+function withAlt(images: { url: string; width?: number; height?: number }[], alt?: string) {
+  return alt ? images.map((image) => ({ ...image, alt })) : images;
+}
+
+/** `og:type=article` and its `article:*` tags, when the page is a post. */
+function articleGraph(options?: SeoMetadataOptions) {
+  const a = options?.article;
+  if (!a) return {};
+  return {
+    type: "article" as const,
+    ...(a.publishedTime ? { publishedTime: a.publishedTime } : {}),
+    ...(a.modifiedTime ? { modifiedTime: a.modifiedTime } : {}),
+    ...(a.author ? { authors: [a.author] } : {}),
+    ...(a.section ? { section: a.section } : {}),
   };
 }
 
@@ -135,6 +180,9 @@ export async function getSeoMetadata(
   if (!options?.locale) {
     options = { ...options, locale: await requestLocale() };
   }
+  if (!options?.url) {
+    options = { ...options, url: await requestCanonicalUrl() };
+  }
   const seo = await fetchSeoConfigByUrl(pageUrl, {
     revalidate: options?.revalidate,
   });
@@ -146,9 +194,14 @@ export async function getSeoMetadata(
     const ogDescription =
       applyVars(seo.ogDescription, templateVars) || metaDescription;
     const keywords = applyVars(seo.metaKeywords, templateVars);
-    const images = seo.ogImage
-      ? [{ url: seo.ogImage }]
-      : fallbackOgImages(options);
+    const images = withAlt(
+      seo.ogImage
+        ? [{ url: seo.ogImage }]
+        : options?.article?.image
+          ? [{ url: options.article.image }]
+          : fallbackOgImages(options),
+      ogTitle
+    );
 
     return {
       title: metaTitle,
@@ -156,6 +209,7 @@ export async function getSeoMetadata(
       keywords,
       openGraph: {
         ...socialBase(options),
+        ...articleGraph(options),
         title: ogTitle,
         description: ogDescription,
         images,
@@ -168,12 +222,15 @@ export async function getSeoMetadata(
   const description =
     applyVars(fallback?.description, templateVars) ?? DEFAULT_SEO.description;
 
-  const images = fallbackOgImages(options);
+  const images = withAlt(
+    options?.article?.image ? [{ url: options.article.image }] : fallbackOgImages(options),
+    title
+  );
 
   return {
     title,
     description,
-    openGraph: { ...socialBase(options), title, description, images },
+    openGraph: { ...socialBase(options), ...articleGraph(options), title, description, images },
     twitter: twitterCard(title, description, images),
   };
 }
