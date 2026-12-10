@@ -134,3 +134,14 @@ export async function getSocialLinks(lang: Locale = "en"): Promise<SocialLink[]>
     return [];
   }
 }
+
+/**
+ * A post is shown only under its own language (vande-0612 #038). A Vietnamese
+ * post opened at /en/blog/<slug> — or an English one at /blog/<slug> — used to
+ * render anyway, with the other language's category links in its breadcrumb,
+ * so every post existed twice and half the links were wrong. A post with no
+ * language recorded is left alone.
+ */
+export function inPageLanguage(blog: { language?: string | null }, locale: string): boolean {
+  return !blog.language || blog.language === locale;
+}

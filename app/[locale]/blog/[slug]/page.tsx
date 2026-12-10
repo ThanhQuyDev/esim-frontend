@@ -5,7 +5,7 @@ import { BlogCategoryNav } from "@/components/layout/sections/blog-page";
 import { getDictionary } from "@/lib/dictionaries";
 import { getBlogsByCategory, getBlogCategories, getBlogBySlug } from "@/lib/api";
 import { getSeoMetadata } from "@/lib/seo";
-import { categorySlug } from "@/components/layout/sections/blog-page/blog-detail-helpers";
+import { categorySlug, inPageLanguage } from "@/components/layout/sections/blog-page/blog-detail-helpers";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n-config";
@@ -26,13 +26,10 @@ export async function generateMetadata({
     title: dict.metadata.title,
     description: dict.metadata.description,
   });
-  // A category listing has no translation to point at (vande-2011 #045); a
-  // post keeps the site-wide hreflang.
-  const categories = await getBlogCategories(locale as Locale).catch(() => []);
-  if (categories.some((c) => categorySlug(c) === slug)) {
-    return { ...metadata, alternates: canonicalOnly(seoUrl) };
-  }
-  return metadata;
+  // Neither a category listing (vande-2011 #045) nor a post (vande-0612 #038)
+  // has a counterpart at the same address in the other language: a post is
+  // written in one language only, and /en/blog/<vi-slug> is a 404.
+  return { ...metadata, alternates: canonicalOnly(seoUrl) };
 }
 
 export default async function BlogSlugPage({
@@ -98,7 +95,7 @@ export default async function BlogSlugPage({
 
   // Not a category — try as article
   const blog = await getBlogBySlug(slug, locale);
-  if (!blog) notFound();
+  if (!blog || !inPageLanguage(blog, locale)) notFound();
 
   return (
     <main role="main">
