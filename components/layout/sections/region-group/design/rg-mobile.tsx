@@ -276,6 +276,9 @@ export function RgMobile({ p, label, lang, breadcrumb }: Props) {
               <span className="sr-only">. </span>
               <span>{tx("Chọn phạm vi phủ sóng")}</span>
             </h2>{" "}
+            {/* The design's order (v24, vande-0612 #030): the country box,
+                its result, then the size buttons, then the coverage line. */}
+            <DestTrigger p={p} onOpen={() => setPick(true)} /> <DestRes p={p} />{" "}
             <Variants p={p} mobile onAll={() => setScopes(true)} />{" "}
             <div className="cov">
               <div className="cov-hd cov-hd--2">
@@ -286,8 +289,7 @@ export function RgMobile({ p, label, lang, breadcrumb }: Props) {
                   <Ic name="ic-chev-right" w={13} />
                 </button>
                 <CovFlags p={p} max={8} />
-              </div>{" "}
-              <DestTrigger p={p} onOpen={() => setPick(true)} /> <DestRes p={p} />
+              </div>
             </div>
           </section>
         )}{" "}

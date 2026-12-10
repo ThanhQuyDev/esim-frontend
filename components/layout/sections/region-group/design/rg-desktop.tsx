@@ -410,17 +410,20 @@ export function RgDesktop({ p, label, lang, breadcrumb }: Props) {
                 <span className="sr-only">. </span>
                 <span>{tx("Chọn phạm vi phủ sóng")}</span>
               </h2>{" "}
+              {/* The design's order (v24, vande-0612 #030): the country box,
+                  its result, then the size buttons, then the coverage line. */}
+              <DestPicker p={p} /> <DestRes p={p} />{" "}
               <Variants p={p} onAll={() => setScopes(true)} />{" "}
               <div className="cov">
                 <div className="cov-hd">
                   <CovFlags p={p} max={7} />
                   <span className="cov-t">
-                    <b id="covSub">{esimName(label, lang as Locale)}</b> · <span id="covN">{n}{" "}{tx("nước")}</span>
+                    <b id="covSub">{esimName(label, lang as Locale)}</b>
                   </span>
-                  <button className="fs-link" type="button" aria-haspopup="dialog" onClick={() => setCtr(true)}>{tx("Xem tất cả")}<Ic name="ic-chev-right" w={14} />
+                  <button className="fs-link" type="button" aria-haspopup="dialog" onClick={() => setCtr(true)}>{tx("Xem")}{" "}<span id="covN">{n}{" "}{tx("nước")}</span>
+                    <Ic name="ic-chev-right" w={14} />
                   </button>
-                </div>{" "}
-                <DestPicker p={p} /> <DestRes p={p} />
+                </div>
               </div>
             </section>
           )}{" "}
