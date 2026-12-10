@@ -1,5 +1,6 @@
 "use client";
 
+import { NavPicker } from "@/components/layout/nav-picker";
 import { useState, useCallback, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname as useNextPathname } from "next/navigation";
@@ -968,22 +969,22 @@ function MainNavbar({ lang, dict, topBars = [], menuSlides }: NavbarProps) {
 
                 {/* Language Picker */}
                 <div className="hidden lg:flex">
-                  <div className="relative inline-flex items-center px-3 py-[7px] text-text-primary transition-colors rounded-lg cursor-pointer hover:bg-[rgba(0,0,0,0.06)]">
-                    <Globe className="w-4 h-4 mr-1" />
-                    <span className="body-sm-medium uppercase min-w-5">
-                      {lang}
-                    </span>
-                    <ChevronDown className="w-3 h-3 ml-1 text-text-tertiary" />
-                    <select
-                      className="w-full h-full absolute inset-0 cursor-pointer opacity-0"
-                      value={lang}
-                      onChange={(e) => handleLangChange(e.target.value)}
-                      aria-label="Select language"
-                    >
-                      <option value="en">English</option>
-                      <option value="vi">Tiếng Việt</option>
-                    </select>
-                  </div>
+                  <NavPicker
+                    trigger={
+                      <>
+                        <Globe className="w-4 h-4" />
+                        <span className="body-sm-medium uppercase min-w-5">{lang}</span>
+                      </>
+                    }
+                    options={[
+                      { value: "vi", label: "Tiếng Việt" },
+                      { value: "en", label: "English" },
+                    ]}
+                    value={lang}
+                    onChange={handleLangChange}
+                    ariaLabel={lang === "vi" ? "Chọn ngôn ngữ" : "Select language"}
+                    testId="language-select"
+                  />
                 </div>
 
                 {/* Currency, beside the language (vande-0612 #034) */}
@@ -1816,7 +1817,7 @@ function CurrencyPicker({ lang, mobile = false }: { lang: string; mobile?: boole
       value={currency}
       onChange={(e) => setCurrency(e.target.value as Currency)}
       aria-label={lang === "vi" ? "Chọn đơn vị tiền tệ" : "Select currency"}
-      data-testid={mobile ? "currency-select-mobile" : "currency-select"}
+      data-testid="currency-select-mobile"
     >
       {(["VND", "USD"] as const).map((c) => (
         <option key={c} value={c}>
@@ -1837,10 +1838,16 @@ function CurrencyPicker({ lang, mobile = false }: { lang: string; mobile?: boole
     );
   }
   return (
-    <div className="relative inline-flex items-center px-3 py-[7px] text-text-primary transition-colors rounded-lg cursor-pointer hover:bg-[rgba(0,0,0,0.06)]">
-      <span className="body-sm-medium whitespace-nowrap">{CURRENCY_LABEL[currency].short}</span>
-      <ChevronDown className="w-3 h-3 ml-1 text-text-tertiary" />
-      {select}
-    </div>
+    <NavPicker
+      trigger={<span className="body-sm-medium whitespace-nowrap">{CURRENCY_LABEL[currency].short}</span>}
+      options={(["VND", "USD"] as const).map((c) => ({
+        value: c,
+        label: lang === "vi" ? CURRENCY_LABEL[c].vi : CURRENCY_LABEL[c].en,
+      }))}
+      value={currency}
+      onChange={(c) => setCurrency(c as Currency)}
+      ariaLabel={lang === "vi" ? "Chọn đơn vị tiền tệ" : "Select currency"}
+      testId="currency-select"
+    />
   );
 }
