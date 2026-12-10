@@ -482,7 +482,7 @@ export function KycGuideContent({ initialRegion = "hk", lang }: KycGuideContentP
             <a
               href={data.url}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer nofollow"
               className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#DC2626] text-white rounded-full text-base font-bold whitespace-nowrap no-underline transition-opacity hover:opacity-90 max-[640px]:hidden"
               style={{ border: "none" }}
             >
@@ -639,7 +639,7 @@ export function KycGuideContent({ initialRegion = "hk", lang }: KycGuideContentP
         <a
           href={data.url}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener noreferrer nofollow"
           className="flex items-center justify-center gap-2 h-[50px] bg-[#DC2626] text-white rounded-full text-sm font-bold no-underline w-full active:opacity-80"
         >
           {s.ctaRegisterNow}
