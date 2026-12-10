@@ -50,6 +50,23 @@ function BlogSearchInput({ lang, mobile }: { lang: string; mobile?: boolean }) {
     }
   }, [open]);
 
+  const hasKeyword = keyword.trim().length > 0;
+  // Clears the box in one tap and keeps the cursor in it (vande-0612 #046 C12).
+  const clearButton = keyword ? (
+    <button
+      type="button"
+      data-testid="blog-search-clear"
+      aria-label={lang === "vi" ? "Xoá nội dung tìm kiếm" : "Clear search"}
+      onClick={() => {
+        setKeyword("");
+        inputRef.current?.focus();
+      }}
+      className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-6 h-6 rounded-full bg-bg-secondary text-text-tertiary hover:text-text-primary transition-colors"
+    >
+      <X size={14} />
+    </button>
+  ) : null;
+
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     if (keyword.trim()) {
@@ -86,23 +103,36 @@ function BlogSearchInput({ lang, mobile }: { lang: string; mobile?: boolean }) {
               onSubmit={handleSearch}
               className="absolute mt-2 right-0 z-50 flex flex-col gap-3 w-[calc(100vw-32px)] md:w-[300px] dropdown-box bg-white rounded-sm shadow-lg border border-gray-200 p-3"
             >
-              <input
-                ref={inputRef}
-                role="searchbox"
-                data-testid="blog-search-input"
-                type="text"
-                name="blog-search"
-                autoComplete="off"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                placeholder={lang === "vi" ? "Tìm kiếm bài viết..." : "Search articles..."}
-                className="outline-hidden appearance-none w-full leading-md py-[11px] px-4 text-primary placeholder-primary border-input border-md hover:border-focus active:border-focus focus-visible:outline-none transition-colors rounded-sm"
-              />
+              <div className="relative">
+                <Search
+                  size={18}
+                  aria-hidden="true"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none"
+                />
+                <input
+                  ref={inputRef}
+                  role="searchbox"
+                  data-testid="blog-search-input"
+                  type="text"
+                  name="blog-search"
+                  autoComplete="off"
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  placeholder={lang === "vi" ? "Tìm kiếm bài viết..." : "Search articles..."}
+                  className="outline-hidden appearance-none w-full leading-md py-[11px] pl-10 pr-10 text-primary placeholder-text-tertiary border-input border-md hover:border-focus active:border-focus focus-visible:outline-none transition-colors rounded-sm"
+                />
+                {clearButton}
+              </div>
+              {/* Light gray until there is something to search, then black (vande-0612 #046 C12). */}
               <button
                 type="submit"
                 data-testid="blog-search-submit"
-                disabled={!keyword.trim()}
-                className="max-md:w-full text-center border-md border-secondary bg-tertiary text-tertiary box-border touch-manipulation align-bottom rounded-full transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus py-[5.5px] body-sm-medium px-6 hover:opacity-80 cursor-pointer disabled:cursor-not-allowed"
+                disabled={!hasKeyword}
+                className={`max-md:w-full text-center border-md box-border touch-manipulation align-bottom rounded-full transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus py-[5.5px] body-sm-medium px-6 ${
+                  hasKeyword
+                    ? "bg-bg-dark border-bg-dark text-white hover:bg-[#3C3D44] hover:border-[#3C3D44] cursor-pointer"
+                    : "bg-[#F2F4F7] border-[#F2F4F7] text-[#A0A4AB] cursor-not-allowed"
+                }`}
               >
                 {lang === "vi" ? "Tìm kiếm" : "Search"}
               </button>
@@ -133,17 +163,27 @@ function BlogSearchInput({ lang, mobile }: { lang: string; mobile?: boolean }) {
           onSubmit={handleSearch}
           className="absolute right-10 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10"
         >
-          <input
-            ref={inputRef}
-            type="text"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder={lang === "vi" ? "Tìm kiếm bài viết..." : "Search articles..."}
-            className="w-48 sm:w-64 px-3 py-1.5 border border-gray-300 rounded-l-md text-sm focus:outline-none bg-white"
-          />
+          <div className="relative">
+            <input
+              ref={inputRef}
+              type="text"
+              data-testid="blog-search-input"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder={lang === "vi" ? "Tìm kiếm bài viết..." : "Search articles..."}
+              className="w-48 sm:w-64 pl-3 pr-9 py-1.5 border border-gray-300 rounded-l-md text-sm focus:outline-none bg-white"
+            />
+            {clearButton}
+          </div>
           <button
             type="submit"
-            className="px-3 py-1.5 bg-brand-black text-white text-sm font-medium rounded-r-md hover:opacity-80 transition-opacity"
+            data-testid="blog-search-submit"
+            disabled={!hasKeyword}
+            className={`px-3 py-1.5 text-sm font-medium rounded-r-md transition-colors ${
+              hasKeyword
+                ? "bg-bg-dark text-white hover:bg-[#3C3D44] cursor-pointer"
+                : "bg-[#F2F4F7] text-[#A0A4AB] cursor-not-allowed"
+            }`}
           >
             {lang === "vi" ? "Tìm" : "Go"}
           </button>
