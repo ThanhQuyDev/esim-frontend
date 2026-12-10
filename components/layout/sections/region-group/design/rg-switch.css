@@ -31,3 +31,5 @@
 /* The page goes on below (cross-sell, steps, FAQ), so no bar-sized gap under
    "Kiểm tra thiết bị" (vande-0612 #046 C27). */
 .rgm .m-app{padding-bottom:1.5rem}
+/* The TikTok / ChatGPT filter sits 0.75rem above "Gói cố định", as in the design (vande-0612 #046 C28). */
+.rgd .af,.rgm .af{margin-bottom:.75rem}
