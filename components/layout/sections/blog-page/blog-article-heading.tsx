@@ -8,7 +8,9 @@ import { BlogShareButtons } from "./blog-share-buttons";
 export function BlogArticleHeading({ blog, lang, socialLinks = [] }: { blog: Blog; lang: string; socialLinks?: SocialLink[] }) {
   const category = blog.category;
   const authorName = blog.author || "Unknown";
-  const authorAvatarUrl = blog.authorAvatar || "";
+  // The photo uploaded on the author's profile; the post's own field is the
+  // old fallback and is empty for most posts (vande-0612 #046 C19).
+  const authorAvatarUrl = blog.authorProfile?.avatar || blog.authorAvatar || "";
   const publishedDate = blog.publishedAt || blog.createdAt;
 
   return (
@@ -24,7 +26,7 @@ export function BlogArticleHeading({ blog, lang, socialLinks = [] }: { blog: Blo
                   <div>
                     <div className="h-full w-full flex group/stack [&>div:empty]:hidden flex-col text-start items-start justify-start gap-y-6">
                       <div>
-                        <h1 className="heading-2xl leading-6 scroll-mt-20 xl:scroll-mt-24">{blog.title}</h1>
+                        <h1 className="heading-2xl max-sm:!text-[1.875rem] max-sm:!leading-[1.5] scroll-mt-20 xl:scroll-mt-24">{blog.title}</h1>
                       </div>
                       {blog.excerpt && (
                         <div>
@@ -53,7 +55,7 @@ export function BlogArticleHeading({ blog, lang, socialLinks = [] }: { blog: Blo
                   {/* Author */}
                   <div className="flex">
                     <Link
-                      className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus "
+                      className="group align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus "
                       href={authorHref(blog, lang) ?? "#"}
                     >
                       <div className="flex flex-row items-center gap-4">
@@ -71,7 +73,7 @@ export function BlogArticleHeading({ blog, lang, socialLinks = [] }: { blog: Blo
                             </div>
                           </div>
                         )}
-                        <address className="text-[1.25rem] sm:text-base font-medium text-secondary not-italic scroll-mt-20 xl:scroll-mt-24">
+                        <address className="text-base font-normal text-secondary not-italic group-hover:underline underline-offset-2 scroll-mt-20 xl:scroll-mt-24">
                           {authorName}
                         </address>
                       </div>

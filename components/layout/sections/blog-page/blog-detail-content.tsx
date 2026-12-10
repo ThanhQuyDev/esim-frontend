@@ -165,6 +165,7 @@ export function BlogDetailContent({ lang, slug, initialBlog }: BlogDetailContent
         <Breadcrumb
           items={breadcrumbItems}
           lang={lang}
+          fullLast
         />
       </div>
 

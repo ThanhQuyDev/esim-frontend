@@ -83,7 +83,9 @@ function RelatedArticle({ article, lang }: { article: Blog; lang: string }) {
 
 export function BlogArticleFooter({ blog, lang, socialLinks }: { blog: Blog; lang: string; socialLinks: SocialLink[] }) {
   const authorName = blog.author || "Unknown";
-  const authorAvatarUrl = blog.authorAvatar || "";
+  // The photo uploaded on the author's profile; the post's own field is the
+  // old fallback and is empty for most posts (vande-0612 #046 C19).
+  const authorAvatarUrl = blog.authorProfile?.avatar || blog.authorAvatar || "";
   const relatedBlogs = (blog.relatedBlogs || []).filter(
     (article) => article.isPublished === true
   );
@@ -149,7 +151,7 @@ export function BlogArticleFooter({ blog, lang, socialLinks }: { blog: Blog; lan
                                 </div>
                               </div>
                             )}
-                            <address className="!text-[1.6rem] sm:heading-md not-italic group-scroll-mt-20 xl:scroll-mt-24">
+                            <address className="text-[1.25rem] sm:text-[1.375rem] font-medium leading-snug not-italic group-hover:underline underline-offset-2 scroll-mt-20 xl:scroll-mt-24">
                               {authorName}
                             </address>
                           </div>

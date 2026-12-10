@@ -16,6 +16,9 @@ interface BreadcrumbProps {
   /** Width of the row, for a page narrower than the site's container. */
   widthClassName?: string;
   children?: React.ReactNode;
+  /** Show the whole last item, wrapping, instead of cutting it with "…" on a
+   *  phone (blog articles, vande-0612 #046 C19). */
+  fullLast?: boolean;
 }
 
 /**
@@ -30,6 +33,7 @@ export function Breadcrumb({
   lang,
   className = "",
   widthClassName = "md:max-w-[768px] lg:max-w-[1024px] xl:max-w-[1168px]",
+  fullLast = false,
   children,
 }: BreadcrumbProps) {
   // Default locale (vi) has no prefix under localePrefix: 'as-needed'.
@@ -75,7 +79,7 @@ export function Breadcrumb({
                 )}
                 {isLast ? (
                   <span
-                    className="text-foreground font-medium truncate max-w-[200px] md:max-w-none"
+                    className={`text-foreground font-medium ${fullLast ? "" : "truncate max-w-[200px] md:max-w-none"}`}
                     aria-current="page"
                   >
                     {item.label}
