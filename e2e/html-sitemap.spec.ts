@@ -120,9 +120,9 @@ test.describe("sitemap.xml fixes", () => {
     const five = Array.from({ length: 5 }, (_, i) => blog({ slug: `p${i}` }));
     const hubs = blogHubs([...five, blog({ slug: "q", category: "Kết nối", parent: null, authorSlug: "lai-ha" })], slugify);
     expect(hubs.map((h) => h.path)).toEqual([
-      "/blog/author/duc-tho",
       "/blog/du-lich",
       "/blog/du-lich/cam-nang-du-lich",
+      "/blog/tac-gia/duc-tho",
     ]);
   });
 

@@ -20,9 +20,13 @@ function isoDate(value: string | null | undefined): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
-/** `/blog/author/<slug>` (any locale prefix) → the slug, else null. */
+/**
+ * An author page's path without its locale prefix → the slug, else null:
+ * `/blog/tac-gia/<slug>` in Vietnamese, `/blog/author/<slug>` in English
+ * (vande-0612 #039).
+ */
 export function authorSlugFromPath(pathWithoutLocale: string): string | null {
-  const match = pathWithoutLocale.match(/^\/?blog\/author\/([^/?#]+)\/?$/);
+  const match = pathWithoutLocale.match(/^\/?blog\/(?:author|tac-gia)\/([^/?#]+)\/?$/);
   return match ? decodeURIComponent(match[1]) : null;
 }
 

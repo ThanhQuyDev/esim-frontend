@@ -91,6 +91,11 @@ export const routing = defineRouting({
       vi: '/blog/search',
       en: '/blog/search',
     },
+    // An author's page (vande-0612 #039): /blog/tac-gia/<slug> in Vietnamese.
+    '/blog/author/[authorSlug]': {
+      vi: '/blog/tac-gia/[authorSlug]',
+      en: '/blog/author/[authorSlug]',
+    },
 
     // About Us
     '/about-us': {

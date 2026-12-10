@@ -29,6 +29,8 @@ const blog = (slug: string, title: string) =>
 test("reads the author slug only from an author path", () => {
   expect(authorSlugFromPath("/blog/author/duc-tho")).toBe("duc-tho");
   expect(authorSlugFromPath("/blog/author/duc-tho/")).toBe("duc-tho");
+  // The Vietnamese address since vande-0612 #039.
+  expect(authorSlugFromPath("/blog/tac-gia/duc-tho")).toBe("duc-tho");
   expect(authorSlugFromPath("/blog/esim-trung-quoc")).toBeNull();
   expect(authorSlugFromPath("/blog/author")).toBeNull();
 });

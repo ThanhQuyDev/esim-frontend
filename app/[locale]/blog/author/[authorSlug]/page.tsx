@@ -1,3 +1,4 @@
+import { authorPath } from "@/lib/blog-author-path";
 import { canonicalOnly } from "@/lib/hreflang";
 import { BlogCard, BlogCategoryNav } from "@/components/layout/sections/blog-page";
 import { FooterSection } from "@/components/layout/sections/footer";
@@ -25,9 +26,7 @@ export async function generateMetadata({
     title: name,
     description: description ?? `Articles by ${name}`,
     // Author pages exist in Vietnamese only (vande-2011 #045).
-    alternates: canonicalOnly(
-      locale === "vi" ? `/blog/author/${slug}` : `/${locale}/blog/author/${slug}`
-    ),
+    alternates: canonicalOnly(authorPath(locale, slug)),
   };
 }
 

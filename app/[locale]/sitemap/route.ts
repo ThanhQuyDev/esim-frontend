@@ -1,3 +1,4 @@
+import { authorSubPath, isAuthorSubPath } from "@/lib/blog-author-path";
 import {
   fetchHelpCenterArticles,
   getBlogs,
@@ -110,14 +111,14 @@ export async function GET(
       names.set(`/blog/${cat}`, b.category);
       if (b.parent) names.set(`/blog/${cat}/${categorySlug(b.parent)}`, b.parent);
     }
-    if (b.authorSlug) names.set(`/blog/author/${b.authorSlug}`, b.authorProfile?.name || b.author || b.authorSlug);
+    if (b.authorSlug) names.set(authorSubPath("vi", b.authorSlug), b.authorProfile?.name || b.author || b.authorSlug);
   }
   const hubs = lang === "vi" ? blogHubs(published, categorySlug) : [];
   const categories = hubs
-    .filter((h) => !h.path.startsWith("/blog/author/"))
+    .filter((h) => !isAuthorSubPath(h.path))
     .map((h) => ({ href: `${site}${h.path}`, label: names.get(h.path) ?? h.path }));
   const authors = hubs
-    .filter((h) => h.path.startsWith("/blog/author/"))
+    .filter((h) => isAuthorSubPath(h.path))
     .map((h) => ({ href: `${site}${h.path}`, label: names.get(h.path) ?? h.path, count: h.count }));
 
   const help: HtmlSitemapData["help"] = (helpArticles ?? [])

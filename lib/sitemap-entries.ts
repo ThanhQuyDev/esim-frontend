@@ -1,3 +1,5 @@
+import { inPageLanguage } from "@/components/layout/sections/blog-page/blog-detail-helpers";
+import { authorSubPath } from "@/lib/blog-author-path";
 import type { MetadataRoute } from "next";
 import type { Blog, Destination, HelpCenterArticle, LocalCarrier, Region } from "./api";
 import { sellable } from "./sellable";
@@ -288,7 +290,10 @@ export function buildSitemap(
     push(
       entryFor(
         baseUrl,
-        (locale) => path(locale, "/blog/[slug]", { slug }),
+        // Only under the post's own language: /en/blog/<vi-slug> is a 404
+        // (vande-0612 #038), so it is neither listed nor an alternate.
+        (locale) =>
+          inPageLanguage(blog ?? {}, locale) ? path(locale, "/blog/[slug]", { slug }) : null,
         blog?.updatedAt
       ),
       "blog",
@@ -446,7 +451,8 @@ export function blogHubs(
       if (parent) add(`/blog/${cat}/${parent}`, date);
     }
     const author = blog.authorSlug?.trim();
-    if (author) add(`/blog/author/${author}`, date);
+    // Vietnamese posts only, so the Vietnamese address (vande-0612 #039).
+    if (author) add(authorSubPath("vi", author), date);
   }
   return Array.from(hubs.entries())
     .filter(([, hub]) => hub.count >= BLOG_HUB_MIN_POSTS)

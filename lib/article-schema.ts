@@ -1,3 +1,4 @@
+import { authorPath } from "@/lib/blog-author-path";
 import { SITE_BASE_URL } from "./hreflang";
 import { SITE_NAME } from "./seo";
 import { localizedAuthor, type Blog } from "./api";
@@ -37,12 +38,11 @@ function buildAuthor(blog: Blog, lang: string): Json {
   }
 
   const slug = blog.authorSlug?.trim();
-  const prefix = lang === "vi" ? "" : `/${lang}`;
 
   return {
     "@type": "Person",
     name,
-    ...(slug ? { url: `${SITE_BASE_URL}${prefix}/blog/author/${slug}` } : {}),
+    ...(slug ? { url: `${SITE_BASE_URL}${authorPath(lang, slug)}` } : {}),
     ...(profile?.description ? { description: profile.description } : {}),
     ...(blog.authorAvatar ? { image: blog.authorAvatar } : {}),
   };

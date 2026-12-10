@@ -21,6 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: dict.notFound.description,
     // A 404 must never be indexed, whatever URL produced it.
     robots: { index: false, follow: true },
+    // …and names no canonical or hreflang (vande-0612 #039): the layout's
+    // self-canonical made /blog/tag/x and the like look like pages to keep.
+    alternates: { canonical: null, languages: {} },
   };
 }
 

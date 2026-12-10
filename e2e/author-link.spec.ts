@@ -32,7 +32,7 @@ test.describe("Author link", () => {
     // An admin can set any slug in the CMS; guessing from the name would 404.
     expect(
       authorHref({ author: "Nguyễn Văn A", authorSlug: "biên-tập-viên" }, "vi"),
-    ).toBe(`/blog/author/${encodeURIComponent("biên-tập-viên")}`);
+    ).toBe(`/blog/tac-gia/${encodeURIComponent("biên-tập-viên")}`);
   });
 
   test("prefers the author profile when the blog carries one", () => {
@@ -41,19 +41,19 @@ test.describe("Author link", () => {
         { author: "Nguyễn Văn A", authorProfile: { slug: "nva" } },
         "vi",
       ),
-    ).toBe("/blog/author/nva");
+    ).toBe("/blog/tac-gia/nva");
   });
 
   test("falls back to the normalized name when there is no slug", () => {
     expect(authorHref({ author: "Nguyễn Văn A" }, "vi")).toBe(
-      "/blog/author/nguyen-van-a",
+      "/blog/tac-gia/nguyen-van-a",
     );
   });
 
   test("omits the locale prefix on Vietnamese, adds it on English", () => {
     // vi is the default locale and has no prefix (localePrefix: 'as-needed').
     expect(authorHref({ author: "John Doe" }, "vi")).toBe(
-      "/blog/author/john-doe",
+      "/blog/tac-gia/john-doe",
     );
     expect(authorHref({ author: "John Doe" }, "en")).toBe(
       "/en/blog/author/john-doe",
@@ -70,6 +70,6 @@ test.describe("Author link", () => {
   test("ignores a blank slug rather than linking to nowhere", () => {
     expect(
       authorHref({ author: "Nguyễn Văn A", authorSlug: "   " }, "vi"),
-    ).toBe("/blog/author/nguyen-van-a");
+    ).toBe("/blog/tac-gia/nguyen-van-a");
   });
 });

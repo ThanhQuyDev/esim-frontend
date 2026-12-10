@@ -283,7 +283,7 @@ function blogSlugFromPath(pathWithoutLocale: string): string | null {
   const segments = pathWithoutLocale.split('/').filter(Boolean);
   if (segments.length !== 2 || segments[0] !== 'blog') return null;
   const slug = decodeURIComponent(segments[1]);
-  // `/blog/search` and `/blog/author` are routes, not posts.
-  if (slug === 'search' || slug === 'author') return null;
+  // `/blog/search` and the author pages are routes, not posts.
+  if (slug === 'search' || slug === 'author' || slug === 'tac-gia') return null;
   return slug;
 }

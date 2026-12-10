@@ -112,7 +112,7 @@ test.describe("BlogPosting schema", () => {
     expect(schema.author).toEqual({
       "@type": "Person",
       name: "Nguyễn Văn A",
-      url: "https://esim.vn/blog/author/nguyen-van-a",
+      url: "https://esim.vn/blog/tac-gia/nguyen-van-a",
       image: "https://cdn/a.png",
     });
   });

@@ -45,6 +45,14 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // The Vietnamese author page moved to /blog/tac-gia/<slug> (vande-0612 #039).
+  const oldAuthor = request.nextUrl.pathname.match(/^(?:\/vi)?\/blog\/author\/([^/]+)\/?$/);
+  if (oldAuthor) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/blog/tac-gia/${oldAuthor[1]}`;
+    return NextResponse.redirect(url, 301);
+  }
+
   // The carrier pages' old address, permanently (vande-0411 #072). Written out
   // here because lib/domestic-url.ts reaches the API module.
   const oldCarrier = request.nextUrl.pathname.match(
@@ -77,6 +85,15 @@ export default function middleware(request: NextRequest) {
     redirect.headers.set('Cache-Control', 'no-store');
     redirect.headers.set('Vary', 'Cookie, User-Agent');
     return redirect;
+  }
+
+  // The Vietnamese author address under /en is not a page (vande-0612 #039):
+  // left to next-intl it was redirected to the English author page, so every
+  // /en/blog/tac-gia/<anything> answered.
+  if (/^\/en\/blog\/tac-gia(?:\/|$)/.test(request.nextUrl.pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/en/__not-found';
+    return NextResponse.rewrite(url, { status: 404 });
   }
 
   // The mobile variant route is internal only — never a second public URL.

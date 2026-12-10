@@ -1,3 +1,4 @@
+import { authorPath } from "@/lib/blog-author-path";
 import { getFooters, pickLocalizedTitle, type Blog, type Plan } from "@/lib/api";
 import type { Locale } from "@/lib/i18n-config";
 
@@ -70,8 +71,7 @@ export function authorHref(
     blog.authorProfile?.slug?.trim() ||
     (blog.author ? authorSlug(blog.author) : "");
   if (!slug) return null;
-  const prefix = lang === "vi" ? "" : `/${lang}`;
-  return `${prefix}/blog/author/${encodeURIComponent(slug)}`;
+  return authorPath(lang, encodeURIComponent(slug));
 }
 
 /**
@@ -145,3 +145,9 @@ export async function getSocialLinks(lang: Locale = "en"): Promise<SocialLink[]>
 export function inPageLanguage(blog: { language?: string | null }, locale: string): boolean {
   return !blog.language || blog.language === locale;
 }
+
+/**
+ * What a blog address that is not a page says in its head (vande-0612 #039):
+ * not indexable, and no canonical or hreflang naming itself.
+ */
+export const NOT_FOUND_METADATA = { robots: { index: false, follow: false } } as const;

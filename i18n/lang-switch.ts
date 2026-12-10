@@ -23,6 +23,7 @@ export const DYNAMIC_ROUTE_FALLBACKS: Record<string, string> = {
   '/[slug]': '/',
   '/blog/[slug]': '/blog',
   '/blog/[slug]/[parent]': '/blog',
+  '/blog/author/[authorSlug]': '/blog',
   '/help-center/[slug]': '/help-center',
   '/help-center/[slug]/[parent]': '/help-center',
   '/legal/[slug]': '/legal',

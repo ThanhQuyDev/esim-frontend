@@ -1,3 +1,4 @@
+import { authorSubPath } from "@/lib/blog-author-path";
 import { cache } from "react";
 import { routing } from "@/i18n/routing";
 import {
@@ -224,7 +225,7 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
         }
         articleTrail = [...steps, { name: post.title, item: url }];
       }
-      const personId = authorSlug ? `${pageUrl(lang, `/blog/author/${authorSlug}`)}#person` : null;
+      const personId = authorSlug ? `${pageUrl(lang, authorSubPath(lang, authorSlug))}#person` : null;
       nodes.push({
         "@type": "WebPage",
         "@id": `${url}#webpage`,
@@ -242,7 +243,7 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
           "@type": "Person",
           "@id": personId,
           name: (vi ? post.authorProfile?.name : post.authorProfile?.nameEn || post.authorProfile?.name) || post.author || authorSlug,
-          url: pageUrl(lang, `/blog/author/${authorSlug}`),
+          url: pageUrl(lang, authorSubPath(lang, authorSlug)),
           worksFor: { "@id": SHARED[lang].Organization["@id"] },
         });
       }
