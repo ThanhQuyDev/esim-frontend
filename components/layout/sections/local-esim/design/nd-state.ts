@@ -22,6 +22,7 @@ import {
   variantFor,
   type OfferGroup,
 } from "./nd-model";
+import { useCurrency } from "@/lib/currency";
 
 /** VND as the design writes it: "119.000₫". */
 export const vnd = (n: number) => formatVnd(Math.round(n));
@@ -35,7 +36,8 @@ export const vnd = (n: number) => formatVnd(Math.round(n));
  */
 export function useVnd(lang?: string): (n: number) => string {
   const designLang = useDesignLang();
-  const isUsd = (lang ?? designLang) !== "vi";
+  // The menu's currency, else the language's (vande-0612 #034).
+  const isUsd = useCurrency(lang ?? designLang) === "USD";
   const { data: rate } = useExchangeRate();
   const usdToVnd = rate && rate > 0 ? rate : FALLBACK_USD_VND_RATE;
   return useCallback(

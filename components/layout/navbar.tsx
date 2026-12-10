@@ -24,6 +24,7 @@ import {
   Search,
   X,
   Globe,
+  Coins,
   UserPlus,
   Info,
   User,
@@ -33,6 +34,7 @@ import {
   MapPin,
   ChevronRight,
 } from "lucide-react";
+import { setCurrency, useCurrency, type Currency } from "@/lib/currency";
 import type { Locale } from "@/lib/i18n-config";
 import { localizedHref } from "@/lib/route-mapping";
 import { localizedSlug } from "@/lib/slug";
@@ -984,6 +986,11 @@ function MainNavbar({ lang, dict, topBars = [], menuSlides }: NavbarProps) {
                   </div>
                 </div>
 
+                {/* Currency, beside the language (vande-0612 #034) */}
+                <div className="hidden lg:flex">
+                  <CurrencyPicker lang={lang} />
+                </div>
+
                 {/* Auth Button */}
                 <div className="hidden lg:flex">
                   {user ? (
@@ -1741,6 +1748,9 @@ function MobileSidebar({
                   <option value="vi">Tiếng Việt</option>
                 </select>
               </div>
+
+              {/* Currency (vande-0612 #034) */}
+              <CurrencyPicker lang={lang} mobile />
             </div>
 
             {/* Bottom CTAs */}
@@ -1786,5 +1796,51 @@ function MobileSidebar({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+const CURRENCY_LABEL: Record<Currency, { short: string; vi: string; en: string }> = {
+  VND: { short: "₫ VND", vi: "Việt Nam đồng (₫)", en: "Vietnamese dong (₫)" },
+  USD: { short: "$ USD", vi: "Đô la Mỹ ($)", en: "US dollar ($)" },
+};
+
+/**
+ * The currency prices are shown in (vande-0612 #034), the same native select
+ * as the language beside it. How it combines with the language: lib/currency.
+ */
+function CurrencyPicker({ lang, mobile = false }: { lang: string; mobile?: boolean }) {
+  const currency = useCurrency(lang);
+  const select = (
+    <select
+      className="absolute inset-0 w-full h-full cursor-pointer opacity-0"
+      value={currency}
+      onChange={(e) => setCurrency(e.target.value as Currency)}
+      aria-label={lang === "vi" ? "Chọn đơn vị tiền tệ" : "Select currency"}
+      data-testid={mobile ? "currency-select-mobile" : "currency-select"}
+    >
+      {(["VND", "USD"] as const).map((c) => (
+        <option key={c} value={c}>
+          {lang === "vi" ? CURRENCY_LABEL[c].vi : CURRENCY_LABEL[c].en}
+        </option>
+      ))}
+    </select>
+  );
+  if (mobile) {
+    return (
+      <div className="relative py-3 rounded-lg cursor-pointer hover:bg-bg-primary transition-colors">
+        <div className="flex items-center gap-2">
+          <Coins className="w-4 h-4" />
+          <span className="body-md-medium">{lang === "vi" ? CURRENCY_LABEL[currency].vi : CURRENCY_LABEL[currency].en}</span>
+        </div>
+        {select}
+      </div>
+    );
+  }
+  return (
+    <div className="relative inline-flex items-center px-3 py-[7px] text-text-primary transition-colors rounded-lg cursor-pointer hover:bg-[rgba(0,0,0,0.06)]">
+      <span className="body-sm-medium whitespace-nowrap">{CURRENCY_LABEL[currency].short}</span>
+      <ChevronDown className="w-3 h-3 ml-1 text-text-tertiary" />
+      {select}
+    </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useLocale } from "next-intl";
 
+import { useCurrency } from "@/lib/currency";
 import { FALLBACK_USD_VND_RATE } from "@/lib/exchange-rate";
 import { formatVnd, useExchangeRate } from "@/lib/hooks";
 import { formatUsdPrice, usdFromVnd } from "@/lib/price-locale";
@@ -15,7 +16,8 @@ import { formatUsdPrice, usdFromVnd } from "@/lib/price-locale";
 export function useMoney() {
   const locale = useLocale();
   const { data: rate } = useExchangeRate();
-  const isUsd = locale !== "vi";
+  // The menu's currency, else the language's (vande-0612 #034).
+  const isUsd = useCurrency(locale) === "USD";
   const usdToVnd = rate && rate > 0 ? rate : FALLBACK_USD_VND_RATE;
   return {
     isUsd,

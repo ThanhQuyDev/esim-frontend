@@ -1,7 +1,7 @@
 "use client";
 import { useMoney } from "@/lib/money";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Mail,
   CreditCard,
@@ -223,13 +223,26 @@ export function CheckoutPageContent({ dict, lang }: CheckoutPageContentProps) {
     setExuAmount(maxExuUsable.toLocaleString("vi-VN"));
   }, [useExu, maxExuUsable]);
 
+  // Prices in dollars (the menu's currency, vande-0612 #034): the card
+  // gateway is the only way to pay — VietQR is a Vietnamese bank transfer.
+  const cardOnly = money.isUsd;
+  // The card picked for the shopper, not by them: given back to the QR when
+  // dollars are no longer shown — the page wakes up in the language's
+  // currency before reading the menu's.
+  const autoCard = useRef(false);
   useEffect(() => {
     if (isWalletOnlyPayment && paymentMethod !== "wallet") {
       setPaymentMethod("wallet");
     } else if (!isWalletOnlyPayment && paymentMethod === "wallet") {
+      setPaymentMethod(cardOnly ? "onepay" : "bank_transfer");
+    } else if (cardOnly && paymentMethod === "bank_transfer") {
+      autoCard.current = true;
+      setPaymentMethod("onepay");
+    } else if (!cardOnly && autoCard.current && paymentMethod === "onepay") {
+      autoCard.current = false;
       setPaymentMethod("bank_transfer");
     }
-  }, [isWalletOnlyPayment, paymentMethod]);
+  }, [isWalletOnlyPayment, paymentMethod, cardOnly]);
 
   const checkoutDisplaySubtotal = hasVndPricing
     ? money.format(vndSubtotal)
@@ -661,7 +674,8 @@ export function CheckoutPageContent({ dict, lang }: CheckoutPageContentProps) {
               the SePay webhook in seconds, so it is the one to put in front of
               the customer. */}
           <div className="space-y-3">
-            {/* Bank Transfer (VietQR) */}
+            {/* Bank Transfer (VietQR) — not offered with dollar prices (#034). */}
+            {!cardOnly && (
             <label
               data-testid="payment-method-bank_transfer"
               aria-disabled={isWalletOnlyPayment}
@@ -700,6 +714,7 @@ export function CheckoutPageContent({ dict, lang }: CheckoutPageContentProps) {
                 </div>
               </div>
             </label>
+            )}
 
             {/* OnePay */}
             <label
@@ -718,7 +733,7 @@ export function CheckoutPageContent({ dict, lang }: CheckoutPageContentProps) {
                 value="onepay"
                 checked={paymentMethod === "onepay"}
                 disabled={isWalletOnlyPayment}
-                onChange={() => setPaymentMethod("onepay")}
+                onChange={() => { autoCard.current = false; setPaymentMethod("onepay"); }}
                 className="h-4 w-4 accent-[var(--bg-accent)] disabled:cursor-not-allowed"
               />
               <div className="flex items-center gap-3 flex-1">
@@ -965,9 +980,20 @@ export function CheckoutPageContent({ dict, lang }: CheckoutPageContentProps) {
                 (doitac-1410 #073) — say exactly how much will be taken. */}
             {money.isUsd && (
               <p className="text-sm text-text-tertiary" data-testid="checkout-vnd-charge">
-                You will be charged <span className="font-medium text-text-primary">{formatVnd(finalVndTotal)}</span>{" "}
-                (Vietnamese đồng). The dollar prices are converted at today&apos;s rate (1 USD ≈{" "}
-                {Math.round(money.usdToVnd).toLocaleString("vi-VN")}₫).
+                {/* Dollars can be chosen on the Vietnamese site too (#034). */}
+                {lang === "vi" ? (
+                  <>
+                    Số tiền sẽ thanh toán: <span className="font-medium text-text-primary">{formatVnd(finalVndTotal)}</span>{" "}
+                    (Việt Nam đồng). Giá đô la được quy đổi theo tỷ giá hôm nay (1 USD ≈{" "}
+                    {Math.round(money.usdToVnd).toLocaleString("vi-VN")}₫).
+                  </>
+                ) : (
+                  <>
+                    You will be charged <span className="font-medium text-text-primary">{formatVnd(finalVndTotal)}</span>{" "}
+                    (Vietnamese đồng). The dollar prices are converted at today&apos;s rate (1 USD ≈{" "}
+                    {Math.round(money.usdToVnd).toLocaleString("vi-VN")}₫).
+                  </>
+                )}
               </p>
             )}
 

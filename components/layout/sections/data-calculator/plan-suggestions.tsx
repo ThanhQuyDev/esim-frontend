@@ -12,6 +12,7 @@ import {
   useSearchDestinations,
 } from "@/lib/hooks";
 import { formatSalePrice } from "@/lib/price-locale";
+import { useCurrency } from "@/lib/currency";
 import { formatDataSize } from "@/lib/blog-plan-data";
 import { CartConfirmDialog } from "@/components/layout/sections/destination/cart-confirm-dialog";
 import { planCartItem } from "@/components/layout/sections/destination/cart-item";
@@ -96,7 +97,9 @@ export function PlanSuggestions({ values, dict, lang }: PlanSuggestionsProps) {
   const covered = groups.fixed.length + groups.daily.length;
   const hasAnything = covered + groups.unlimited.length + groups.fallback.length > 0;
 
-  const price = (vnd: number) => formatSalePrice(vnd, lang, usdVndRate);
+  // In the menu's currency (vande-0612 #034): formatSalePrice reads "vi" as đồng.
+  const priceLang = useCurrency(lang) === "USD" ? "en" : "vi";
+  const price = (vnd: number) => formatSalePrice(vnd, priceLang, usdVndRate);
   const destinationHref = destination
     ? lang === "vi"
       ? `/${slug}`
