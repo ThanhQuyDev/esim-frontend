@@ -49,7 +49,12 @@ export function groupHelpArticles(articles: HelpCenterArticle[]): HelpGroups {
       cat[parentKey].sort((a, b) => a.order - b.order);
     }
   }
-  return result;
+  // Same fixed category order as the help home (vande-0612 #046 C21/C22).
+  const ordered: HelpGroups = {};
+  for (const key of helpCategoryKeys(Object.keys(result).map((category) => ({ category }) as HelpCenterArticle))) {
+    ordered[key] = result[key];
+  }
+  return ordered;
 }
 
 /** A category page shows each sub-category with its first 6 articles. */

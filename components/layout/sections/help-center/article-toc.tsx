@@ -163,9 +163,8 @@ export function ArticleToc({
         }
       }
 
-      // If we haven't scrolled past the first heading yet, default to the first
-      if (!currentId) currentId = elements[0].id;
-
+      // Before the first heading is reached nothing is marked: the yellow bar
+      // appears once the reader gets to a heading (vande-0612 #046 C22).
       setActiveId(currentId);
     };
 

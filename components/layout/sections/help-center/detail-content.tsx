@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
-import { Search, ChevronDown, ChevronRight, Star } from "lucide-react";
+import { Search, ChevronDown, Star } from "lucide-react";
 import type { HelpCenterArticle } from "@/lib/api";
 import { localizedHref } from "@/lib/route-mapping";
 import {
@@ -276,9 +276,9 @@ export function DetailContent({
           <aside className="hidden lg:block w-60 xl:w-64 flex-shrink-0 order-1">
             <nav
               aria-label={lang === "vi" ? "Danh mục trợ giúp" : "Help categories"}
-              className="sticky top-[120px] max-h-[calc(100vh-150px)] overflow-y-auto py-10 pr-2"
+              className="sticky top-[120px] mt-10 max-h-[calc(100vh-150px)] overflow-y-auto rounded-2xl border border-[#E5E7EB] p-4"
             >
-              <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500">
+              <h2 className="mb-3 px-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
                 {lang === "vi" ? "Danh mục" : "Categories"}
               </h2>
               <ul className="m-0 list-none space-y-1 p-0">
@@ -294,7 +294,7 @@ export function DetailContent({
                       >
                         <Link
                           href={`${basePath}/${toLocalizedCategorySlug(catKey, lang)}`}
-                          className={`min-w-0 flex-1 px-3 py-2 text-sm no-underline ${
+                          className={`min-w-0 flex-1 px-3 py-2 text-base leading-[1.5] no-underline ${
                             categoryActive
                               ? "font-semibold text-gray-950"
                               : "font-medium text-gray-700"
@@ -329,10 +329,17 @@ export function DetailContent({
                             const parentActive = categoryActive && parentKey === parent;
                             return (
                               <li key={parentKey}>
-                                <div className="flex items-center">
+                                {/* The sub-category row is shaded like its category
+                                    when it is the one being read, and its arrow lines
+                                    up with the category arrows (vande-0612 #046 C22). */}
+                                <div
+                                  className={`flex items-center rounded-md ${
+                                    parentActive ? "bg-gray-100" : "hover:bg-gray-50"
+                                  }`}
+                                >
                                   <Link
                                     href={`${basePath}/${toLocalizedCategorySlug(catKey, lang)}/${toLocalizedParentSlug(parentKey, lang)}`}
-                                    className={`min-w-0 flex-1 py-1.5 text-sm no-underline ${
+                                    className={`min-w-0 flex-1 px-2 py-1.5 text-[0.9375rem] leading-[1.5] no-underline ${
                                       parentActive
                                         ? "font-semibold text-gray-950"
                                         : "text-gray-600 hover:text-gray-950"
@@ -344,19 +351,19 @@ export function DetailContent({
                                     <button
                                       type="button"
                                       onClick={() => toggleParent(catKey, parentKey)}
-                                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-gray-400 hover:bg-gray-100"
+                                      className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-200"
                                       aria-expanded={parentExpanded}
                                     >
-                                      <ChevronRight
-                                        className={`h-3.5 w-3.5 transition-transform ${
-                                          parentExpanded ? "rotate-90" : ""
+                                      <ChevronDown
+                                        className={`h-4 w-4 transition-transform ${
+                                          parentExpanded ? "rotate-0" : "-rotate-90"
                                         }`}
                                       />
                                     </button>
                                   )}
                                 </div>
                                 {parentExpanded && (
-                                  <ul className="m-0 list-none space-y-1 pb-2 pl-2 pt-1">
+                                  <ul className="m-0 list-none space-y-1 pb-2 pl-4 pr-2 pt-1">
                                     {parentItems.map((article) => {
                                       const articleSlug = getArticleSlug(article);
                                       const isActive = articleSlug === activeArticleSlug;
@@ -364,7 +371,7 @@ export function DetailContent({
                                         <li key={article.id}>
                                           <Link
                                             href={`${basePath}/${articleSlug}`}
-                                            className={`block break-words py-1 text-xs leading-5 no-underline ${
+                                            className={`block break-words py-1 text-[0.875rem] leading-[1.5] no-underline ${
                                               isActive
                                                 ? "font-semibold text-gray-950"
                                                 : "text-gray-500 hover:text-gray-900"
@@ -421,7 +428,7 @@ export function DetailContent({
                 {/* Rich Text Content (Bug 2.4: full formatting with prose) */}
                 <div
                   className="article-body hc-article-body prose prose-sm max-w-[800px]
-                    [&_p]:text-base [&_p]:leading-[1.625] [&_p]:mb-4
+                    [&_p]:text-base [&_p]:leading-[1.5] [&_p]:mb-4
                     [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-6 [&_h2]:mb-3
                     [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:mt-5 [&_h3]:mb-2
                     [&_h4]:text-base [&_h4]:font-semibold [&_h4]:mt-4 [&_h4]:mb-2
