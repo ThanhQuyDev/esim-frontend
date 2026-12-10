@@ -249,3 +249,44 @@ test("per-day plan shows data per day; 0 MB is unlimited", async ({ page }) => {
   await expect(page.getByTestId("esim-data-1")).toHaveText("Không giới hạn");
   await expect(page.getByTestId("esim-badges-0")).not.toContainText("3072");
 });
+
+test.describe("Success page band and order copy (vande-0612 #046 C31)", () => {
+  for (const [name, viewport] of [
+    ["desktop", { width: 1440, height: 900 }],
+    ["phone", { width: 390, height: 844 }],
+  ] as const) {
+    test(`${name}: the green starts at the top and the order code copies`, async ({ page, context }) => {
+      await page.setViewportSize(viewport);
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await openResult(page, [{ id: 1, planId: 11, planName: "eSIM Nhật Bản 3GB / 7 ngày", esimCount: 1 }]);
+
+      // The band begins at the page's top, above the breadcrumb.
+      const band = await page.getByTestId("pay-success-band").boundingBox();
+      const crumb = await page.getByRole("navigation", { name: /breadcrumb/i }).first().boundingBox();
+      expect(band!.y).toBeLessThanOrEqual(crumb!.y);
+
+      await page.getByTestId("copy-order-number").click();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(ORDER_NUMBER);
+      await expect(page.getByTestId("copy-order-number")).toHaveAttribute("aria-label", "Đã sao chép!");
+    });
+  }
+});
+
+test.describe("Footer layout (vande-0612 #046 C31)", () => {
+  test("the e-commerce badge, the support email and the payment marks", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/vi/about-us", { waitUntil: "domcontentloaded" });
+    // The footer loads once the page is scrolled to it.
+    await expect(async () => {
+      await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+      await expect(page.getByTestId("footer-moit")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 60_000 });
+    const badge = page.getByTestId("footer-moit").locator("img");
+    await expect(badge).toHaveAttribute("src", "/images/site/da-thong-bao-tmdt.webp");
+    await expect(page.getByTestId("footer-email")).toHaveAttribute("href", "mailto:support@esim.com.vn");
+    // Desktop: the marks sit to the right of the policies.
+    const pay = await page.getByTestId("footer-payments").boundingBox();
+    const site = await page.getByTestId("footer-sitemap").boundingBox();
+    expect(pay!.x).toBeGreaterThan(site!.x + site!.width);
+  });
+});

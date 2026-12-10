@@ -308,7 +308,13 @@ export function PaymentResultContent({ lang }: PaymentResultContentProps) {
 
   // ===== Success state =====
   return (
-    <main className="min-h-screen bg-gradient-to-b from-emerald-50/80 via-white to-white">
+    <main className="min-h-screen">
+      {/* The green reaches the top of the page, under the breadcrumb (vande-0612 #046 C31). */}
+      <div
+        aria-hidden="true"
+        data-testid="pay-success-band"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[40rem] bg-gradient-to-b from-emerald-50 via-emerald-50/60 to-white"
+      />
       <div className="container mx-auto px-4 py-12 max-w-2xl">
         {/* Success Header */}
         <div className="text-center mb-8">

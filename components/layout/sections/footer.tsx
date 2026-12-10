@@ -61,49 +61,38 @@ export async function FooterSection({
   return (
     <footer className="bg-white text-text-secondary">
       <div className="max-w-[1168px] mx-auto py-12 px-4 sm:px-0">
-        {/* Logo & App Store */}
-        <div className="flex flex-wrap flex-col md:flex-row gap-8 justify-between items-start pb-8">
-          <div>
-            <Link href={localizedHref(lang, "/")}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/logo.svg"
-                alt="esim.vn logo"
-                width={100}
-                height={45}
-                loading="lazy"
-                style={{ color: "transparent" }}
-              />
-            </Link>
-          </div>
-          <div className="flex flex-row justify-center flex-wrap gap-x-3 gap-y-3">
-            <a
-              className="inline-block"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/site/app-store.svg"
-                alt="app store"
-                width={108}
-                height={32}
-                loading="lazy"
-                style={{ color: "transparent" }}
-              />
-            </a>
-            <a
-              className="inline-block"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/site/google-play.svg"
-                alt="google play"
-                width={108}
-                height={32}
-                loading="lazy"
-                style={{ color: "transparent" }}
-              />
-            </a>
-          </div>
+        {/* Logo, and the "Đã thông báo" badge on the right (under it on phones)
+            in place of the store buttons (vande-0612 #046 C31). */}
+        <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center pb-8">
+          <Link href={localizedHref(lang, "/")}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.svg"
+              alt="esim.vn logo"
+              width={100}
+              height={45}
+              loading="lazy"
+              style={{ color: "transparent" }}
+            />
+          </Link>
+          <a
+            href="http://online.gov.vn/nen-tang/f86f2973-99df-4d63-a3af-1fa2f2cf94c2"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block"
+            data-testid="footer-moit"
+          >
+            {/* The badge the rules now ask for: "Đã thông báo thương mại điện tử". */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/site/da-thong-bao-tmdt.webp"
+              alt={lang === "vi" ? "Đã thông báo thương mại điện tử" : "Registered e-commerce website"}
+              width={123}
+              height={46}
+              loading="lazy"
+              style={{ color: "transparent" }}
+            />
+          </a>
         </div>
 
         <hr className="pb-8 border-border-primary" />
@@ -111,55 +100,12 @@ export async function FooterSection({
         {/* Footer Columns - Mobile: Accordion, Desktop: Grid */}
         <FooterColumns columns={columns} />
 
-        {/* Bottom Footer - Layout 2.3: Restructured copyright, policies, payment */}
-        <div className="border-t border-border-primary pt-6">
-          <div className="flex flex-col-reverse md:flex-row flex-wrap justify-between items-center gap-6 pb-6 mb-6 border-b border-border-primary">
-            <div className="flex group/stack [&>div:empty]:hidden flex-row flex-wrap items-center gap-x-3 gap-y-3">
-              {paymentIcons.map((payment) => (
-                <div key={payment.name}>
-                  <div>
-                    <picture>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        alt={payment.name.toLowerCase()}
-                        loading="lazy"
-                        width={payment.width}
-                        height={24}
-                        src={payment.src}
-                        style={{ color: "transparent" }}
-                      />
-                    </picture>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <a
-              href="http://online.gov.vn/nen-tang/f86f2973-99df-4d63-a3af-1fa2f2cf94c2"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062664/bo-cong-thuong_yp0n0u.svg"
-                alt="Đã thông báo Bộ Công Thương"
-                width={150}
-                height={57}
-                loading="lazy"
-                style={{ color: "transparent" }}
-              />
-            </a>
-          </div>
-          <p className="body-xs flex flex-wrap gap-6 items-start sm:items-center font-normal scroll-mt-20 xl:scroll-mt-24">
-            <span className="font-normal text-text-tertiary">
-              © 2026 esim.vn. All rights reserved.
-            </span>
-            <span className="font-normal text-text-tertiary">
-              {lang === "vi"
-                ? "Chịu trách nhiệm nội dung: Nguyễn Đức Thọ"
-                : "Content responsibility: Nguyen Duc Tho"}
-            </span>
-            <span className="flex flex-wrap gap-6 items-center">
+        {/* Bottom: policies, then © · content owner · email on the left, the
+            payment marks on the right. Phones: marks, "© … | Email", the
+            content owner, the policies (vande-0612 #046 C31). */}
+        <div className="border-t border-border-primary pt-6 flex flex-col md:flex-row md:items-center justify-between gap-6 body-xs font-normal text-text-tertiary" data-testid="footer-bottom">
+          <div className="order-2 md:order-1 flex flex-col gap-4 min-w-0">
+            <span className="order-3 md:order-1 flex flex-wrap gap-x-6 gap-y-3 items-center">
               {LEGAL_POLICIES.map((policy) => (
                 <Link
                   key={policy.slug}
@@ -179,7 +125,37 @@ export async function FooterSection({
                 {lang === "en" ? "Sitemap" : "Sơ đồ trang web"}
               </a>
             </span>
-          </p>
+            <span className="order-1 md:order-2 flex flex-wrap justify-between md:justify-start gap-x-2 md:gap-x-6 gap-y-3">
+              <span>© 2026 esim.vn. All rights reserved.</span>
+              <span className="hidden md:inline">
+                {lang === "vi"
+                  ? "Chịu trách nhiệm nội dung: Nguyễn Đức Thọ"
+                  : "Content responsibility: Nguyen Duc Tho"}
+              </span>
+              <a className="hover:underline" href="mailto:support@esim.com.vn" data-testid="footer-email">
+                Email: support@esim.com.vn
+              </a>
+            </span>
+            <span className="order-2 md:hidden">
+              {lang === "vi"
+                ? "Chịu trách nhiệm nội dung: Nguyễn Đức Thọ"
+                : "Content responsibility: Nguyen Duc Tho"}
+            </span>
+          </div>
+          <div className="order-1 md:order-2 flex flex-row flex-wrap items-center gap-3 shrink-0" data-testid="footer-payments">
+            {paymentIcons.map((payment) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={payment.name}
+                alt={payment.name.toLowerCase()}
+                loading="lazy"
+                width={payment.width}
+                height={24}
+                src={payment.src}
+                style={{ color: "transparent" }}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </footer>

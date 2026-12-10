@@ -10,7 +10,9 @@ export default function PaymentResultPage() {
   const locale = useLocale() as "vi" | "en";
 
   return (
-    <main role="main">
+    // The result's coloured band starts at the top of the page, behind the
+    // breadcrumb (vande-0612 #046 C31): `isolate` keeps it under the content.
+    <main role="main" className="relative isolate">
       <Breadcrumb
         items={[{ label: locale === "vi" ? "Kết quả thanh toán" : "Payment Result" }]}
         lang={locale}

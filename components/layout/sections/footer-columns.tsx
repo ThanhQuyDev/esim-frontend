@@ -95,7 +95,7 @@ export function FooterColumns({ columns }: FooterColumnsProps) {
 
   return (
     <>
-      {/* Mobile: Accordion (no borders, ChevronDown icon) */}
+      {/* Mobile: Accordion, no lines between the headings (vande-0612 #046 C31) */}
       <div className="md:hidden pb-8">
         <AccordionPrimitive.Root type="multiple">
           {columns.map((col, i) => {
@@ -104,7 +104,7 @@ export function FooterColumns({ columns }: FooterColumnsProps) {
               <AccordionPrimitive.Item
                 key={i}
                 value={`footer-col-${i}`}
-                className="border-0 bg-transparent border-b border-dashed"
+                className="border-0 bg-transparent"
               >
                 <AccordionPrimitive.Header className="flex">
                   <AccordionPrimitive.Trigger
