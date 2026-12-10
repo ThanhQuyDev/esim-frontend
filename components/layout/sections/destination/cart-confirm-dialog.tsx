@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { localizedHref } from "@/lib/route-mapping";
 
@@ -60,7 +61,10 @@ export function CartConfirmDialog({
 
   const isVi = lang === "vi";
 
-  return (
+  // On <body>: inside the calculator's sliding popup (a transformed parent)
+  // "fixed" was relative to the popup, so the dialog sat at the top of its
+  // content, out of view (vande-0612 #046 C26).
+  return createPortal(
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onClick={onClose}
@@ -106,6 +110,7 @@ export function CartConfirmDialog({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

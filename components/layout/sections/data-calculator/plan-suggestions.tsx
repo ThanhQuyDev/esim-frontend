@@ -60,6 +60,20 @@ function destinationName(destination: Destination, lang: string): string {
  * a month of the estimate, daily plans whose per-day allowance covers a day of
  * it, and the cheapest unlimited plans.
  */
+/** Fill `{{name}}` slots, with each filled value set in #1a1a1a. */
+function emphasize(template: string, vars: Record<string, string>): React.ReactNode[] {
+  return template.split(/(\{\{\w+\}\})/).map((part, i) => {
+    const m = /^\{\{(\w+)\}\}$/.exec(part);
+    if (!m) return part;
+    const value = vars[m[1]] ?? part;
+    return (
+      <span key={i} className="text-[#1a1a1a] font-medium">
+        {value}
+      </span>
+    );
+  });
+}
+
 export function PlanSuggestions({ values, dict, lang }: PlanSuggestionsProps) {
   const t = (dict.suggestions ?? {}) as Record<string, string>;
 
@@ -176,13 +190,16 @@ export function PlanSuggestions({ values, dict, lang }: PlanSuggestionsProps) {
               )}
             </span>
           </span>
-          <span className="body-2xs text-text-tertiary truncate">{detail(suggestion)}</span>
+          {/* Cut with "…" when long; the full line shows on hover (vande-0612 #046 C26). */}
+          <span className="text-[0.875rem] text-text-tertiary truncate" title={detail(suggestion)}>
+            {detail(suggestion)}
+          </span>
         </span>
         <span className="flex flex-col items-end shrink-0">
           <span className="body-md-medium text-text-primary">
             {price(tripDays ? tripPriceVnd(suggestion.plan, tripDays) : suggestion.plan.vndPrice)}
           </span>
-          <span className="body-2xs text-text-tertiary">
+          <span className="text-[0.875rem] text-text-tertiary">
             {interpolate(t.perDay ?? "{{price}}", {
               price: price(suggestion.vndPerDay),
             })}
@@ -196,7 +213,7 @@ export function PlanSuggestions({ values, dict, lang }: PlanSuggestionsProps) {
   const renderGroup = (kind: PlanKind, title: string | undefined, list: PlanSuggestion[]) =>
     list.length > 0 ? (
       <div className="flex flex-col gap-2" data-testid={`plan-suggestions-group-${kind}`}>
-        <p className="body-sm-medium text-text-secondary m-0">{title}</p>
+        <p className="text-base font-medium text-text-secondary m-0">{title}</p>
         <ul className="flex flex-col gap-2 list-none p-0 m-0">{list.map(renderSuggestion)}</ul>
       </div>
     ) : null;
@@ -209,10 +226,15 @@ export function PlanSuggestions({ values, dict, lang }: PlanSuggestionsProps) {
       </div>
 
       {destination ? (
-        <div className="flex items-center gap-2 rounded-sm border border-border-secondary bg-bg-secondary px-3 py-2">
-          <MapPin className="h-4 w-4 shrink-0 text-text-tertiary" aria-hidden="true" />
+        // Same size and white as the empty search box it replaces, so the
+        // form does not shrink once a destination is picked (vande-0612 #046 C26).
+        <div className="relative w-full rounded-sm border-md border-border-secondary bg-bg-primary py-[11px] pl-9 pr-9">
+          <MapPin
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary pointer-events-none"
+            aria-hidden="true"
+          />
           <span
-            className="body-md-medium text-text-primary flex-1 truncate"
+            className="block body-md text-text-primary truncate"
             data-testid="plan-suggestions-destination"
           >
             {destinationName(destination, lang)}
@@ -224,7 +246,7 @@ export function PlanSuggestions({ values, dict, lang }: PlanSuggestionsProps) {
               setQuery("");
             }}
             data-testid="plan-suggestions-change"
-            className="text-text-tertiary hover:text-text-primary shrink-0 rounded-full p-1 transition-colors"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary rounded-full p-1 transition-colors"
             aria-label={t.change}
             title={t.change}
           >
@@ -327,14 +349,15 @@ export function PlanSuggestions({ values, dict, lang }: PlanSuggestionsProps) {
       {destination && dailyMb > 0 && (
         <>
           {/* The thresholds the plans below are measured against. */}
-          <p className="body-2xs text-text-secondary m-0" data-testid="plan-suggestions-need">
+          <p className="text-[0.875rem] text-text-secondary m-0" data-testid="plan-suggestions-need">
+            {/* The figures in #1a1a1a (vande-0612 #046 C26). */}
             {tripDays
-              ? interpolate(t.needTripSummary ?? "", {
+              ? emphasize(t.needTripSummary ?? "", {
                   total: formatData(dailyMb * tripDays),
-                  days: tripDays,
+                  days: String(tripDays),
                   day: formatData(dailyMb),
                 })
-              : interpolate(t.needSummary ?? "", {
+              : emphasize(t.needSummary ?? "", {
                   month: formatData(dailyMb * MONTH_DAYS),
                   day: formatData(dailyMb),
                 })}
@@ -381,7 +404,7 @@ export function PlanSuggestions({ values, dict, lang }: PlanSuggestionsProps) {
               <Link
                 href={destinationHref}
                 data-testid="plan-suggestions-view-all"
-                className="body-2xs-medium text-text-secondary hover:text-text-primary underline underline-offset-2"
+                className="text-[0.875rem] font-medium text-text-secondary hover:text-text-primary underline underline-offset-2"
               >
                 {interpolate(t.viewAll ?? "", {
                   name: destinationName(destination, lang),

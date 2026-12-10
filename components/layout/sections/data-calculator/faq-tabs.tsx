@@ -47,7 +47,7 @@ export function FaqTabsSection({ dict, lang }: FaqTabsSectionProps) {
   };
 
   return (
-    <section className="py-16">
+    <section id="data-calc-faq" className="py-16">
       <div className="mx-4 sm:mx-auto">
         <div className="container mx-auto">
           <div className="grid sm:gap-x-8 grid-cols-12 gap-y-8">
@@ -60,7 +60,8 @@ export function FaqTabsSection({ dict, lang }: FaqTabsSectionProps) {
               {/* Tabs — only show when using dictionary data (no API data) */}
               {!hasApiData && tabs.length > 0 && (
                 <div className="flex gap-1 pb-4 scrollbar-none overflow-auto">
-                  <div className="relative flex gap-1 w-full">
+                  {/* One line per tab; swipe sideways for the rest (vande-0612 #046 C26). */}
+                  <div className="relative flex gap-1 w-max min-w-full">
                     {tabs.map((tab, i) => (
                       <button
                         key={i}
@@ -68,7 +69,7 @@ export function FaqTabsSection({ dict, lang }: FaqTabsSectionProps) {
                           setActiveTab(i);
                           setOpenIndex(null);
                         }}
-                        className={`relative z-[1] body-md text-ellipsis flex max-w-[165px] px-6 pb-3 transition-colors ${
+                        className={`relative z-[1] body-md whitespace-nowrap shrink-0 flex px-5 pb-3 transition-colors ${
                           activeTab === i
                             ? "text-text-primary after:w-full"
                             : "text-text-tertiary hover:text-text-primary after:w-0"

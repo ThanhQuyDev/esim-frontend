@@ -42,8 +42,10 @@ export default async function DataCalculatorPage() {
           <div className="sm:mx-auto">
             <div className="container mx-auto">
               {/* Title */}
-              <div className="lg:max-w-[768px] py-10 mx-4 lg:mx-auto relative">
-                <div className="sm:hidden absolute -top-[120px] -left-4 w-[calc(100%+32px)] h-[calc(100%+220px)] bg-[linear-gradient(#9FCFF2,#F7F7F8)] z-[-1]" />
+              <div id="data-calc-hero" className="lg:max-w-[768px] py-10 mx-4 lg:mx-auto relative">
+                {/* Starts high enough to run up behind the see-through phone
+                    header, as on saily.com (vande-0612 #046 C26). */}
+                <div className="sm:hidden absolute -top-[200px] -left-4 w-[calc(100%+32px)] h-[calc(100%+300px)] bg-[linear-gradient(#9FCFF2,#F7F7F8)] z-[-1]" />
                 <div className="flex flex-col items-center gap-y-6">
                   <h1 className="heading-2xl text-center text-text-primary">
                     {calc.hero.title}

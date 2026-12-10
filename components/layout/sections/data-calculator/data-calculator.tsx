@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import {
   Smartphone,
   Film,
@@ -316,6 +316,7 @@ function ActivityControl({
   const IconComp = ICON_MAP[activity.icon] || Globe;
   const [showCustom, setShowCustom] = useState(false);
   const isPreset = activity.presets.includes(value);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="flex flex-col gap-4">
@@ -346,7 +347,12 @@ function ActivityControl({
           ))}
           <button
             type="button"
-            onClick={() => setShowCustom(true)}
+            onClick={() => {
+              // Put the cursor in the box so it is clear what "Khác" is for
+              // (vande-0612 #046 C26).
+              setShowCustom(true);
+              inputRef.current?.focus();
+            }}
             className={`inline-flex justify-center py-[6px] px-3 flex-1 md:basis-1/5 border-md outline-hidden text-center rounded-full transition-colors body-sm-medium select-none whitespace-nowrap basis-full ${showCustom || (!isPreset && value > 0)
                 ? "bg-bg-blue-100 border-bg-blue-100"
                 : "border-border-secondary hover:border-border-focus"
@@ -357,7 +363,10 @@ function ActivityControl({
         </div>
         <div className="basis-full md:basis-[120px] relative">
           <input
-            className="outline-hidden appearance-none border-md rounded-sm w-full px-4 text-text-primary leading-relaxed py-[11px] placeholder-text-tertiary border-border-secondary hover:border-border-focus focus:border-border-focus pr-14 bg-bg-primary"
+            ref={inputRef}
+            className={`outline-hidden appearance-none border rounded-sm w-full px-4 text-text-primary leading-relaxed py-[11.5px] placeholder-text-tertiary hover:border-[#1a1a1a] focus:border-[#1a1a1a] focus:shadow-none focus-visible:outline-none pr-14 bg-bg-primary ${
+              showCustom ? "border-[#1a1a1a]" : "border-border-secondary"
+            }`}
             placeholder="0"
             min="0"
             max="24"
@@ -400,6 +409,52 @@ function MobileBottomBar({
 
   const isVisible = showResults || isClosing;
 
+  // The bar shows once the blue hero has scrolled away and hides again when
+  // the FAQ heading reaches the top, so it never covers the footer
+  // (vande-0612 #046 C26).
+  const [inRange, setInRange] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const hero = document.getElementById("data-calc-hero");
+      const faq = document.getElementById("data-calc-faq");
+      const pastHero = hero ? hero.getBoundingClientRect().bottom <= 64 : true;
+      const beforeFaq = faq ? faq.getBoundingClientRect().top > 0 : true;
+      setInRange(pastHero && beforeFaq);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+  const barShown = hasData && inRange;
+
+  // Lift the chat bubble above the bar while it shows (same body class the
+  // destination page's sticky bar uses).
+  useEffect(() => {
+    const isPhone = window.matchMedia("(max-width: 1023px)").matches;
+    document.body.classList.toggle("mobile-sticky-bar-visible", barShown && isPhone);
+    return () => document.body.classList.remove("mobile-sticky-bar-visible");
+  }, [barShown]);
+
+  // Nothing behind the popup scrolls or jumps while it is open.
+  useEffect(() => {
+    if (!isVisible) return;
+    const original = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = original;
+    };
+  }, [isVisible]);
+
   // Trigger enter animation on mount
   useEffect(() => {
     if (showResults && !isClosing) {
@@ -435,7 +490,9 @@ function MobileBottomBar({
     <>
       {/* Fixed bottom bar - mobile only */}
       <div
-        className={`fixed bottom-0 left-0 z-10 flex flex-col lg:hidden gap-3 w-full p-4 bg-bg-secondary border-t border-border-secondary transition-opacity ${hasData ? "opacity-100" : "opacity-0 pointer-events-none"
+        data-testid="data-calc-sticky-bar"
+        data-shown={barShown ? "true" : "false"}
+        className={`fixed bottom-0 left-0 z-10 flex flex-col lg:hidden gap-3 w-full p-4 bg-white border-t border-border-secondary transition-opacity ${barShown ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
       >
         <button
@@ -462,20 +519,26 @@ function MobileBottomBar({
         >
           <div
             id="data-calc-modal-panel"
-            className="w-full bg-bg-primary rounded-t-lg p-6 max-h-[80vh] overflow-y-auto translate-y-full transition-transform duration-300 ease-out"
+            data-testid="data-calc-modal-panel"
+            className="w-full bg-bg-primary rounded-t-2xl max-h-[calc(100dvh-1rem)] flex flex-col overflow-hidden translate-y-full transition-transform duration-300 ease-out"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center mb-6">
+            {/* Title and close button stay put while the content scrolls
+                (vande-0612 #046 C26). */}
+            <div className="flex-none flex justify-between items-center px-6 pt-5 pb-4 border-b border-border-secondary">
               <p className="body-lg-medium text-text-primary">
                 {dict.estimatedUsage}
               </p>
               <button
                 onClick={handleClose}
-                className="text-text-tertiary body-md"
+                data-testid="data-calc-modal-close"
+                aria-label={dict.close || "Close"}
+                className="text-text-primary body-md w-9 h-9 -mr-2 inline-flex items-center justify-center rounded-full hover:bg-bg-secondary"
               >
                 ✕
               </button>
             </div>
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 pt-6 pb-6">
             <DonutChart values={values} dict={dict} />
             <div className="mt-6">
               <PlanSuggestions values={values} dict={dict} lang={lang} />
@@ -486,6 +549,7 @@ function MobileBottomBar({
             >
               {dict.close || "Close"}
             </button>
+            </div>
           </div>
         </div>
       )}
