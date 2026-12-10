@@ -1,5 +1,6 @@
 "use client";
 
+import { SmoothCollapse } from "@/components/ui/smooth-collapse";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
@@ -108,12 +109,12 @@ export function FaqTabsSection({ dict, lang }: FaqTabsSectionProps) {
                           />
                         </span>
                       </button>
-                      {openIndex === i && (
+                      <SmoothCollapse open={openIndex === i}>
                         <div
                           className="px-4 lg:px-6 pb-4 lg:pb-6 -mt-1 body-md text-text-secondary prose prose-sm max-w-none"
                           dangerouslySetInnerHTML={{ __html: item.answer }}
                         />
-                      )}
+                      </SmoothCollapse>
                     </div>
                   ))}
                 </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { SmoothCollapse } from "@/components/ui/smooth-collapse";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
@@ -63,11 +64,11 @@ export function AffiliateFaq({ dict }: AffiliateFaqProps) {
                           />
                         </span>
                       </button>
-                      {openIndex === i && (
-                        <p className="body-md text-secondary mt-4">
+                      <SmoothCollapse open={openIndex === i}>
+                        <p className="body-md text-secondary pt-4">
                           {item.answer}
                         </p>
-                      )}
+                      </SmoothCollapse>
                     </div>
                   </div>
                 ))}

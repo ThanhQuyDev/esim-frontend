@@ -1,5 +1,6 @@
 "use client";
 
+import { SmoothCollapse } from "@/components/ui/smooth-collapse";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
@@ -119,12 +120,12 @@ export function FAQSection({
                                       />
                                     </span>
                                   </button>
-                                  {openIndex === i && (
+                                  <SmoothCollapse open={openIndex === i}>
                                     <section
-                                      className="overflow-hidden transition-all body-md text-text-secondary mt-3 prose prose-sm max-w-none"
+                                      className="body-md text-text-secondary pt-3 prose prose-sm max-w-none"
                                       dangerouslySetInnerHTML={{ __html: item.answer }}
                                     />
-                                  )}
+                                  </SmoothCollapse>
                                 </li>
                               </div>
                             </div>
