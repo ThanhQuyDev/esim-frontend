@@ -47,6 +47,12 @@ export function planCartItem(
     destination,
     dataMb: Number(plan.dataMb),
     durationDays: cartDurationDays,
+    planType: plan.type,
+    dataPeriod: (plan as { domesticOffer?: { dataPeriod?: string | null } | null }).domesticOffer?.dataPeriod ?? null,
+    multidate: isMultidate,
+    validityDays: Number(displayDays) || undefined,
+    callMinutes: Number(plan.call) || undefined,
+    smsCount: Number(plan.sms) || undefined,
     ...(plan.discount != null && plan.discount > 0
       ? { discount: plan.discount, originalVndPrice }
       : {}),

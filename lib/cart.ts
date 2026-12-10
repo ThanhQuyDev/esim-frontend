@@ -17,6 +17,17 @@ export interface CartItem {
   destination?: string;
   dataMb?: number;
   durationDays?: number;
+  /**
+   * What the cart's tags show (vande-0612 #029→#031): the plan's type (a day
+   * pass reads "5 GB/ngày"), how many days it is used, its call minutes and
+   * SMS. Lines saved before these existed fall back to `description`.
+   */
+  planType?: string;
+  dataPeriod?: string | null;
+  multidate?: boolean;
+  validityDays?: number;
+  callMinutes?: number;
+  smsCount?: number;
   flagUrl?: string;
   vndPrice?: number; // VND price from API (after discount if applicable)
   originalVndPrice?: number; // Original VND price before plan discount

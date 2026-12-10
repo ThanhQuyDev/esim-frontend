@@ -1215,6 +1215,9 @@ interface ApiCartItemPlan {
   discount?: number;
   isAbleMultidate?: boolean;
   type?: string;
+  call?: number | null;
+  sms?: number | null;
+  domesticOffer?: { dataPeriod?: string | null } | null;
   destination?: {
     id: number;
     name: string;
@@ -1338,6 +1341,12 @@ export function useCart() {
           destination: item.plan?.destination?.name,
           dataMb: mb,
           durationDays: item.plan?.isAbleMultidate ? (item.periodNum ?? item.plan?.durationDays) : undefined,
+          planType: item.plan?.type,
+          dataPeriod: item.plan?.domesticOffer?.dataPeriod ?? null,
+          multidate: !!item.plan?.isAbleMultidate,
+          validityDays: Number(item.plan?.isAbleMultidate ? item.periodNum ?? item.plan?.durationDays : item.plan?.durationDays) || undefined,
+          callMinutes: Number(item.plan?.call) || undefined,
+          smsCount: Number(item.plan?.sms) || undefined,
           flagUrl: item.plan?.destination?.flagUrl,
           vndPrice: discountedVndPrice,
           ...(hasDiscount ? { originalVndPrice: totalRawVndPrice, discount: planDiscount } : {}),

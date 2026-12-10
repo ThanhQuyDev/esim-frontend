@@ -2,7 +2,8 @@
 import { useMoney } from "@/lib/money";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Minus, Plus, Trash2, Tag, ShoppingCart, ArrowRight, Ticket, Gift, AlertTriangle, CheckCircle2, Wallet, Coins, X } from "lucide-react";
+import { Minus, Plus, Trash2, Tag, ShoppingCart, ArrowRight, Ticket, Gift, AlertTriangle, CheckCircle2, Wallet, Coins, X, Wifi, CalendarDays, Phone, MessageSquare } from "lucide-react";
+import { dataPeriodSuffix } from "@/lib/plan-display-name";
 import {
   applyCoupon,
   removeCoupon,
@@ -830,6 +831,53 @@ export function CartPageContent({ dict, lang }: CartPageContentProps) {
 
 // ===== Cart Item Row =====
 
+type CartTag = { key: string; text: string; icon: typeof Wifi; cls: string };
+
+/**
+ * The line's second row as tags, in the visitor's language (vande-0612 #031):
+ * "5 GB/ngày", "5 ngày sử dụng", "30 phút gọi", "30 SMS" — "5 GB / 5 days"
+ * was read as 5 GB a day for 5 days, or the other way round.
+ */
+export function cartTags(item: CartItem, lang: string): CartTag[] {
+  const en = lang === "en";
+  const tags: CartTag[] = [];
+  const mb = Number(item.dataMb) || 0;
+  const unlimited = item.planType === "unlimited" || mb >= 9999999;
+  // Lines saved before the tags existed: their days are only in the text.
+  const days =
+    item.validityDays ||
+    item.durationDays ||
+    Number(/\/\s*(\d+)\s*days?/i.exec(item.description || "")?.[1]) ||
+    0;
+  if (unlimited) {
+    tags.push({ key: "data", text: en ? "Unlimited data" : "Không giới hạn", icon: Wifi, cls: "bg-violet-50 text-violet-700" });
+  } else if (mb > 0) {
+    const size = mb >= 1024 ? `${parseFloat((mb / 1024).toFixed(1))}GB` : `${mb}MB`;
+    const perDay = item.planType
+      ? dataPeriodSuffix(
+          { type: item.planType, isAbleMultidate: item.multidate, domesticOffer: { dataPeriod: item.dataPeriod } },
+          lang,
+        )
+      : "";
+    tags.push({ key: "data", text: `${size}${perDay}`, icon: Wifi, cls: "bg-violet-50 text-violet-700" });
+  }
+  if (days > 0) {
+    tags.push({
+      key: "days",
+      text: en ? `${days} day${days > 1 ? "s" : ""} of use` : `${days} ngày sử dụng`,
+      icon: CalendarDays,
+      cls: "bg-orange-50 text-orange-700",
+    });
+  }
+  if (item.callMinutes) {
+    tags.push({ key: "call", text: en ? `${item.callMinutes} call minutes` : `${item.callMinutes} phút gọi`, icon: Phone, cls: "bg-sky-50 text-sky-700" });
+  }
+  if (item.smsCount) {
+    tags.push({ key: "sms", text: `${item.smsCount} SMS`, icon: MessageSquare, cls: "bg-emerald-50 text-emerald-700" });
+  }
+  return tags;
+}
+
 function CartItemRow({
   item,
   selected,
@@ -855,6 +903,7 @@ function CartItemRow({
   lang: string;
 }) {
   const atMax = maxQuantity !== Infinity && item.quantity >= maxQuantity;
+  const tags = cartTags(item, lang);
   // Dollars on the English site; still charged in đồng (doitac-1410 #073).
   const money = useMoney();
   const displayPrice = item.vndPrice
@@ -897,20 +946,21 @@ function CartItemRow({
       {/* Product Info */}
       <div className="flex-1 min-w-0">
         <h4 className="text-base sm:text-sm font-semibold text-text-primary truncate">{item.name}</h4>
-        <p className="text-sm text-text-tertiary mt-1 line-clamp-2">{item.description}</p>
+        {tags.length ? (
+          <ul className="mt-2 flex flex-wrap gap-1.5" data-testid={`cart-tags-${item.id}`} aria-label={lang === "en" ? "Plan details" : "Thông tin gói"}>
+            {tags.map(({ key, text, icon: Icon, cls }) => (
+              <li key={key} className={`inline-flex items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full px-2.5 sm:px-3 py-1 text-xs sm:text-sm font-medium ${cls}`}>
+                <Icon className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+                {text}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-text-tertiary mt-1 line-clamp-2">{item.description}</p>
+        )}
         {item.destination && (
           <span className="inline-flex items-center gap-1 mt-2 text-sm bg-bg-secondary rounded-full px-3 py-1 text-text-secondary">
             {item.destination}
-          </span>
-        )}
-        {item.dataMb ? (
-          <span className="inline-block mt-2 ml-2 text-sm bg-blue-50 rounded-full px-3 py-1 text-blue-600">
-            {item.dataMb >= 9999999 ? dict.unlimited || "Unlimited" : item.dataMb >= 1024 ? `${parseFloat((item.dataMb / 1024).toFixed(1))} GB` : `${item.dataMb} MB`}
-          </span>
-        ) : null}
-        {item.durationDays && (
-          <span className="inline-block mt-2 ml-2 text-sm bg-green-50 rounded-full px-3 py-1 text-green-600">
-            {item.durationDays} {item.durationDays === 1 ? dict.day || "day" : dict.days || "days"}
           </span>
         )}
       </div>
