@@ -1,9 +1,8 @@
-import { canonicalOnly } from "@/lib/hreflang";
 import { FooterSection } from "@/components/layout/sections/footer";
 import { BlogCategoryNav } from "@/components/layout/sections/blog-page";
 import { getDictionary } from "@/lib/dictionaries";
 import { getBlogCategories, getBlogParentsByCategory } from "@/lib/api";
-import { parentListing } from "@/lib/blog-listing-server";
+import { blogCategoryAlternates, parentListing } from "@/lib/blog-listing-server";
 import { blogParentFallbackTitle } from "@/lib/blog-listing";
 import { getSeoMetadata } from "@/lib/seo";
 import { getLocale } from "next-intl/server";
@@ -43,8 +42,11 @@ export async function generateMetadata({
     title: blogParentFallbackTitle(dict.metadata.title, params.slug, params.parent),
     description: dict.metadata.description,
   });
-  // Category listings: no translation to point at (vande-2011 #045).
-  return { ...metadata, alternates: canonicalOnly(seoUrl) };
+  // Its counterpart in the other language, when there is one (vande-0612 #043).
+  return {
+    ...metadata,
+    alternates: await blogCategoryAlternates(locale, decodeURIComponent(params.slug), decodeURIComponent(params.parent)),
+  };
 }
 
 export default async function BlogParentPage({

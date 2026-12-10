@@ -4,7 +4,7 @@ import { FooterSection } from "@/components/layout/sections/footer";
 import { BlogCategoryNav } from "@/components/layout/sections/blog-page";
 import { getDictionary } from "@/lib/dictionaries";
 import { getBlogCategories, getBlogBySlug } from "@/lib/api";
-import { categoryListing } from "@/lib/blog-listing-server";
+import { blogCategoryAlternates, categoryListing } from "@/lib/blog-listing-server";
 import { getSeoMetadata } from "@/lib/seo";
 import { categorySlug, inPageLanguage, NOT_FOUND_METADATA } from "@/components/layout/sections/blog-page/blog-detail-helpers";
 import { notFound } from "next/navigation";
@@ -31,7 +31,11 @@ export async function generateMetadata({
   // has a counterpart at the same address in the other language: a post is
   // written in one language only, and /en/blog/<vi-slug> is a 404.
   const categories = await getBlogCategories(locale as Locale).catch(() => []);
-  if (!categories.some((c) => categorySlug(c) === slug)) {
+  if (categories.some((c) => categorySlug(c) === slug)) {
+    // A category listing names its counterpart: /blog/du-lich ⇄ /en/blog/travel
+    // (vande-0612 #043).
+    return { ...metadata, alternates: await blogCategoryAlternates(locale, slug) };
+  } else {
     // A 404 names no canonical of its own (vande-0612 #039): no such post,
     // or a post of the other language.
     const blog = await getBlogBySlug(slug, locale);
