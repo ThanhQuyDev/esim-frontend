@@ -530,6 +530,8 @@ export interface TopBar {
   titleVi: string;
   buttonContent: string;
   url: string;
+  /** Switched off in the CMS = not shown (vande-0612 #024). */
+  isActive?: boolean;
   createdAt: string | Date;
   updatedAt: string | Date;
 }
@@ -710,11 +712,14 @@ export async function getFooters(
 export async function getTopBars(
   options: FetchOptions = {}
 ): Promise<TopBar[]> {
-  return getPublicLandingList<TopBar>(
+  const bars = await getPublicLandingList<TopBar>(
     "/api/v1/top-bars",
     { limit: 10, ...options },
     300
   );
+  // The API already leaves out bars switched off; this keeps them hidden
+  // against an older API too (vande-0612 #024).
+  return bars.filter((bar) => bar.isActive !== false);
 }
 
 /** A third-party snippet injected on every page, managed from the CMS (#075). */
