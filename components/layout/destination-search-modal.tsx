@@ -253,10 +253,12 @@ export function DestinationSearchModal({
               )}
             </div>
 
-            {/* Results */}
+            {/* Results. content-start: with one or two results the rows keep their
+                own height, so the gray hover stays on the card instead of
+                stretching to the bottom of the box (vande-0612 #046 C07). */}
             <div
               id="country-list-items"
-              className="grid gap-3 lg:gap-6 w-full md:grid-cols-2 lg:grid-cols-3 md:h-[363px] overflow-y-auto"
+              className="grid content-start gap-3 lg:gap-6 w-full md:grid-cols-2 lg:grid-cols-3 md:h-[363px] overflow-y-auto"
             >
               {isLoading ? (
                 <div className="col-span-full flex items-center justify-center py-12">
