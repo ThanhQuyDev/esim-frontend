@@ -11,11 +11,12 @@ import { authorHref } from "./blog-detail-helpers";
 import { BlogCategoryNav } from "./blog-category-nav";
 import { blogDetailHref } from "./blog-detail-helpers";
 import { ScrollToTop } from "./scroll-to-top";
+import { BLOG_PAGE_SIZE, BlogPagination } from "./blog-pagination";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
-const RESULTS_PER_PAGE = 12;
+const RESULTS_PER_PAGE = BLOG_PAGE_SIZE;
 
 interface SearchResponse {
   data: Blog[];
@@ -306,35 +307,15 @@ export function BlogSearchResultsContent({ lang, breadcrumb }: BlogSearchResults
                 </div>
               )}
 
-              {/* Pagination */}
-              {!loading && (hasNextPage || currentPage > 1) && (
-                <nav
-                  className="mt-12 flex items-center justify-center gap-4"
-                  aria-label="Pagination"
-                >
-                  {currentPage > 1 && (
-                    <Link
-                      href={`${langPrefix(lang)}/blog/search?q=${encodeURIComponent(query)}&page=${currentPage - 1}`}
-                      className="px-4 py-2 text-base sm:text-sm border border-gray-300 rounded hover:bg-gray-50"
-                    >
-                      ‹ {lang === "vi" ? "Trước" : "Previous"}
-                    </Link>
-                  )}
-
-                  <span className="text-base sm:text-sm text-gray-600">
-                    {lang === "vi" ? "Trang" : "Page"} {currentPage}
-                    {totalPages ? ` / ${totalPages}` : ""}
-                  </span>
-
-                  {hasNextPage && (
-                    <Link
-                      href={`${langPrefix(lang)}/blog/search?q=${encodeURIComponent(query)}&page=${currentPage + 1}`}
-                      className="px-4 py-2 text-base sm:text-sm border border-gray-300 rounded hover:bg-gray-50"
-                    >
-                      {lang === "vi" ? "Tiếp" : "Next"} ›
-                    </Link>
-                  )}
-                </nav>
+              {/* Numbered pages, 12 posts each (vande-0612 #046 C15). */}
+              {!loading && (
+                <BlogPagination
+                  page={currentPage}
+                  totalPages={totalPages ?? (hasNextPage ? currentPage + 1 : currentPage)}
+                  basePath={`${langPrefix(lang)}/blog/search`}
+                  query={{ q: query }}
+                  lang={lang}
+                />
               )}
             </div>
           </div>

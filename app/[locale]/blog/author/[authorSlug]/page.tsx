@@ -1,9 +1,11 @@
-import { authorAlternates } from "@/lib/blog-listing-server";
+import { authorAlternates, authorPage } from "@/lib/blog-listing-server";
+import { authorPath } from "@/lib/blog-author-path";
+import { BlogPagination, pageFromQuery } from "@/components/layout/sections/blog-page/blog-pagination";
 import { BlogCard, BlogCategoryNav } from "@/components/layout/sections/blog-page";
 import { FooterSection } from "@/components/layout/sections/footer";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { getDictionary } from "@/lib/dictionaries";
-import { getBlogAuthor, getBlogsByAuthor, localizedAuthor } from "@/lib/api";
+import { getBlogAuthor, localizedAuthor } from "@/lib/api";
 import { getLocale } from "next-intl/server";
 import { getSeoMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -38,8 +40,10 @@ export async function generateMetadata({
 
 export default async function BlogAuthorPage({
   params,
+  searchParams,
 }: {
   params: { authorSlug: string };
+  searchParams?: { page?: string | string[] };
 }) {
   const locale = (await getLocale()) as Locale;
   const authorSlug = decodeURIComponent(params.authorSlug);
@@ -50,9 +54,10 @@ export default async function BlogAuthorPage({
   if (!author) notFound();
   const { name, description } = localizedAuthor(author, locale);
 
-  const blogs = (await getBlogsByAuthor(authorSlug, { lang: locale, limit: 20 })).data.filter(
-    (blog) => blog.isPublished,
-  );
+  // 12 posts a page (vande-0612 #046 C15).
+  const page = pageFromQuery(searchParams?.page);
+  const { blogs, totalPages } = await authorPage(authorSlug, locale, page);
+  if (page > totalPages) notFound();
 
   return (
     <main role="main">
@@ -63,7 +68,9 @@ export default async function BlogAuthorPage({
           lang={locale}
         />
       </div>
-      <div className="container mx-auto max-w-[1168px] px-4 py-12">
+      {/* The same width as the blog home (vande-0612 #046 C15). */}
+      <div className="mx-4 sm:mx-auto">
+      <div className="container mx-auto py-12">
         <header className="mb-12 flex flex-col items-center gap-4 text-center">
           {author.avatar ? (
             <img
@@ -76,7 +83,7 @@ export default async function BlogAuthorPage({
               {name.charAt(0).toUpperCase()}
             </div>
           )}
-          <h1 className="text-[1.625rem] sm:text-[2rem]">{name}</h1>
+          <h1 className="text-[1.625rem] sm:text-[2rem] font-medium">{name}</h1>
           {description && <p className="body-md max-w-2xl text-secondary">{description}</p>}
         </header>
         {blogs.length === 0 ? (
@@ -88,6 +95,8 @@ export default async function BlogAuthorPage({
             {blogs.map((blog) => <BlogCard key={blog.id} blog={blog} lang={locale} />)}
           </div>
         )}
+        <BlogPagination page={page} totalPages={totalPages} basePath={authorPath(locale, authorSlug)} lang={locale} />
+      </div>
       </div>
       <FooterSection dict={dict.footer} lang={locale} />
     </main>

@@ -2,7 +2,8 @@ import { FooterSection } from "@/components/layout/sections/footer";
 import { BlogCategoryNav } from "@/components/layout/sections/blog-page";
 import { getDictionary } from "@/lib/dictionaries";
 import { getBlogCategories, getBlogParentsByCategory } from "@/lib/api";
-import { blogCategoryAlternates, parentListing } from "@/lib/blog-listing-server";
+import { blogCategoryAlternates, parentPage } from "@/lib/blog-listing-server";
+import { BlogPagination, pageFromQuery } from "@/components/layout/sections/blog-page/blog-pagination";
 import { blogParentFallbackTitle } from "@/lib/blog-listing";
 import { getSeoMetadata } from "@/lib/seo";
 import { getLocale } from "next-intl/server";
@@ -51,8 +52,10 @@ export async function generateMetadata({
 
 export default async function BlogParentPage({
   params,
+  searchParams,
 }: {
   params: { slug: string; parent: string };
+  searchParams?: { page?: string | string[] };
 }) {
   const locale = (await getLocale()) as Locale;
   const slug = decodeURIComponent(params.slug);
@@ -74,7 +77,10 @@ export default async function BlogParentPage({
     : null;
   if (!categoryName || !parentName) notFound();
 
-  const blogs = await parentListing(categoryName, parentName, locale);
+  // 12 posts a page (vande-0612 #046 C15).
+  const page = pageFromQuery(searchParams?.page);
+  const { blogs, totalPages } = await parentPage(categoryName, parentName, locale, page);
+  if (page > totalPages) notFound();
 
   return (
     <main role="main">
@@ -91,8 +97,17 @@ export default async function BlogParentPage({
         />
       </div>
 
-      <div className="container mx-auto px-4 py-12 max-w-[1168px]">
-        <h1 className="heading-xl mb-8">{parentName}</h1>
+      {/* The same width as the blog home (vande-0612 #046 C15). */}
+      <div className="mx-4 sm:mx-auto">
+      <div className="container mx-auto py-12">
+        <h1 className="text-[1.625rem] sm:text-[2rem] font-medium mb-3">{parentName}</h1>
+        {/* A short intro under the H1, the page's first paragraph; the wording
+            is a placeholder the team will edit (vande-0612 #046 C15). */}
+        <p className="body-md !leading-[1.5] text-[#71717A] max-w-2xl mb-10">
+          {locale === "vi"
+            ? `Tổng hợp bài viết ${parentName.toLowerCase()} trên blog esim.vn: kinh nghiệm thực tế, mẹo dùng eSIM và hướng dẫn hữu ích cho chuyến đi của bạn.`
+            : `Every ${parentName.toLowerCase()} article on the esim.vn blog: first-hand tips, eSIM advice and useful guides for your trip.`}
+        </p>
 
         {blogs.length === 0 ? (
           <p className="text-secondary body-md">
@@ -105,6 +120,8 @@ export default async function BlogParentPage({
             ))}
           </div>
         )}
+        <BlogPagination page={page} totalPages={totalPages} basePath={`${locale === "en" ? "/en" : ""}/blog/${slug}/${parentSlug}`} lang={locale} />
+      </div>
       </div>
 
       <FooterSection dict={dict.footer} lang={locale} />

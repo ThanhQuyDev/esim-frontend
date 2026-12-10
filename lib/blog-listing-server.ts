@@ -1,6 +1,9 @@
 import { cache } from "react";
+import type { Blog } from "./api";
+import { BLOG_PAGE_SIZE } from "@/components/layout/sections/blog-page/blog-pagination";
 import {
   getBlogs,
+  getBlogsByAuthor,
   getBlogCategories,
   getBlogParentsByCategory,
   getBlogsByCategory,
@@ -22,28 +25,46 @@ export const blogIndexListing = cache(async (locale: string) => {
   return blogsForPage(withFlaggedPosts(latest?.data ?? [], flagged?.data ?? []), locale);
 });
 
-/**
- * A blog category's cards, for the page and its ItemList alike (vande-0612
- * #042). Cached per request so both read the very same list.
- */
-export const categoryListing = cache(async (categoryName: string, slug: string, locale: string) => {
-  const res = await getBlogsByCategory(categoryName, { lang: locale, limit: BLOG_LISTING_LIMIT }).catch(() => null);
-  let blogs = blogsForPage(res?.data, locale);
-  if (blogs.length === 0) {
-    const retry = await getBlogsByCategory(slug, { lang: locale, limit: BLOG_LISTING_LIMIT }).catch(() => null);
-    blogs = blogsForPage(retry?.data, locale);
-  }
-  return blogs;
+/** One page of a listing and how many pages there are (vande-0612 #046 C15). */
+export type ListingPage = { blogs: Blog[]; totalPages: number };
+
+const pageOf = (res: { data?: Blog[]; totalCount?: number } | null, locale: string): ListingPage => ({
+  blogs: blogsForPage(res?.data, locale),
+  totalPages: Math.max(1, Math.ceil((res?.totalCount ?? res?.data?.length ?? 0) / BLOG_PAGE_SIZE)),
 });
 
-/** A blog sub-category's cards. */
-export const parentListing = cache(async (categoryName: string, parentName: string, locale: string) => {
-  const res = await getBlogsByCategoryAndParent(categoryName, parentName, {
-    lang: locale,
-    limit: BLOG_LISTING_LIMIT,
-  }).catch(() => null);
-  return blogsForPage(res?.data, locale);
+/**
+ * A page of a blog category's cards, 12 at a time, for the page and its
+ * ItemList alike (vande-0612 #042, #046 C15). Cached per request so both read
+ * the very same list.
+ */
+export const categoryPage = cache(async (categoryName: string, slug: string, locale: string, page = 1): Promise<ListingPage> => {
+  const opts = { lang: locale, limit: BLOG_PAGE_SIZE, page };
+  const res = await getBlogsByCategory(categoryName, opts).catch(() => null);
+  if (res?.data?.length) return pageOf(res, locale);
+  return pageOf(await getBlogsByCategory(slug, opts).catch(() => null), locale);
 });
+
+/** The first page of a blog category's cards. */
+export const categoryListing = async (categoryName: string, slug: string, locale: string) =>
+  (await categoryPage(categoryName, slug, locale, 1)).blogs;
+
+/** A page of a blog sub-category's cards. */
+export const parentPage = cache(async (categoryName: string, parentName: string, locale: string, page = 1): Promise<ListingPage> =>
+  pageOf(
+    await getBlogsByCategoryAndParent(categoryName, parentName, { lang: locale, limit: BLOG_PAGE_SIZE, page }).catch(() => null),
+    locale,
+  ),
+);
+
+/** The first page of a blog sub-category's cards. */
+export const parentListing = async (categoryName: string, parentName: string, locale: string) =>
+  (await parentPage(categoryName, parentName, locale, 1)).blogs;
+
+/** A page of an author's posts. */
+export const authorPage = cache(async (authorSlug: string, locale: string, page = 1): Promise<ListingPage> =>
+  pageOf(await getBlogsByAuthor(authorSlug, { lang: locale, limit: BLOG_PAGE_SIZE, page }).catch(() => null), locale),
+);
 
 const otherLang = (locale: string) => (locale === "en" ? "vi" : "en");
 

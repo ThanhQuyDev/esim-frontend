@@ -6,7 +6,8 @@ import { FooterSection } from "@/components/layout/sections/footer";
 import { BlogCategoryNav } from "@/components/layout/sections/blog-page";
 import { getDictionary } from "@/lib/dictionaries";
 import { getBlogCategories, getBlogBySlug } from "@/lib/api";
-import { blogCategoryAlternates, categoryListing } from "@/lib/blog-listing-server";
+import { blogCategoryAlternates, categoryPage } from "@/lib/blog-listing-server";
+import { BlogPagination, pageFromQuery } from "@/components/layout/sections/blog-page/blog-pagination";
 import { getSeoMetadata } from "@/lib/seo";
 import { categorySlug, inPageLanguage, NOT_FOUND_METADATA } from "@/components/layout/sections/blog-page/blog-detail-helpers";
 import { notFound } from "next/navigation";
@@ -60,8 +61,10 @@ export async function generateMetadata({
 
 export default async function BlogSlugPage({
   params,
+  searchParams,
 }: {
   params: { slug: string };
+  searchParams?: { page?: string | string[] };
 }) {
   const locale = (await getLocale()) as Locale;
   const slug = decodeURIComponent(params.slug);
@@ -76,7 +79,10 @@ export default async function BlogSlugPage({
 
   if (categoryName) {
     // Render category listing
-    const blogs = await categoryListing(categoryName, slug, locale);
+    // 12 posts a page (vande-0612 #046 C15).
+    const page = pageFromQuery(searchParams?.page);
+    const { blogs, totalPages } = await categoryPage(categoryName, slug, locale, page);
+    if (page > totalPages) notFound();
 
     return (
       <main role="main">
@@ -92,8 +98,17 @@ export default async function BlogSlugPage({
           />
         </div>
 
-        <div className="container mx-auto px-4 py-12 max-w-[1168px]">
-          <h1 className="text-[1.625rem] sm:text-[2rem] mb-8">{categoryName}</h1>
+        {/* The same width as the blog home (vande-0612 #046 C15). */}
+        <div className="mx-4 sm:mx-auto">
+        <div className="container mx-auto py-12">
+          <h1 className="text-[1.625rem] sm:text-[2rem] font-medium mb-3">{categoryName}</h1>
+          {/* A short intro under the H1, the page's first paragraph; the wording
+              is a placeholder the team will edit (vande-0612 #046 C15). */}
+          <p className="body-md !leading-[1.5] text-[#71717A] max-w-2xl mb-10">
+            {locale === "vi"
+              ? `Tổng hợp bài viết ${categoryName.toLowerCase()} trên blog esim.vn: kinh nghiệm thực tế, mẹo dùng eSIM và hướng dẫn hữu ích cho chuyến đi của bạn.`
+              : `Every ${categoryName.toLowerCase()} article on the esim.vn blog: first-hand tips, eSIM advice and useful guides for your trip.`}
+          </p>
 
           {blogs.length === 0 ? (
             <p className="text-secondary body-md">
@@ -106,6 +121,8 @@ export default async function BlogSlugPage({
               ))}
             </div>
           )}
+          <BlogPagination page={page} totalPages={totalPages} basePath={`${locale === "en" ? "/en" : ""}/blog/${slug}`} lang={locale} />
+        </div>
         </div>
 
         <FooterSection dict={dict.footer} lang={locale} />
