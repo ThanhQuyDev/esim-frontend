@@ -137,7 +137,10 @@ export function RgMobile({ p, label, lang, breadcrumb }: Props) {
         <nav aria-label="Breadcrumb" className="bc">
           <ol>
             <li>
-              <a href={breadcrumb.home}>{tx("Trang chủ")}</a>
+              <a href={breadcrumb.home} aria-label={tx("Trang chủ")} style={{ display: "inline-flex", alignItems: "center" }}>
+                {/* Phones: the house icon in place of the word (vande-0612 #046 C27). */}
+                <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /></svg>
+              </a>
             </li>
             <li>
               <a href={breadcrumb.destinations}>{lang === "vi" ? "Điểm đến" : "Destinations"}</a>

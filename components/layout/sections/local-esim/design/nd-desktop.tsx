@@ -202,7 +202,11 @@ export function NdDesktop({ p, meta, carrier, lang, otherCarriers, crossHref, br
       <nav aria-label="Breadcrumb" className="bc bc--c">
         <ol>
           <li>
-            <a href={breadcrumb.home}>{tx("Trang chủ")}</a>
+            <a href={breadcrumb.home} style={{ display: "inline-flex", alignItems: "center", gap: ".25rem" }}>
+              {/* House icon before "Trang chủ" (vande-0612 #046 C27). */}
+              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /></svg>
+              {tx("Trang chủ")}
+            </a>
           </li>
           <li>
             <a href={breadcrumb.destinations}>{tx("Điểm đến")}</a>

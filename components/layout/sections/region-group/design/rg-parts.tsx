@@ -11,6 +11,7 @@ import { carrierNetworkLine } from "@/lib/plan-network";
 import { dailyResetText } from "@/lib/plan-daily-reset";
 import { validityStartText } from "@/lib/plan-validity-start";
 import { refundRule } from "@/lib/plan-refund";
+import { dataPeriodSuffix } from "@/lib/plan-display-name";
 import { planVoiceInfo } from "@/lib/plan-voice";
 import { localizedSlug } from "@/lib/slug";
 import { Ic } from "../../local-esim/design/nd-icons";
@@ -107,13 +108,26 @@ export function planText(p: RegionPurchase, lang: string): string {
   return `${optLabel(p, lang)}${p.perDayKind ? tr(lang, " · {0} ngày", p.days) : ""}`;
 }
 
+/**
+ * "5 GB/ngày" for a daily option; a Viettel one goes by its plan, so the
+ * 360-day 500 GB plan reads "500 GB/tháng", not "500 GB/ngày" (vande-0612 #046 C27).
+ */
+export function dailyLabel(o: Pick<Opt, "gb" | "plans" | "viettel">, lang: string): string {
+  if (o.viettel) {
+    const unit = dataPeriodSuffix(o.plans[0], lang);
+    if (!unit) return o.gb;
+    if (!/ngày|day/.test(unit)) return o.gb + unit;
+  }
+  return tr(lang, "{0}/ngày", o.gb);
+}
+
 /** The chip's own label (design's `data-label`). */
 export function optLabel(p: RegionPurchase, lang: string): string {
   if (p.tier && p.plan) return tr(lang, "{0} – {1} ngày", p.tier.gb, p.plan.durationDays);
   const o = p.opt;
   if (!o || !p.plan) return "";
   if (o.kind === "combo") return comboLabel(p.plan, lang);
-  if (o.kind === "daily") return tr(lang, "{0}/ngày", o.gb);
+  if (o.kind === "daily") return dailyLabel(o, lang);
   if (o.gb) return tr(lang, "{0}/ngày · sau đó {1}", o.gb, o.throttle);
   return o.throttle ? tr(lang, "Không giới hạn · {0}", o.throttle) : tr(lang, "Không giới hạn · tốc độ cao nhất");
 }
@@ -983,6 +997,7 @@ const TIPS = {
  */
 export function PlanNote({ p, mobile }: { p: RegionPurchase; mobile?: boolean }) {
   const tx = useT();
+  const lang = useDesignLang();
   if (!p.plan) return null;
   const b = (t: string) => <b>{t}</b>;
   const o = p.opt;
@@ -998,7 +1013,7 @@ export function PlanNote({ p, mobile }: { p: RegionPurchase; mobile?: boolean })
   } else if (o?.kind === "daily") {
     text = (
       <>
-        {b(tx("{0}/ngày", o.gb))}{" "}{tx("tốc độ cao.")}{" "}{tx("Hết data:")}{" "}
+        {b(dailyLabel(o, lang))}{" "}{tx("tốc độ cao.")}{" "}{tx("Hết data:")}{" "}
         {o.throttle ? <>{tx("hạ xuống")}{" "}{b(o.throttle)}</> : tx("ngừng đến hết ngày")}.
       </>
     );
@@ -1091,6 +1106,7 @@ export function PlanPanes({
   plansRef?: React.Ref<HTMLDivElement>;
 }) {
   const tx = useT();
+  const lang = useDesignLang();
   const filtered = p.appFilter && p.showFilter;
   const allCount = (list: Plan[]) => (filtered ? list.length : null);
   const kycHere = p.kycWhere.length > 0;
@@ -1172,7 +1188,7 @@ export function PlanPanes({
         {p.daily.length > 0 && (
           <div className="pg pg--scroll" role="group" aria-labelledby="pgd2">
             <PgHead id="pgd2" icon="ic-clock" title={tx("Gói theo ngày")} tip={tx(TIPS.daily)} n={p.daily.length} of={null} />{" "}
-            <div className="chip-grid">{p.daily.map((o) => chip(o, tx("{0}/ngày", o.gb)))}</div>
+            <div className="chip-grid">{p.daily.map((o) => chip(o, dailyLabel(o, lang)))}</div>
             {noteIn("daily")}
           </div>
         )}
@@ -1559,6 +1575,7 @@ function Nets({ plan, onMore }: { plan: Plan | null; onMore: () => void }) {
 
 export function FeatureRows({ p, onEkyc, onCountries }: { p: RegionPurchase; onEkyc: () => void; onCountries: () => void }) {
   const tx = useT();
+  const lang = useDesignLang();
   const [open, setOpen] = useState(false);
   const plan = p.plan;
   const voice = planVoiceInfo(plan);
@@ -1573,7 +1590,9 @@ export function FeatureRows({ p, onEkyc, onCountries }: { p: RegionPurchase; onE
           ? tx("Có")
           : o && !o.gb
             ? tx("Không giới hạn")
-            : tx("{0}/ngày", o?.gb);
+            : o?.kind === "daily"
+              ? dailyLabel(o, lang)
+              : tx("{0}/ngày", o?.gb);
   return (
     <>
       <Nets plan={plan} onMore={onCountries} />{" "}
@@ -1991,6 +2010,7 @@ function lensText(lens: number[], tx: (k: string) => string): string {
  */
 export function ViettelBlock({ p, mobile }: { p: RegionPurchase; mobile?: boolean }) {
   const tx = useT();
+  const lang = useDesignLang();
   const vnd = useVnd();
   const probe = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLElement>(null);
@@ -2058,7 +2078,12 @@ export function ViettelBlock({ p, mobile }: { p: RegionPurchase; mobile?: boolea
               onClick={() => p.pickViettel(v.durationDays)}
             >
               <span className="vt-r" aria-hidden="true" />
-              <span className="vt-t">{tx("{0}/ngày", gbLabel(Number(v.dataMb)))}</span>
+              {/* By the plan: a 360-day 500 GB plan is a monthly allowance, not
+                  "500 GB/ngày" (vande-0612 #046 C27; vande-1411 #012). */}
+              <span className="vt-t">
+                {gbLabel(Number(v.dataMb))}
+                {dataPeriodSuffix(v, lang)}
+              </span>
               <span className="vt-d">{tx("{0} ngày", v.durationDays)}</span>
               <span className="vt-g">
                 <svg className="ic" width={11} height={11} aria-hidden="true">
