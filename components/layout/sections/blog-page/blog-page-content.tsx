@@ -184,7 +184,8 @@ function FeaturedArticle({ blog, lang }: { blog: Blog; lang: string }) {
                     )}
                   </div>
                 </div>
-                <div className="flex justify-between w-full">
+                {/* items-center: the date and reading time sat higher than the author (vande-0612 #046 C11). */}
+                <div className="flex justify-between items-center w-full">
                   <AuthorLink author={blog.author} lang={lang} />
                   <BlogMeta date={blog.updatedAt} timeRead={String(blog.timeRead)} lang={lang} />
                 </div>
@@ -510,6 +511,12 @@ export function BlogPageContent({ lang, initialBlogs, initialCategories }: BlogP
           >
             {lang === "vi" ? "Blog eSIM" : "eSIM Blog"}
           </h1>
+          {/* The page's first paragraph, under the H1 (vande-0612 #046 C11). */}
+          <p className="body-md leading-[1.625rem] text-[#71717A] max-w-2xl text-balance mt-0">
+            {lang === "vi"
+              ? "Kinh nghiệm dùng eSIM, mẹo giữ kết nối di động ổn định và cẩm nang du lịch các nước, giúp bạn chọn đúng gói, đi xa yên tâm."
+              : "eSIM know-how, tips for a steady mobile connection and travel guides country by country, so you pick the right plan and travel with peace of mind."}
+          </p>
         </div>
       </div>
 

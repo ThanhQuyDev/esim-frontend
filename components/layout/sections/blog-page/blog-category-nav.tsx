@@ -166,7 +166,8 @@ function MobileCategoryNav({
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
 
   return (
-    <div className="sm:hidden px-2 lg:px-11 bg-gray-50">
+    <div className="sm:hidden px-2 lg:px-11 bg-[#EEF1F6]">
+      {/* One light gray for the bar and its open list, so black text reads easily (vande-0612 #046 C11). */}
       <div className="relative inline-block w-full">
         <div className={`flex justify-between items-center ${open ? 'border-b border-gray-400':''}`}>
           <button
@@ -196,7 +197,7 @@ function MobileCategoryNav({
           </div>
         </div>
         <div
-          className={`bg-gray-200 sm:bg-primary relative top-0 transition-all ease-in p-4 w-full border-t-md border-secondary overflow-hidden ${open ? "" : "hidden"}`}
+          className={`bg-[#EEF1F6] sm:bg-primary relative top-0 transition-all ease-in p-4 w-full border-t-md border-secondary overflow-hidden ${open ? "" : "hidden"}`}
         >
           <ul className="flex flex-col gap-4">
             {categories.map((cat) => {
