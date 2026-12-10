@@ -344,7 +344,9 @@ export function ScopesModal({
                 type="button"
                 className="cv-lnk"
                 id="cvClr"
-                onClick={() => p.picked.forEach((code) => p.togglePick(code, false))}
+                // One update: toggling each country off read the same stale list,
+                // so only one went (vande-0612 #046 C29).
+                onClick={p.clearPicked}
               >
                 {tx("Xóa hết")}
               </button>
@@ -396,7 +398,12 @@ export function ScopesModal({
                       onClose();
                     }}
                   >
-                    <span className="cv-fl">
+                    {/* One width for every row (flags + "+NN"), so the separators
+                        line up (vande-0612 #046 C29). */}
+                    <span
+                      className="cv-fl"
+                      style={{ width: `calc(${flags} * 1.375rem + ${flags - 1} * 0.125rem + 2rem)` }}
+                    >
                       {flagged.slice(0, slots).map((d) => (
                         <span className="cv-f" key={d.id}>
                           <Flag code={d.countryCode || ""} url={d.flagUrl} w={28} h={21} />
@@ -689,11 +696,23 @@ export function DestPicker({ p }: { p: RegionPurchase }) {
 /** Mobile picker: tags + a button that opens the picker sheet (`#dpOv`). */
 export function DestTrigger({ p, onOpen }: { p: RegionPurchase; onOpen: () => void }) {
   const tx = useT();
+  // Square corners once the tags wrap to a second line, as on desktop and in
+  // the design (.dp-box.is-multi) (vande-0612 #046 C29).
+  const box = useRef<HTMLDivElement>(null);
+  const [multi, setMulti] = useState(false);
+  useEffect(() => {
+    const b = box.current;
+    if (!b || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setMulti(b.offsetHeight > parseFloat(getComputedStyle(b).minHeight) + 6));
+    ro.observe(b);
+    return () => ro.disconnect();
+  }, []);
   return (
     <div className="dp" id="destPick">
       {" "}
       <div
-        className="dp-box"
+        className={`dp-box${multi ? " is-multi" : ""}`}
+        ref={box}
         onClick={(e) => {
           if (!(e.target as HTMLElement).closest(".dp-tag,.dp-trig,.dp-clr")) onOpen();
         }}
@@ -1281,6 +1300,9 @@ export function TripDays({ p, mobile, onCal }: { p: RegionPurchase; mobile?: boo
               className="trip-in"
               inputMode="numeric"
               maxLength={3}
+              // As wide as its digits: Safari has no field-sizing, and its 1ch
+              // fallback let "25" run into "ngày" (vande-0612 #046 C29).
+              style={{ width: `calc(${Math.max(1, String(draft).length)}ch + 1px)` }}
               value={draft}
               onFocus={(e) => e.target.select()}
               onChange={(e) => setDraft(e.target.value.replace(/[^\d]/g, ""))}
@@ -1755,8 +1777,9 @@ export function CountriesModal({ p, open, onClose }: { p: RegionPurchase; open: 
   const list: Destination[] = p.member?.destinations ?? [];
   const nets = (p.plan?.operatorName ?? "").trim();
   const shown = list.filter((d) => !q.trim() || fold(nameOf(d, p.lang)).includes(fold(q.trim())));
+  // Above "Chi tiết gói", which opens it from "+N nhà mạng" (vande-0612 #046 C29).
   return (
-    <Overlay id="ctrOv" open={open} onClose={onClose}>
+    <Overlay id="ctrOv" open={open} onClose={onClose} top>
       <div className="modal modal--md" role="dialog" aria-labelledby="ctrTitle" aria-modal="true">
         <div className="modal-hd">
           <div className="modal-top">

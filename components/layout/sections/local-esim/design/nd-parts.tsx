@@ -94,6 +94,8 @@ export function Overlay({
     };
     document.addEventListener("keydown", onKey);
     const dialog = ref.current?.querySelector<HTMLElement>("[role=dialog]");
+    // A fresh open takes its natural height again (see onInput below).
+    if (dialog?.classList.contains("modal")) dialog.style.height = "";
     if (dialog) {
       dialog.tabIndex = -1;
       setTimeout(() => dialog.focus({ preventScroll: true }), 40);
@@ -109,6 +111,13 @@ export function Overlay({
       ref={ref}
       className={`ov${top ? " ov--top" : ""}${open ? " open" : ""}`}
       id={id}
+      // Typing in a popup's search keeps the height it opened with, as the
+      // design does: a short result list no longer collapses the sheet
+      // (vande-0612 #046 C29, every popup).
+      onInput={(e) => {
+        const m = (e.target as HTMLElement).closest<HTMLElement>(".modal");
+        if (m && !m.style.height) m.style.height = `${m.offsetHeight}px`;
+      }}
       onClick={(e) => {
         const t = e.target as HTMLElement;
         if (t === e.currentTarget || t.closest("[data-close]")) onClose();

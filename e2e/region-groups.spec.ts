@@ -245,6 +245,8 @@ test.describe("Region group page — packs as the coverage step (#004, #067)", (
     await expect.poll(() => requested).toContain("esim-chau-a-20-quoc-gia");
 
     // Back on the smaller pack, the missing country is flagged with a way out.
+    // The multi-select list stays open after a pick: close it first.
+    await page.mouse.click(5, 5);
     await page.locator(".rgd #covAll").click();
     const missing = page.locator(".rgd #covList .cv-row", { hasText: "13 nước" });
     await expect(missing).toContainText("Thiếu Ấn Độ");
@@ -253,6 +255,30 @@ test.describe("Region group page — packs as the coverage step (#004, #067)", (
     await expect(page.locator(".rgd #destRes")).toContainText("Gói 13 nước chưa có Ấn Độ");
     await page.locator(".rgd #destRes .res-go").click();
     await expect(p20).toHaveAttribute("aria-checked", "true");
+  });
+
+  test("all-scopes popup: separators line up and Xóa hết clears every country (vande-0612 #046 C29)", async ({ page }) => {
+    await mockApi(page);
+    await mockRegionPlans(page, []);
+    await page.goto(harness("esim-chau-a-13-quoc-gia"));
+
+    await page.locator(".rgd #dpInput").click();
+    const options = page.locator(".rgd .dp-o");
+    await options.filter({ hasText: "Nhật Bản" }).click();
+    await options.filter({ hasText: "Thái Lan" }).click();
+    await options.filter({ hasText: "Ấn Độ" }).click();
+    await page.mouse.click(5, 5);
+    await expect(page.locator(".rgd #dpTags .dp-tag")).toHaveCount(3);
+
+    await page.locator(".rgd #covAll").click();
+    const seps = page.locator("#covOv #covList [data-testid=cv-sep]");
+    await expect(seps.first()).toBeVisible();
+    const xs = await seps.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
+    expect(new Set(xs).size).toBe(1);
+
+    await page.locator("#covOv #cvClr").click();
+    await expect(page.locator("#covOv #cvTags .dp-tag")).toHaveCount(0);
+    await expect(page.locator(".rgd #dpTags .dp-tag")).toHaveCount(0);
   });
 
   test("a variant's own page opens on that pack", async ({ page }) => {
