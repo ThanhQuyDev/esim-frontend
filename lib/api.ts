@@ -28,6 +28,19 @@ export interface Destination {
    */
   regions?: RegionRef[];
   parentId?: number;
+  /**
+   * On a city's own page ("Hà Nội" under Vietnam): the country whose plans it
+   * sells and whose name the cart shows (vande-0612 #022).
+   */
+  parent?: {
+    id: number;
+    name: string;
+    title: string | null;
+    titleVi: string | null;
+    slug: string;
+    slugVi: string | null;
+    flagUrl: string | null;
+  } | null;
   flagUrl?: string;
   avatarUrl?: string;
   /** The cheapest plan, on list responses. */

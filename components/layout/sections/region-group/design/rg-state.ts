@@ -13,6 +13,7 @@ import { trackJourney } from "@/lib/journey-tracking";
 import { filterTiktokPlans, hasTiktokPlans, isChinaProductPage } from "@/lib/plan-tiktok";
 import { groupCountries } from "@/lib/region-groups";
 import { localizedSlug } from "@/lib/slug";
+import { rememberCitySale } from "@/lib/city-sale";
 import type { Locale } from "@/lib/i18n-config";
 import { planCartItem } from "../../destination/cart-item";
 import { badgeOf } from "../../local-esim/design/nd-model";
@@ -328,12 +329,24 @@ export function useRegionPurchase(
   const needsKyc = !!plan?.isKyc;
 
   // ── cart ──
-  const regionName = member ? (lang === "vi" ? member.titleVi || member.name : member.title || member.name) : "";
+  // A city under a country sells the country's plans, and the cart names the
+  // country (vande-0612 #022).
+  const sellsFor = country?.parent ?? null;
+  const regionName = sellsFor
+    ? (lang === "vi" ? sellsFor.titleVi || sellsFor.name : sellsFor.title || sellsFor.name)
+    : member
+      ? (lang === "vi" ? member.titleVi || member.name : member.title || member.name)
+      : "";
   const cartItem = () =>
     plan ? planCartItem(plan, { days: effDays, isFixed, destination: `eSIM ${regionName}` }) : null;
+  // The city page's own sales count (vande-0612 #022).
+  const noteCitySale = () => {
+    if (plan) rememberCitySale(Number(plan.id), sellsFor && country ? Number(country.id) : null);
+  };
   const addToCart = async () => {
     const item = cartItem();
     if (!item || need) return false;
+    noteCitySale();
     await addItem(item, quantity);
     setCartOpen(true);
     return true;
@@ -341,6 +354,7 @@ export function useRegionPurchase(
   const buyNow = async () => {
     const item = cartItem();
     if (!item || need) return false;
+    noteCitySale();
     await addItem(item, quantity);
     router.push(localizedHref(lang, "cart"));
     return true;

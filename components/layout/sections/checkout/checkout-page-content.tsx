@@ -37,6 +37,7 @@ import { localizedHref } from "@/lib/route-mapping";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { normalizePhone, phoneError } from "@/lib/phone";
 import { usePlanStock, stockProblem } from "@/lib/plan-stock-client";
+import { citySaleOf } from "@/lib/city-sale";
 
 interface CheckoutPageContentProps {
   dict: Record<string, any>;
@@ -310,11 +311,17 @@ export function CheckoutPageContent({ dict, lang }: CheckoutPageContentProps) {
     // server hands it over for the order (doitac-1410 #026).
     const partnerClick = await partnerClickForOrder();
 
-    const checkoutItems = items.map((item) => ({
-      planId: item.planId ?? Number(item.id),
-      quantity: item.quantity,
-      ...(item.durationDays ? { periodNum: item.durationDays } : {}),
-    }));
+    const checkoutItems = items.map((item) => {
+      const planId = item.planId ?? Number(item.id);
+      // Bought on a city's page (vande-0612 #022).
+      const sourceDestinationId = citySaleOf(planId);
+      return {
+        planId,
+        quantity: item.quantity,
+        ...(item.durationDays ? { periodNum: item.durationDays } : {}),
+        ...(sourceDestinationId ? { sourceDestinationId } : {}),
+      };
+    });
 
     const payload = {
         token: token || undefined,

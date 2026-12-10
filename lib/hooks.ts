@@ -845,7 +845,7 @@ export interface CheckoutPayload {
   paymentMethod: string;
   paymentId: string;
   currency: string;
-  items: { planId: number; quantity: number; periodNum?: number }[];
+  items: { planId: number; quantity: number; periodNum?: number; sourceDestinationId?: number }[];
   couponCode: string;
   referralCode?: string;
   /**

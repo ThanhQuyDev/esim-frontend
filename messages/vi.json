@@ -77,6 +77,7 @@
       "country": "Quốc gia",
       "region": "Khu vực",
       "local": "Nội địa",
+      "city": "Thành phố",
       "ultraPlan": "Ultra Plan"
     },
     "searchPlaceholder": "Tìm kiếm điểm đến",
@@ -86,6 +87,7 @@
     "countries": "quốc gia",
     "sectionRegions": "Khu vực",
     "sectionCountries": "Quốc gia",
+    "sectionCities": "Thành phố",
     "sectionLocal": "Nội địa",
     "noResults": "Không tìm thấy điểm đến nào"
   },

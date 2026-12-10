@@ -24,7 +24,7 @@ interface AllDestinationsContentProps {
   lang: Locale;
 }
 
-type TabKey = "all" | "country" | "region" | "local";
+type TabKey = "all" | "country" | "city" | "region" | "local";
 
 function DestinationCard({
   item,
@@ -107,9 +107,15 @@ export function AllDestinationsContent({
   // the "Tất cả" tab alike.
   // Not memoized: `rawItems` is rebuilt by flatMap on every render anyway, so
   // a memo here would never hit.
-  const allItems = showRegions
+  const listed = showRegions
     ? toRegionListItems(rawItems as any, lang)
     : rawItems;
+  // A city under a country ("Hà Nội" under Vietnam) is listed apart from the
+  // countries: under "Thành phố" in "Tất cả" and on its own tab (vande-0612 #022).
+  const isCity = (item: any) => !showRegions && item.parentId != null;
+  const cityItems = listed.filter(isCity);
+  const allItems =
+    activeTab === "city" ? cityItems : listed.filter((item: any) => !isCity(item));
 
   const regionItems = useMemo(
     () => toRegionListItems((regions ?? []).filter((r: any) => r.isActive), lang),
@@ -119,6 +125,7 @@ export function AllDestinationsContent({
   const tabs: { key: TabKey; label: string }[] = [
     { key: "all", label: dict.tabs.all },
     { key: "country", label: dict.tabs.country },
+    { key: "city", label: dict.tabs.city ?? (lang === "vi" ? "Thành phố" : "City") },
     { key: "region", label: dict.tabs.region },
     { key: "local", label: dict.tabs.local },
   ];
@@ -227,7 +234,7 @@ export function AllDestinationsContent({
                   <Loader2 className="w-8 h-8 text-text-tertiary animate-spin" />
                 </div>
               ) : allItems.length === 0 &&
-                (!isAllTab || regionItems.length === 0) ? (
+                (!isAllTab || (regionItems.length === 0 && cityItems.length === 0)) ? (
                 showLocalMatches ? null : (
                 <div className="flex flex-col items-center justify-center py-16 text-text-tertiary">
                   <MapPin className="w-12 h-12 mb-4" />
@@ -246,6 +253,24 @@ export function AllDestinationsContent({
                         {allItems.map((item: any) => (
                           <DestinationCard
                             key={`country-${item.id}`}
+                            item={item}
+                            lang={lang}
+                            dict={dict}
+                            isRegion={false}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                  {cityItems.length > 0 && (
+                    <section className="mt-10" data-testid="all-section-city">
+                      <h2 className="heading-sm mb-4">
+                        {dict.sectionCities ?? (lang === "vi" ? "Thành phố" : "Cities")}
+                      </h2>
+                      <div className="dp-p">
+                        {cityItems.map((item: any) => (
+                          <DestinationCard
+                            key={`city-${item.id}`}
                             item={item}
                             lang={lang}
                             dict={dict}
