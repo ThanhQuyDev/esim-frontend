@@ -29,6 +29,7 @@ import {
   VnFlag,
   type DomesticCountry,
   WasPrice,
+  FloatTip,
 } from "./nd-parts";
 import { DeviceNow } from "./device-check-tabs";
 import { ClampDesc, SpecModal } from "./m-shared";
@@ -141,6 +142,7 @@ export function NdMobile({ p, meta, lang, otherCarriers, crossHref, breadcrumb, 
 
   return (
     <div className="ndm nd dv4 m tidy tv">
+      <FloatTip />
       <main className="m-app">
         {" "}
         <nav aria-label="Breadcrumb" className="bc">

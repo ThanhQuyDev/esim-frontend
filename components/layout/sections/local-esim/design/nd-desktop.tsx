@@ -31,6 +31,7 @@ import {
   VnFlag,
   type DomesticCountry,
   WasPrice,
+  FloatTip,
 } from "./nd-parts";
 import { DevNote, DeviceAnswer, DeviceCheckTabs, useQrHandoff } from "./device-check-tabs";
 import { CycleChips, NdEkycNote, NdKycModal, NdpCard } from "./nd-v70";
@@ -199,6 +200,7 @@ export function NdDesktop({ p, meta, carrier, lang, otherCarriers, crossHref, br
 
   return (
     <div className="ndd nd airy crisp dv4 tv">
+      <FloatTip />
       <nav aria-label="Breadcrumb" className="bc bc--c">
         <ol>
           <li>

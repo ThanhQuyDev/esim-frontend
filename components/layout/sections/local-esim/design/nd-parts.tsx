@@ -17,14 +17,15 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import type { Plan, SupportedDevicesResponse } from "@/lib/api";
 import { formatActivationDate } from "@/lib/plan-activation";
-import { dailyResetText } from "@/lib/plan-daily-reset";
-import { validityStartText } from "@/lib/plan-validity-start";
 import { localizedHref } from "@/lib/route-mapping";
 import { Ic } from "./nd-icons";
 import {
   offerOf,
   badgeOf,
   cardLines,
+  callLines,
+  perkLines,
+  resetsDaily,
   cardNote,
   dataTitle,
   groupSoldOut,
@@ -160,6 +161,115 @@ export function AccItem({
       <div className="acc-a" hidden={!open}>
         {children}
       </div>
+    </div>
+  );
+}
+
+/* ───────────── floating ⓘ bubble (.tip--h, .tip--c) ───────────── */
+
+const FLOAT_TIPS = ".tip--h,.tip--c";
+
+/**
+ * The design's black bubble for the plan-card and heading ⓘ icons: one fixed
+ * bubble, placed above the icon (below it when there is no room), shown on
+ * hover, focus or tap. The page had the bubble's CSS but never its script, so
+ * those icons showed nothing (vande-0612 #046 C30). Rendered once inside the
+ * page root, where the scoped CSS applies.
+ */
+export function FloatTip() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const x = ref.current;
+    const root = x?.parentElement;
+    if (!x || !root) return;
+    const text = x.querySelector("span") as HTMLSpanElement;
+    let cur: HTMLElement | null = null;
+    let pinned = false;
+    const show = (el: HTMLElement, pin = false) => {
+      cur = el;
+      pinned = pin;
+      text.textContent = el.dataset.tip ?? "";
+      x.style.width = "";
+      x.classList.remove("on");
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const widest = Math.max(0, ...Array.from(range.getClientRects(), (r) => r.width));
+      const cs = getComputedStyle(x);
+      x.style.width = Math.ceil(widest + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1) + "px";
+      const r = el.getBoundingClientRect();
+      const w = x.offsetWidth;
+      const h = x.offsetHeight;
+      const bar = root.querySelector(".m-bar,.nav");
+      const barBottom = bar && getComputedStyle(bar).position !== "static" ? bar.getBoundingClientRect().bottom : 0;
+      const up = r.top - 8 - h >= Math.max(12, barBottom + 4) || r.bottom + 8 + h > innerHeight - 12;
+      const mid = r.left + r.width / 2;
+      const left = Math.max(12, Math.min(mid - w / 2, innerWidth - 12 - w));
+      x.dataset.p = up ? "up" : "down";
+      x.style.left = Math.round(left) + "px";
+      x.style.top = Math.round(up ? r.top - 8 - h : r.bottom + 8) + "px";
+      x.style.setProperty("--ax", Math.round(Math.max(14, Math.min(mid - left, w - 14))) + "px");
+      x.classList.add("on");
+    };
+    const hide = () => {
+      x.classList.remove("on");
+      cur?.classList.remove("show");
+      cur = null;
+      pinned = false;
+    };
+    const at = (e: Event) => ((e.target as Element | null)?.closest?.(FLOAT_TIPS) as HTMLElement | null) ?? null;
+    const onClick = (e: Event) => {
+      const el = at(e);
+      if (el) {
+        if (cur === el && pinned) hide();
+        else show(el, true);
+      } else if (cur) hide();
+    };
+    const onOver = (e: Event) => {
+      const el = at(e);
+      if (el && !pinned && cur !== el) show(el);
+    };
+    const onOut = (e: globalThis.PointerEvent) => {
+      const el = at(e);
+      if (el && !pinned && cur === el && !el.contains(e.relatedTarget as Node | null)) hide();
+    };
+    const onFocusIn = (e: Event) => {
+      const el = at(e);
+      if (el) show(el);
+    };
+    const onFocusOut = (e: Event) => {
+      const el = at(e);
+      if (el && cur === el && !pinned) hide();
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape" && cur) hide();
+    };
+    const onMove = () => cur && hide();
+    const hover = matchMedia("(hover:hover)").matches;
+    document.addEventListener("click", onClick, true);
+    if (hover) {
+      root.addEventListener("pointerover", onOver);
+      root.addEventListener("pointerout", onOut);
+    }
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", onFocusOut);
+    document.addEventListener("keydown", onKey);
+    addEventListener("scroll", onMove, { passive: true });
+    addEventListener("resize", onMove);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      root.removeEventListener("pointerover", onOver);
+      root.removeEventListener("pointerout", onOut);
+      root.removeEventListener("focusin", onFocusIn);
+      root.removeEventListener("focusout", onFocusOut);
+      document.removeEventListener("keydown", onKey);
+      removeEventListener("scroll", onMove);
+      removeEventListener("resize", onMove);
+    };
+  }, []);
+  return (
+    <div className="nd-tip" aria-hidden="true" ref={ref}>
+      <span />
+      <i />
     </div>
   );
 }
@@ -590,6 +700,8 @@ export function FeatureRows({
   const hotspot = plan ? hotspotLabel(plan, lang) : null;
   const prefix = phonePrefixLabel(meta, plan, lang);
   const fee = plan ? renewalLabel(plan, vnd, lang) : null;
+  const calls = callLines(plan, lang);
+  const perks = perkLines(plan, lang);
   return (
     <>
       <div className="sr sr--nets sr--nets-fix">
@@ -609,13 +721,33 @@ export function FeatureRows({
           </span>
         </div>
       )}{" "}
-      <div className="sr">
+      <div className="sr" data-testid="spec-calls">
         <span className="sl">{tx("Gọi & Nhắn tin")}</span>
-        <span className="v-yes">
-          <Ic name="ic-yes" w={16} />
-          {plan && !plan.call && !plan.sms ? tx("Không") : tx("Có")}
-        </span>
+        {/* The real minutes and texts, one per line, rather than a bare "Có"
+            (vande-0612 #046 C30). */}
+        {calls.length > 0 ? (
+          <span className="sv-2 sv-wrap">
+            {calls.map((c) => (
+              <b key={c}>{c}</b>
+            ))}
+          </span>
+        ) : (
+          <span className="v-yes">
+            <Ic name="ic-yes" w={16} />
+            {plan && !plan.call && !plan.sms ? tx("Không") : tx("Có")}
+          </span>
+        )}
       </div>{" "}
+      {perks.length > 0 && (
+        <div className="sr" data-testid="spec-perks">
+          <span className="sl">{tx("Ưu đãi khác")}</span>
+          <span className="sv-2 sv-wrap">
+            {perks.map((c) => (
+              <b key={c}>{c}</b>
+            ))}
+          </span>
+        </div>
+      )}{" "}
       {prefix && (
         <div className="sr">
           <span className="sl">{tx("Số điện thoại")}</span>
@@ -687,8 +819,11 @@ export function DeliveryRows({ plan }: { plan: Plan | null }) {
   // old check compared a Vietnamese label with a translated one, so the row
   // never showed in English and always said UTC+7.
   const lang = useDesignLang();
-  const reset = dailyResetText(plan, lang);
-  const start = validityStartText(plan, lang);
+  // A domestic eSIM renews at midnight Vietnam time, and only a daily
+  // allowance renews at all: a monthly or fixed plan has no such row. The
+  // install-time start does not apply to a SIM bought for use at home
+  // (vande-0612 #046 C30).
+  const daily = resetsDaily(plan);
   return (
     <>
       <div className="sr">
@@ -711,20 +846,13 @@ export function DeliveryRows({ plan }: { plan: Plan | null }) {
           <span className="sv-text">{tx("Theo quy định của nhà cung cấp (ghi trong email nhận eSIM)")}</span>
         )}
       </div>{" "}
-      {start && (
-        <div className="sr" data-testid="plan-validity-start">
-          <span className="sl">{start.title}</span>
-          {/* Wraps beside its label instead of squeezing it (vande-0612 #046 C27). */}
-          <span className="sv-2 sv-wrap">
-            <b>{start.value}</b>
-            <small>{start.note}</small>
-          </span>
-        </div>
-      )}{" "}
-      {reset && (
-        <div className="sr">
+      {daily && (
+        <div className="sr" data-testid="daily-reset">
           <span className="sl">{tx("Giờ làm mới mỗi ngày")}</span>
-          <span className="sv-text sv-wrap">{reset}</span>
+          <span className="sv-2">
+            <b>{tx("00:00 mỗi ngày")}</b>
+            <small>{tx("giờ Việt Nam (UTC+7)")}</small>
+          </span>
         </div>
       )}{" "}
       <div className="sr">

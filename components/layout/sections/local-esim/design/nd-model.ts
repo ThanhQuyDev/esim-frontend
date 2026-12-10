@@ -116,6 +116,30 @@ export function cardLines(plan: Plan, lang: string): CardLine[] {
 }
 
 /**
+ * The plan's real call and SMS allowances, one per line ("10 phút trong
+ * nước", "50 phút ngoại mạng"…), for the "Gọi & Nhắn tin" row (vande-0612 #046 C30).
+ */
+export function callLines(plan: Plan | null, lang: string): string[] {
+  return plan ? cardLines(plan, lang).filter((l) => l.icon === "ic-phone").map((l) => l.text) : [];
+}
+
+/** Perks beyond data and calls ("Miễn phí data mạng xã hội"), for "Ưu đãi khác". */
+export function perkLines(plan: Plan | null, lang: string): string[] {
+  return plan ? cardLines(plan, lang).filter((l) => l.icon !== "ic-phone").map((l) => l.text) : [];
+}
+
+/**
+ * Whether the allowance renews every day: a monthly bundle (iTel MAY35S,
+ * Viettel 12T5G125) or a fixed plan has no daily reset (vande-0612 #046 C30).
+ */
+export function resetsDaily(plan: Plan | null): boolean {
+  if (!plan) return false;
+  const period = offerOf(plan)?.dataPeriod;
+  if (period) return period === "daily";
+  return plan.type === "daily" || !!plan.isAbleMultidate;
+}
+
+/**
  * The footnote: data from the second cycle when it changes, the high-speed
  * allowance of an "unlimited-reduce" plan, otherwise that the first cycle's
  * fee is included in the eSIM price.

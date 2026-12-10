@@ -409,49 +409,51 @@ test.describe("Domestic stock — sold-out plans", () => {
   });
 });
 
+function offer(overrides: Record<string, unknown>) {
+  return {
+    firstCycleDataMb: 7168,
+    recurringDataMb: 7168,
+    dataPeriod: "daily",
+    bundleType: "daily",
+    offNetMinutes: 30,
+    onNetMinutes: 300,
+    domesticMinutes: 0,
+    offNetSms: 0,
+    onNetSms: 0,
+    zeroRatedSocial: false,
+    cycleFeeVnd: 119000,
+    cycleMonths: 1,
+    supportPhone: "Đầu số 055",
+    ...overrides,
+  };
+}
+
+async function mockOffers(page: Page) {
+  await noVouchers(page);
+  await page.route(`${API_BASE}/api/v1/plans/local-carriers`, async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(carriers()) });
+  });
+  await page.route(`${API_BASE}/api/v1/plans/local/wintel**`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        dataPlans: [], slowUnlimited: [], fastUnlimited: [], dailyUnlimited: [], smsCallEsim: [],
+        localEsim: [
+          // Same offer sold for 1 and for 12 months → one card, two cycles.
+          plan({ id: 501, providerPlanId: "WIN119P", type: "daily", vndPrice: 219000, domesticOffer: offer({}) }),
+          plan({ id: 502, providerPlanId: "12WIN119P", type: "daily", vndPrice: 1500000, durationDays: 360, domesticOffer: offer({ cycleFeeVnd: 1428000, cycleMonths: 12 }) }),
+          // Less data from the second month on.
+          plan({ id: 503, providerPlanId: "5G109C", type: "daily", speed: "5G", vndPrice: 209000, domesticOffer: offer({ recurringDataMb: 4096, offNetMinutes: 0, onNetMinutes: 0, domesticMinutes: 10, zeroRatedSocial: true }) }),
+          // A monthly allowance (iTel MAY35S): no daily reset.
+          plan({ id: 504, providerPlanId: "MAY35S", type: "fixed", vndPrice: 230000, domesticOffer: offer({ dataPeriod: "month", bundleType: "fixed", firstCycleDataMb: 10240, recurringDataMb: 10240, offNetMinutes: 0, onNetMinutes: 0, domesticMinutes: 10 }) }),
+        ],
+      }),
+    });
+  });
+}
+
 test.describe("Domestic template perks and cycles (#066)", () => {
-  function offer(overrides: Record<string, unknown>) {
-    return {
-      firstCycleDataMb: 7168,
-      recurringDataMb: 7168,
-      dataPeriod: "daily",
-      bundleType: "daily",
-      offNetMinutes: 30,
-      onNetMinutes: 300,
-      domesticMinutes: 0,
-      offNetSms: 0,
-      onNetSms: 0,
-      zeroRatedSocial: false,
-      cycleFeeVnd: 119000,
-      cycleMonths: 1,
-      supportPhone: "Đầu số 055",
-      ...overrides,
-    };
-  }
-
-  async function mockOffers(page: Page) {
-    await noVouchers(page);
-    await page.route(`${API_BASE}/api/v1/plans/local-carriers`, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(carriers()) });
-    });
-    await page.route(`${API_BASE}/api/v1/plans/local/wintel**`, async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          dataPlans: [], slowUnlimited: [], fastUnlimited: [], dailyUnlimited: [], smsCallEsim: [],
-          localEsim: [
-            // Same offer sold for 1 and for 12 months → one card, two cycles.
-            plan({ id: 501, providerPlanId: "WIN119P", type: "daily", vndPrice: 219000, domesticOffer: offer({}) }),
-            plan({ id: 502, providerPlanId: "12WIN119P", type: "daily", vndPrice: 1500000, durationDays: 360, domesticOffer: offer({ cycleFeeVnd: 1428000, cycleMonths: 12 }) }),
-            // Less data from the second month on.
-            plan({ id: 503, providerPlanId: "5G109C", type: "daily", speed: "5G", vndPrice: 209000, domesticOffer: offer({ recurringDataMb: 4096, offNetMinutes: 0, onNetMinutes: 0, domesticMinutes: 10, zeroRatedSocial: true }) }),
-          ],
-        }),
-      });
-    });
-  }
-
   test("shows minutes by network and the second-cycle data", async ({ page }) => {
     await mockOffers(page);
     await page.goto("/esim-noi-dia/test?carrier=wintel&lang=vi");
@@ -470,8 +472,8 @@ test.describe("Domestic template perks and cycles (#066)", () => {
     await expect(vnsky).toContainText("Từ chu kỳ thứ 2: 4 GB/ngày");
     await expect(vnsky.locator(".ndp-g")).toHaveText("5G");
 
-    // Only two cards: the 12-month variant lives in the cycle chips.
-    await expect(d.locator(".ndp")).toHaveCount(2);
+    // Three cards: the 12-month variant lives in the cycle chips.
+    await expect(d.locator(".ndp")).toHaveCount(3);
     await expect(d.locator("#specFee")).toHaveText("119.000₫/30 ngày");
   });
 
@@ -488,6 +490,58 @@ test.describe("Domestic template perks and cycles (#066)", () => {
     await expect(d.locator("#priceNet")).toContainText("1.500.000");
     await expect(d.locator("#cycHint")).toContainText("360 ngày");
     await expect(d.locator("#specFee")).toHaveText("1.428.000₫/360 ngày");
+  });
+});
+
+test.describe("Domestic plan details as they really are (vande-0612 #046 C30)", () => {
+  test("the card's i icons show a black bubble on hover", async ({ page }) => {
+    await mockOffers(page);
+    await page.goto("/esim-noi-dia/test?carrier=wintel&lang=vi");
+    const tip = page.locator(".ndd").getByTestId("local-plan-503").locator(".tip").first();
+    await expect(tip).toHaveAttribute("data-tip", /10 phút gọi/);
+    const bubble = page.locator(".ndd .nd-tip");
+    await expect(bubble).not.toHaveClass(/\bon\b/);
+    await tip.hover();
+    await expect(bubble).toHaveClass(/\bon\b/);
+    await expect(bubble).toContainText("10 phút gọi áp dụng cho tất cả cuộc gọi");
+    await expect(bubble).toHaveCSS("background-color", "rgb(26, 26, 26)");
+    // Above the icon.
+    const [b, t] = [await bubble.boundingBox(), await tip.boundingBox()];
+    expect(b!.y + b!.height).toBeLessThanOrEqual(t!.y);
+    // Moving away hides it; a tap pins it without picking the plan.
+    await page.mouse.move(5, 5);
+    await expect(bubble).not.toHaveClass(/\bon\b/);
+    await tip.click();
+    await expect(bubble).toHaveClass(/\bon\b/);
+    await expect(page.locator(".ndd").getByTestId("local-plan-503")).toHaveAttribute("aria-checked", "false");
+  });
+
+  test("calls and other perks list the plan's real allowances", async ({ page }) => {
+    await mockOffers(page);
+    await page.goto("/esim-noi-dia/test?carrier=wintel&lang=vi");
+    const d = page.locator(".ndd");
+
+    await expect(d.getByTestId("spec-calls")).toContainText("30 phút ngoại mạng");
+    await expect(d.getByTestId("spec-calls")).toContainText("300 phút nội mạng");
+    await expect(d.getByTestId("spec-perks")).toHaveCount(0);
+
+    await d.getByTestId("local-plan-503").click();
+    await expect(d.getByTestId("spec-calls")).toContainText("10 phút trong nước");
+    await expect(d.getByTestId("spec-perks")).toContainText("Miễn phí data mạng xã hội");
+  });
+
+  test("delivery: the reset hour only for a daily allowance, no install-time start", async ({ page }) => {
+    await mockOffers(page);
+    await page.goto("/esim-noi-dia/test?carrier=wintel&lang=vi");
+    const d = page.locator(".ndd");
+    await d.getByRole("tab", { name: "Giao hàng & Kích hoạt" }).click();
+
+    await expect(d.getByTestId("daily-reset")).toContainText("00:00 mỗi ngày");
+    await expect(d.getByTestId("daily-reset")).toContainText("giờ Việt Nam (UTC+7)");
+    await expect(d.getByTestId("plan-validity-start")).toHaveCount(0);
+
+    await d.getByTestId("local-plan-504").click();
+    await expect(d.getByTestId("daily-reset")).toHaveCount(0);
   });
 });
 
@@ -518,13 +572,10 @@ test.describe("Thời điểm bắt đầu tính gói (vande-0411 #026)", () => 
     await page.getByRole("tab", { name: "Giao hàng & Kích hoạt" }).first().click();
   }
 
-  test("shows the start and the install reminder", async ({ page }) => {
+  test("a domestic eSIM leaves it out even when the supplier says (vande-0612 #046 C30)", async ({ page }) => {
     await openDelivery(page, withStart(groupedPlans()));
 
-    const row = page.getByTestId("plan-validity-start").first();
-    await expect(row).toContainText("Thời điểm bắt đầu tính gói");
-    await expect(row).toContainText("Khi cài đặt eSIM");
-    await expect(row).toContainText("trước khi lên máy bay 2 - 3h");
+    await expect(page.getByTestId("plan-validity-start")).toHaveCount(0);
   });
 
   test("leaves the row out until the supplier has said", async ({ page }) => {
