@@ -525,7 +525,8 @@ export function CartPageContent({ dict, lang }: CartPageContentProps) {
               type="checkbox"
               checked={selectedIds.size === cart.items.length}
               onChange={toggleSelectAll}
-              className="h-5 w-5 rounded border-border-secondary accent-[var(--bg-accent)] cursor-pointer"
+              className="cart-check h-5 w-5 cursor-pointer"
+              data-testid="cart-select-all"
             />
             <span className="text-base sm:text-sm font-medium text-text-primary">
               {dict.selectAll || "Select all"} ({cart.items.length})
@@ -928,7 +929,8 @@ function CartItemRow({
         type="checkbox"
         checked={selected}
         onChange={onToggle}
-        className="mt-1 h-5 w-5 rounded border-border-secondary accent-[var(--bg-accent)] cursor-pointer flex-shrink-0"
+        className="cart-check mt-1 h-5 w-5 cursor-pointer flex-shrink-0"
+        data-testid="cart-item-check"
       />
 
       {/* Flag */}

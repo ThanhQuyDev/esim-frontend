@@ -2664,3 +2664,29 @@ html {
   left: -1.75rem;
   color: inherit;
 }
+
+/* Cart tick boxes drawn by us: the native box with accent-color let older
+   Safari (iOS 18) pick a white tick on the yellow, hard to see. Yellow box,
+   black tick everywhere, as on desktop (vande-0612 #046 M34). */
+.cart-check {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  border: 1.5px solid #c4c7cf;
+  border-radius: 0.3125rem;
+  background-color: #fff;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.cart-check:checked {
+  border-color: #e6dc00;
+  background-color: var(--bg-accent, #fff500);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  background-size: 0.875rem;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.cart-check:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 2px;
+}
