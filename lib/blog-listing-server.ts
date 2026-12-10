@@ -1,5 +1,6 @@
 import { cache } from "react";
 import {
+  getBlogs,
   getBlogCategories,
   getBlogParentsByCategory,
   getBlogsByCategory,
@@ -9,7 +10,17 @@ import { authorPath } from "./blog-author-path";
 import { canonicalOnly, SITE_BASE_URL } from "./hreflang";
 import { BLOG_CATEGORY_EN } from "./sitemap-entries";
 import { categorySlug } from "@/components/layout/sections/blog-page/blog-detail-helpers";
-import { BLOG_LISTING_LIMIT, blogsForPage } from "./blog-listing";
+import { BLOG_LISTING_LIMIT, FLAGGED_BLOGS_FILTER, blogsForPage, withFlaggedPosts } from "./blog-listing";
+
+/** /blog's posts, for the page and its ItemList alike: the latest ones plus
+ *  every post ticked "Nổi bật" (vande-0612 #046 C14). */
+export const blogIndexListing = cache(async (locale: string) => {
+  const [latest, flagged] = await Promise.all([
+    getBlogs({ lang: locale, limit: BLOG_LISTING_LIMIT }).catch(() => null),
+    getBlogs({ lang: locale, limit: BLOG_LISTING_LIMIT, filters: FLAGGED_BLOGS_FILTER }).catch(() => null),
+  ]);
+  return blogsForPage(withFlaggedPosts(latest?.data ?? [], flagged?.data ?? []), locale);
+});
 
 /**
  * A blog category's cards, for the page and its ItemList alike (vande-0612

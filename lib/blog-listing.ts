@@ -26,6 +26,20 @@ export function blogsForPage(list: Blog[] | null | undefined, locale: string): B
   );
 }
 
+/** The filter that asks the API for the posts ticked "Nổi bật" only. */
+export const FLAGGED_BLOGS_FILTER = JSON.stringify({ isPopular: true });
+
+/**
+ * /blog's posts: the latest page plus every post ticked "Nổi bật". The
+ * ticked ones can be older than the latest 20, and then /blog found none,
+ * featured the newest post instead and left "Bài viết phổ biến" out
+ * (vande-0612 #046 C14).
+ */
+export function withFlaggedPosts(latest: Blog[], flagged: Blog[]): Blog[] {
+  const seen = new Set(latest.map((b) => b.id));
+  return [...latest, ...flagged.filter((b) => b.isPopular && !seen.has(b.id))];
+}
+
 /** /blog: the featured post, up to 3 popular ones, up to 6 recent ones. */
 export function blogIndexSections(blogs: Blog[]) {
   const popularAll = blogs.filter((b) => b.isPopular);

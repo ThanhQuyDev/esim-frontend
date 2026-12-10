@@ -1,6 +1,6 @@
 import { AUTHOR_SEGMENT, authorSubPath } from "@/lib/blog-author-path";
 import { BLOG_LISTING_LIMIT, blogIndexCards, blogParentFallbackTitle, blogsForPage } from "@/lib/blog-listing";
-import { categoryListing, parentListing } from "@/lib/blog-listing-server";
+import { blogIndexListing, categoryListing, parentListing } from "@/lib/blog-listing-server";
 import { groupHelpArticles, HELP_CATEGORY_PREVIEW, helpCategoryKeys, helpFeatured } from "@/lib/help-listing";
 import { cache } from "react";
 import { routing } from "@/i18n/routing";
@@ -199,9 +199,7 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
     case "blogIndex": {
       // The cards the page shows, from the same list in the same order — no
       // fixed seven (vande-0612 #042).
-      const shown = blogIndexCards(
-        blogsForPage((await getBlogs({ limit: BLOG_LISTING_LIMIT, lang: locale }).catch(() => null))?.data, locale)
-      );
+      const shown = blogIndexCards(await blogIndexListing(locale));
       nodes.push(
         collectionPage(url, lang, seo.title, seo.description, `${url}#latest`, {
           about: { "@id": `${url}#blog` },

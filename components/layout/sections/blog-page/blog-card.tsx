@@ -135,7 +135,7 @@ export function BlogCard({ blog, lang }: { blog: Blog; lang: string }) {
                 loading="lazy"
                 width={968}
                 height={507}
-                className="w-full h-auto"
+                className="w-full aspect-[968/507] object-cover"
                 style={{ color: "transparent" }}
                 src={blog.coverImage}
               />
@@ -161,10 +161,12 @@ export function BlogCard({ blog, lang }: { blog: Blog; lang: string }) {
               />
             </div>
             <div>
-              <h3 className="heading-sm">
+              {/* 1.375rem (1.4rem gave 22.4px); at most 3 lines, the whole title
+                  in the hover bubble (vande-0612 #046 C14). */}
+              <h3 className="heading-sm !text-[1.25rem] sm:!text-[1.375rem] !leading-snug line-clamp-3" title={blog.title}>
                 <Link
                   href={blogDetailHref(blog, lang)}
-                  className="text-[1.25rem] sm:text-[1.4rem] hover:underline font-medium align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus"
+                  className="text-[1.25rem] sm:text-[1.375rem] leading-snug hover:underline font-medium align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus"
                 >
                   {blog.title}
                 </Link>

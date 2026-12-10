@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, ChevronDown, ChevronRight } from "lucide-react";
 import type { Blog, PaginatedResponse } from "@/lib/api";
 import type { Locale } from "@/lib/i18n-config";
-import { BLOG_LISTING_LIMIT, blogIndexSections, blogsForPage } from "@/lib/blog-listing";
+import { BLOG_LISTING_LIMIT, FLAGGED_BLOGS_FILTER, blogIndexSections, blogsForPage, withFlaggedPosts } from "@/lib/blog-listing";
 import { BlogCategoryNav } from "./blog-category-nav";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { BlogCard, CategoryBadge, BlogMeta, AuthorLink, blogDetailHref, categorySlug } from "./blog-card";
@@ -22,7 +22,8 @@ async function fetchBlogs(
   page = 1,
   limit = 10,
   category?: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  filters?: string
 ): Promise<PaginatedResponse<Blog>> {
   const params = new URLSearchParams({
     page: String(page),
@@ -30,6 +31,8 @@ async function fetchBlogs(
   });
   if (category) {
     params.set("filters", JSON.stringify({ category }));
+  } else if (filters) {
+    params.set("filters", filters);
   }
   const res = await fetch(`${API_BASE_URL}/api/v1/blogs?${params}`, {
     headers: { "x-custom-lang": lang },
@@ -202,6 +205,7 @@ function FeaturedArticle({ blog, lang }: { blog: Blog; lang: string }) {
                         loading="lazy"
                         width={968}
                         height={507}
+                        className="w-full aspect-[968/507] object-cover"
                         style={{ color: "transparent" }}
                         src={blog.coverImage}
                       />
@@ -241,7 +245,7 @@ function ArticleGridSection({
           <div className="container grid sm:gap-x-8 grid-cols-12 mb-10 mx-auto">
             <div className="col-span-12 md:col-span-8">
               <div className="grid grid-cols-1 gap-y-6">
-                <h2 className="sm:text-[2rem] text-[1.625em]">{title}</h2>
+                <h2 className="font-medium text-[1.625rem] sm:text-[2rem]">{title}</h2>
               </div>
             </div>
           </div>
@@ -282,7 +286,8 @@ function ChooseCategorySection({
         const btnRect = btn.getBoundingClientRect();
         setIndicatorStyle({
           left: 0,
-          transform: `translateX(${btnRect.left - parentRect.left}px)`,
+          // + scrollLeft: the tab list scrolls inside its own frame.
+          transform: `translateX(${btnRect.left - parentRect.left + parent.scrollLeft}px)`,
           width: `${btnRect.width}px`,
           height: `${btnRect.height}px`,
           top: "50%",
@@ -307,7 +312,7 @@ function ChooseCategorySection({
           <div className="container grid sm:gap-x-8 grid-cols-12 mb-10 mx-auto">
             <div className="col-span-12 md:col-span-8">
               <div className="grid grid-cols-1 gap-y-6">
-                <h2 className="!text-[1.3rem] body-lg-medium">{(blogTranslations[lang] || blogTranslations.en).chooseCategory}</h2>
+                <h2 className="!text-[1.25rem] body-lg-medium">{(blogTranslations[lang] || blogTranslations.en).chooseCategory}</h2>
               </div>
             </div>
           </div>
@@ -316,8 +321,14 @@ function ChooseCategorySection({
           <div className="container mx-auto">
             {/* Tabs */}
             <div className="container mx-auto">
-              <div className="flex gap-1 pb-4 scrollbar-none overflow-auto">
-                <div className="relative flex items-center gap-1 w-fit p-1 border-md border-secondary rounded-full">
+              {/* A fixed frame that scrolls inside, as the tabs of "Kiểm tra tương
+                  thích eSIM" (vande-0612 #046 C14). */}
+              <div className="pb-4">
+                <div
+                  role="tablist"
+                  className="relative flex items-center gap-1 w-fit max-w-full overflow-x-auto scrollbar-none p-1 border border-[#E5E7EB] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+                  onScroll={updateIndicator}
+                >
                   <div
                     className="absolute pointer-events-none z-[1] bg-dark rounded-full"
                     style={indicatorStyle}
@@ -326,10 +337,12 @@ function ChooseCategorySection({
                     <button
                       key={cat}
                       ref={(el) => { tabRefs.current[i] = el; }}
+                      role="tab"
+                      aria-selected={activeTab === i}
                       onClick={() => setActiveTab(i)}
-                      className={`relative z-[1] body-sm-medium whitespace-nowrap md:body-md-medium px-4 py-1 focus-visible:outline-hidden focus-visible:shadow-focus rounded-full min-w-[60px] bg-transparent transition-all duration-200 ${activeTab === i
+                      className={`relative z-[1] flex-none whitespace-nowrap px-4 py-1.5 text-[0.875rem] md:text-base leading-6 font-medium focus-visible:outline-hidden focus-visible:shadow-focus rounded-full bg-transparent transition-colors duration-300 ${activeTab === i
                           ? "text-white"
-                          : "text-primary hover:bg-bg-secondary"
+                          : "text-primary hover:bg-[#F3F4F6]"
                         }`}
                     >
                       {cat}
@@ -449,8 +462,13 @@ export function BlogPageContent({ lang, initialBlogs, initialCategories }: BlogP
   const { data: allBlogs, isLoading } = useQuery({
     queryKey: ["blogs", "all", lang],
     queryFn: async ({ signal }) => {
-      const res = await fetchBlogs(lang, 1, BLOG_LISTING_LIMIT, undefined, signal);
-      return blogsForPage(res.data, lang);
+      // Plus the posts ticked "Nổi bật", which can be older than the latest
+      // page (vande-0612 #046 C14).
+      const [res, flagged] = await Promise.all([
+        fetchBlogs(lang, 1, BLOG_LISTING_LIMIT, undefined, signal),
+        fetchBlogs(lang, 1, BLOG_LISTING_LIMIT, undefined, signal, FLAGGED_BLOGS_FILTER).catch(() => null),
+      ]);
+      return blogsForPage(withFlaggedPosts(res.data, flagged?.data ?? []), lang);
     },
     initialData: initialBlogs,
     staleTime: 2 * 60 * 1000,
