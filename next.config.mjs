@@ -38,7 +38,40 @@ const nextConfig = {
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
       { key: "Referrer-Policy", value: "no-referrer" },
     ];
+    // Every answer (vande-0612 #043). The CSP restricts what cannot break the
+    // site — framing, <base>, plugins — and leaves script sources open: GTM,
+    // GA4, Ads and the scripts the SEO team pastes into the CMS load from
+    // hosts nobody can list in advance. No includeSubDomains on HSTS, so a
+    // subdomain still on plain HTTP is not locked out.
+    const security = [
+      { key: "Strict-Transport-Security", value: "max-age=31536000" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=(), usb=(), payment=()",
+      },
+      {
+        key: "Content-Security-Policy",
+        value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+      },
+    ];
+    // Cart, checkout, profile and payment result: never in search results,
+    // whatever the page renders (vande-0612 #043).
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    const privatePaths = [
+      "/gio-hang", "/thanh-toan", "/ho-so", "/payment",
+      "/cart", "/checkout", "/profile",
+      "/en/cart", "/en/checkout", "/en/profile", "/en/payment",
+    ].flatMap((path) => [
+      { source: path, headers: noindex },
+      { source: `${path}/:path*`, headers: noindex },
+    ]);
     return [
+      { source: "/:path*", headers: security },
+      ...privatePaths,
+      // Last, so its Referrer-Policy wins on tracking links.
       { source: "/go/:path*", headers: tracking },
       { source: "/api/go/:path*", headers: tracking },
     ];

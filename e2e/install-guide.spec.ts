@@ -1,5 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 
+const IPHONE =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
 /** Open the guide and wait until the design's script has wired it up. */
 async function open(page: Page, path = "/huong-dan-cai-dat-esim") {
   await page.goto(path);
@@ -25,7 +28,8 @@ test.describe("eSIM setup guide (#065)", () => {
     await open(page);
     const R = page.locator(".igd");
     await expect(R).toBeVisible();
-    await expect(page.locator(".igm")).toBeHidden();
+    // Only the desktop layout is in the page (vande-0612 #043).
+    await expect(page.locator(".igm")).toHaveCount(0);
 
     const titles = R.locator("#steps .step-t");
     await expect(titles.first()).toBeVisible();
@@ -62,29 +66,47 @@ test.describe("eSIM setup guide (#065)", () => {
     await expect(R.locator("a[href='/cong-cu-tinh-data']").first()).toBeAttached();
   });
 
-  test("phone: mobile layout with its own ids, TOC drawer and progress", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test("phone: mobile layout with its own ids, TOC drawer and progress", async ({ browser }) => {
+    // The server picks the layout from the User-Agent (vande-0612 #043).
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: IPHONE });
+    const page = await ctx.newPage();
     await open(page);
     const M = page.locator(".igm");
     await expect(M).toBeVisible();
-    await expect(page.locator(".igd")).toBeHidden();
+    await expect(page.locator(".igd")).toHaveCount(0);
     await M.locator("#m-steps [data-tg='0']").click();
     await expect(M.locator("#m-tocBarPc")).not.toHaveText("0%");
     await M.locator("#m-tocBtn").click();
     await expect(M.locator("#m-drawerToc")).toHaveClass(/open/);
     await M.locator("#m-drawerToc .toc-l[href='#m-faq']").click();
     await expect(M.locator("#m-drawerToc")).not.toHaveClass(/open/);
+    await ctx.close();
   });
 
   test("a phone's user agent still gets the guide, not a product page (#001 routes)", async ({ browser }) => {
     const ctx = await browser.newContext({
       viewport: { width: 390, height: 844 },
-      userAgent:
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+      userAgent: IPHONE,
     });
     const page = await ctx.newPage();
     await open(page);
     await expect(page.locator(".igm h1")).toContainText("Hướng dẫn cài đặt eSIM");
     await ctx.close();
+  });
+
+  test("one layout in the HTML: one <main>, one <h1>, each <h2> once (vande-0612 #043)", async ({ request }) => {
+    for (const [path, ua] of [
+      ["/huong-dan-cai-dat-esim", undefined],
+      ["/huong-dan-cai-dat-esim", IPHONE],
+      ["/en/how-to-install-esim", undefined],
+      ["/en/how-to-install-esim", IPHONE],
+    ] as const) {
+      const html = await (await request.get(path, { headers: ua ? { "user-agent": ua } : {} })).text();
+      expect((html.match(/<main[\s>]/g) ?? []).length, `${path} ${ua ? "phone" : "desktop"}`).toBe(1);
+      expect((html.match(/<h1[\s>]/g) ?? []).length, path).toBe(1);
+      const h2 = (html.match(/<h2[^>]*>[\s\S]*?<\/h2>/g) ?? []).map((m) => m.replace(/<[^>]+>/g, "").trim());
+      expect(new Set(h2).size, `${path} h2: ${h2.join(" | ")}`).toBe(h2.length);
+      expect(html.includes('class="igd"') !== html.includes('class="igm"'), path).toBe(true);
+    }
   });
 });

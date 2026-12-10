@@ -13,8 +13,11 @@ import type { Locale } from "@/lib/i18n-config";
  * Ported verbatim from the design files "huong-dan-cai-dat-esim.html" and
  * "-mobile.html": the markup and CSS are the design's own (scoped under
  * `.igd` / `.igm`) and its script drives the device tabs, steps, progress,
- * accordions and modals. Both layouts are rendered; `ig-switch.css` shows
- * one of them by width. The design's header, footer and chat bubble are left
+ * accordions and modals. Only ONE layout is in the HTML (vande-0612 #043:
+ * both used to be, hidden by CSS, so the page had two <main> and two <h1>):
+ * the page picks it from the User-Agent — phones the mobile design, other
+ * devices the desktop one — as product pages do (#001). Each design is
+ * responsive on its own. The design's header, footer and chat bubble are left
  * out — the site has its own.
  *
  * English (vande #036) is a generated twin of the design (`*.en.ts`, see
@@ -23,17 +26,17 @@ import type { Locale } from "@/lib/i18n-config";
  */
 export function InstallGuide({
   lang,
-  desktopHtml,
-  mobileHtml,
+  device,
+  html,
 }: {
   lang: Locale;
-  desktopHtml: string;
-  mobileHtml: string;
+  /** Which of the design's two layouts the server chose for this device. */
+  device: "desktop" | "mobile";
+  html: string;
 }) {
-  const desktop = useRef<HTMLDivElement>(null);
-  const mobile = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
 
-  const [dHtml, mHtml] = useMemo(() => {
+  const filled = useMemo(() => {
     const links: Record<string, string> = {
       home: lang === "vi" ? "/" : `/${lang}`,
       help: localizedHref(lang, "help-center"),
@@ -41,35 +44,36 @@ export function InstallGuide({
       calc: localizedHref(lang, "data-calculator"),
       devices: localizedHref(lang, "esim-supported-devices"),
     };
-    const fill = (html: string) => html.replace(/\{\{(\w+)\}\}/g, (_, k: string) => links[k] ?? "#");
-    return [fill(desktopHtml), fill(mobileHtml)];
-  }, [lang, desktopHtml, mobileHtml]);
+    return html.replace(/\{\{(\w+)\}\}/g, (_, k: string) => links[k] ?? "#");
+  }, [lang, html]);
 
   useEffect(() => {
-    const d = desktop.current;
-    const m = mobile.current;
-    if (!d || !m) return;
-    let stops: Array<() => void> = [];
+    const el = host.current;
+    if (!el) return;
+    let stop: (() => void) | null = null;
     let cancelled = false;
-    void Promise.all(
-      lang === "en"
-        ? [import("./design/ig-desktop-script.en"), import("./design/ig-mobile-script.en")]
-        : [import("./design/ig-desktop-script"), import("./design/ig-mobile-script")],
-    ).then(([desk, mob]) => {
+    const load =
+      device === "mobile"
+        ? lang === "en"
+          ? import("./design/ig-mobile-script.en").then((m) => m.runMobile)
+          : import("./design/ig-mobile-script").then((m) => m.runMobile)
+        : lang === "en"
+          ? import("./design/ig-desktop-script.en").then((m) => m.runDesktop)
+          : import("./design/ig-desktop-script").then((m) => m.runDesktop);
+    void load.then((run) => {
       if (cancelled) return;
       // Fresh nodes on every run, so a re-run (React strict mode, a locale
       // change) never stacks the design's click handlers twice.
-      d.innerHTML = dHtml;
-      m.innerHTML = mHtml;
-      stops = [desk.runDesktop(d), mob.runMobile(m)];
+      el.innerHTML = filled;
+      stop = run(el);
       // Marks the guide interactive (the tests wait for it).
-      d.parentElement?.setAttribute("data-ready", "1");
+      el.parentElement?.setAttribute("data-ready", "1");
     });
     return () => {
       cancelled = true;
-      stops.forEach((stop) => stop());
+      stop?.();
     };
-  }, [lang, dHtml, mHtml]);
+  }, [lang, device, filled]);
 
   // "Chat với chuyên viên" opens the site's own chat, not Zalo (vande #036).
   // Caught on the way down: the design's script handles `href="#"` links
@@ -106,8 +110,11 @@ export function InstallGuide({
 
   return (
     <div ref={page} className="ig-page" data-testid="install-guide">
-      <div ref={desktop} className="igd" dangerouslySetInnerHTML={{ __html: dHtml }} />
-      <div ref={mobile} className="igm" dangerouslySetInnerHTML={{ __html: mHtml }} />
+      <div
+        ref={host}
+        className={device === "mobile" ? "igm" : "igd"}
+        dangerouslySetInnerHTML={{ __html: filled }}
+      />
     </div>
   );
 }

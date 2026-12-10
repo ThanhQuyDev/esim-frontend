@@ -394,7 +394,8 @@ export default async function UnifiedSlugPage({
       });
       const groupMembers = await withCountryLists(group.members, locale);
       return (
-        <main role="main">
+        <div>
+          {/* The design brings its own <main>: a second one around it was invalid (vande-0612 #043). */}
           {/* Every pack of the group on one page, as in the final design
               (#067): the coverage step swaps the plans in place, so the URL
               stays `/esim-chau-a` (#004). The design draws its own breadcrumb
@@ -428,7 +429,7 @@ export default async function UnifiedSlugPage({
             <LazyReferFriendBanner dict={dict.referFriend} lang={locale} />
             <LazyFooterSection dict={dict.footer} lang={locale} />
           </div>
-        </main>
+        </div>
       );
     }
     notFound();
@@ -502,7 +503,8 @@ export default async function UnifiedSlugPage({
     const useCountryDesign = true;
 
     return (
-      <main role="main">
+      <div>
+        {/* The design brings its own <main>: a second one around it was invalid (vande-0612 #043). */}
         {!useCountryDesign && (
           <Breadcrumb
             items={[
@@ -580,7 +582,7 @@ export default async function UnifiedSlugPage({
           <LazyReferFriendBanner dict={dict.referFriend} lang={locale} />
           <LazyFooterSection dict={dict.footer} lang={locale} />
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -622,7 +624,8 @@ export default async function UnifiedSlugPage({
     ? await withCountryLists(variantGroup.members, locale, region)
     : [region];
   return (
-    <main role="main">
+    <div>
+      {/* The design brings its own <main>: a second one around it was invalid (vande-0612 #043). */}
       {/* The final region design (#067). Same-named packs are the coverage
           step, switched in place (#004); the pack being viewed uses the full
           record fetched above rather than its list entry. */}
@@ -663,6 +666,6 @@ export default async function UnifiedSlugPage({
         <LazyReferFriendBanner dict={dict.referFriend} lang={locale} />
         <LazyFooterSection dict={dict.footer} lang={locale} />
       </div>
-    </main>
+    </div>
   );
 }

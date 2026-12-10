@@ -1,10 +1,5 @@
-/* #065: both design layouts are rendered; show one by width (the mobile file
-   is the phone/tablet layout, as for the domestic-eSIM page). */
-.ig-page .igm{display:none}
-@media (max-width:56.25rem){
-  .ig-page .igd{display:none}
-  .ig-page .igm{display:block}
-}
+/* One layout per device, chosen by the server (vande-0612 #043); each design
+   adapts to the width by its own media queries. */
 
 /* The design was drawn on the browser's own defaults; the site's Tailwind
    preflight resets some of them. Put those back inside the guide only, at

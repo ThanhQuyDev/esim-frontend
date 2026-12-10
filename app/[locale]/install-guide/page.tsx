@@ -10,6 +10,8 @@ import { getSeoMetadata } from "@/lib/seo";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n-config";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { isMobileUserAgent } from "@/i18n/device-variant";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await getLocale()) as Locale;
@@ -30,15 +32,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function InstallGuidePage() {
   const locale = (await getLocale()) as Locale;
   const dict = await getDictionary(locale);
+  const mobile = isMobileUserAgent((await headers()).get("user-agent"));
   return (
     // The design brings its own <main> (one per layout; the hidden one is out
     // of the accessibility tree), so the page wrapper is a plain div.
     <div>
       {/* Markup in the page's language (vande #036); only it reaches the client. */}
+      {/* One layout, for this device: a single <main> and <h1> (#043). */}
       <InstallGuide
         lang={locale}
-        desktopHtml={locale === "en" ? IG_DESKTOP_HTML_EN : IG_DESKTOP_HTML}
-        mobileHtml={locale === "en" ? IG_MOBILE_HTML_EN : IG_MOBILE_HTML}
+        device={mobile ? "mobile" : "desktop"}
+        html={
+          mobile
+            ? locale === "en" ? IG_MOBILE_HTML_EN : IG_MOBILE_HTML
+            : locale === "en" ? IG_DESKTOP_HTML_EN : IG_DESKTOP_HTML
+        }
       />
       <FooterSection dict={dict.footer} lang={locale} />
     </div>

@@ -24,9 +24,10 @@ export default async function HelpCenterPage() {
   ]);
 
   return (
-    <>
+    // The page's one <main>, as on every other page (vande-0612 #043).
+    <main role="main">
       <HelpCenterContent lang={locale} initialArticles={helpCenterRes.data} />
       <FooterSection dict={dict.footer} lang={locale} />
-    </>
+    </main>
   );
 }
