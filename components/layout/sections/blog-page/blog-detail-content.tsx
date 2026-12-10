@@ -194,18 +194,6 @@ export function BlogDetailContent({ lang, slug, initialBlog }: BlogDetailContent
             </div>
           </div>
         )}
-        {/* Table of Contents — placed right below the hero image */}
-        {tocHeadings.length > 0 && (
-          <div className="mx-4 sm:mx-auto">
-            <div className="container mx-auto">
-              <div className="grid sm:gap-x-8 grid-cols-12">
-                <div className="col-span-12 lg:col-start-2 lg:col-span-7 -mt-8 mb-8">
-                  <BlogTableOfContents headings={tocHeadings} lang={lang} />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
 
 
@@ -218,10 +206,19 @@ export function BlogDetailContent({ lang, slug, initialBlog }: BlogDetailContent
           <div>
             <div className="mx-4 sm:mx-auto">
               <div className="container mx-auto">
-                <div className="grid sm:gap-x-8 grid-cols-12 gap-y-8">
+                <div className={`grid sm:gap-x-8 grid-cols-12 gap-y-8${tocHeadings.length > 0 ? " -mt-8" : ""}`}>
                   {/* Main content column */}
                   <div className="col-span-12 lg:odd:col-start-2 lg:odd:col-span-7 lg:col-span-3">
                     <div className="flex flex-col gap-12">
+                      {/* Table of Contents, at the top of the article column so the
+                          banner on the right starts level with it, as on saily.com
+                          (vande-0612 #046 D18). */}
+                      {tocHeadings.length > 0 && (
+                        <div className="-mb-4">
+                          <BlogTableOfContents headings={tocHeadings} lang={lang} />
+                        </div>
+                      )}
+
                       {/* Article body */}
                       <div
                         className="article-body prose prose-slate max-w-[800px] prose-headings:font-bold prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-blockquote:border-l-4 prose-blockquote:border-gray-300 prose-blockquote:pl-4 prose-img:rounded-lg prose-a:no-underline hover:prose-a:underline [&_p]:text-base [&_p]:leading-[1.5] [&_li]:leading-[1.5]"
