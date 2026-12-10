@@ -25,6 +25,13 @@ const MOVED: Record<string, string> = {
   '/huong-dan-thanh-toan': '/ho-tro/goi-cuoc-thanh-toan/thanh-toan',
   '/huong-dan-mua-hang': '/ho-tro/goi-cuoc-thanh-toan',
   '/en/blog/ket-noi-di-dong': '/en/blog/mobile-connectivity',
+  // The support form moved to /ho-tro/yeu-cau-ho-tro (vande-0612 #041);
+  // /ho-tro/support was the address the help articles linked to by mistake.
+  '/ho-tro/lien-he': '/ho-tro/yeu-cau-ho-tro',
+  '/ho-tro/lien-he/thanh-cong': '/ho-tro/yeu-cau-ho-tro/thanh-cong',
+  '/ho-tro/support': '/ho-tro/yeu-cau-ho-tro',
+  '/vi/ho-tro/support': '/ho-tro/yeu-cau-ho-tro',
+  '/vi/ho-tro/lien-he': '/ho-tro/yeu-cau-ho-tro',
   '/blog/mobile-connectivity': '/blog/ket-noi-di-dong',
 };
 
@@ -36,7 +43,8 @@ export default function middleware(request: NextRequest) {
   if (moved) {
     const url = request.nextUrl.clone();
     url.pathname = moved;
-    return NextResponse.redirect(url, 308);
+    // 301 for the support form, as asked (vande-0612 #041); the rest keep 308.
+    return NextResponse.redirect(url, moved.startsWith('/ho-tro/yeu-cau-ho-tro') ? 301 : 308);
   }
   const legalEn = request.nextUrl.pathname.match(/^\/legal\/([^/]+)\/?$/);
   if (legalEn && LEGAL_EN_SLUGS.has(legalEn[1])) {

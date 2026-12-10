@@ -128,7 +128,7 @@ test.describe("sitemap.xml fixes", () => {
 
   test("never publishes a double slash, nor the noindex KYC guide", () => {
     const entries = buildSitemap(
-      { helpArticles: [{ slug: "/khai-niem" } as never], blogHubs: [{ path: "/blog/du-lich" }] },
+      { helpArticles: [{ slug: "/khai-niem" } as never], blogHubs: [{ paths: { vi: "/blog/du-lich" } }] },
       {
         baseUrl: "https://esim.vn",
         path: (locale, key, params) =>

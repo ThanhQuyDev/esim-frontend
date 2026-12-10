@@ -266,3 +266,13 @@ export const helpCenterParents = PARENTS.map(({ id, en, vi }) => ({
   en,
   vi,
 }));
+
+/** A category the help centre has a page for (vande-0612 #041: sitemap). */
+export function isKnownCategory(key: string | null | undefined): boolean {
+  return getEntry(CATEGORY_INDEX, key) !== null;
+}
+
+/** A section the help centre has a page for (vande-0612 #041: sitemap). */
+export function isKnownParent(key: string | null | undefined): boolean {
+  return getEntry(PARENT_INDEX, key) !== null;
+}

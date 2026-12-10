@@ -59,7 +59,9 @@ export function ArticleFooter({
   const t = lang === "vi" ? VI : EN;
   // Exclude the current article from the popular list
   const related = popularArticles.filter((a) => a.id !== currentArticle.id).slice(0, 6);
-  const ticketHref = `${localizedHref(lang, "help-center")}/support`;
+  // The form's own address: "/support" glued on made /ho-tro/support, an
+  // empty page (vande-0612 #041).
+  const ticketHref = localizedHref(lang, "help-center/support");
 
   return (
     <div className="mt-12 pt-10 border-t border-gray-200 space-y-10">

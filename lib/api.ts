@@ -1335,6 +1335,8 @@ export interface HelpCenterArticle {
   order: number;
   category: string;
   parent: string;
+  /** "vi" / "en": an article is written in one language (vande-0612 #041). */
+  language?: string | null;
   isPopular?: boolean;
   createdAt: string;
   updatedAt: string;

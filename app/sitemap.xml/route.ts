@@ -6,7 +6,14 @@ import {
   getRegions,
   fetchHelpCenterArticles,
 } from "@/lib/api";
-import { blogHubs, buildSitemap, renderSitemapXml, type SitemapSources } from "@/lib/sitemap-entries";
+import { createHash } from "crypto";
+import {
+  blogHubPages,
+  buildSitemap,
+  latestLastModified,
+  renderSitemapXml,
+  type SitemapSources,
+} from "@/lib/sitemap-entries";
 import { categorySlug } from "@/components/layout/sections/blog-page/blog-detail-helpers";
 import { LEGAL_POLICIES } from "@/components/layout/sections/legal";
 
@@ -33,11 +40,12 @@ async function safely<T>(load: () => Promise<T>, fallback: T): Promise<T> {
 
 /**
  * /sitemap.xml, written by hand rather than through `app/sitemap.ts` so it can
- * match the reference file (common-issue #004): an `xml-stylesheet` line
- * pointing at /sitemap.xsl, a comment header per group, and one `<url>` per
- * language with `x-default`. The metadata route can produce none of those.
+ * match the reference file (common-issue #004): a comment header per group and
+ * one `<url>` per language with `x-default`, which the metadata route cannot
+ * produce. ETag / Last-Modified let a crawler skip an unchanged sitemap with a
+ * 304 (vande-0612 #041).
  */
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   const [destinations, regions, blogs, helpArticles, carriers] = await Promise.all([
     safely(() => getDestinations({ limit: CATALOGUE_LIMIT }).then((r) => r.data), []),
     safely(() => getRegions({ limit: CATALOGUE_LIMIT }).then((r) => r.data), []),
@@ -53,7 +61,7 @@ export async function GET(): Promise<Response> {
     helpArticles,
     carriers,
     legalPolicies: LEGAL_POLICIES,
-    blogHubs: blogHubs(blogs, categorySlug),
+    blogHubs: blogHubPages(blogs, categorySlug),
   };
 
   const entries = buildSitemap(sources, {
@@ -74,10 +82,18 @@ export async function GET(): Promise<Response> {
     lastModified: new Date(),
   });
 
-  return new Response(renderSitemapXml(entries), {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=86400",
-    },
-  });
+  const xml = renderSitemapXml(entries);
+  const etag = `"${createHash("sha1").update(xml).digest("hex")}"`;
+  const latest = latestLastModified(entries);
+  const headers: Record<string, string> = {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, s-maxage=86400",
+    ETag: etag,
+    ...(latest ? { "Last-Modified": latest.toUTCString() } : {}),
+  };
+  const ifNoneMatch = request.headers.get("if-none-match");
+  if (ifNoneMatch && ifNoneMatch.split(",").some((tag) => tag.trim() === etag)) {
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(xml, { headers });
 }

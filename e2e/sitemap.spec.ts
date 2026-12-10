@@ -180,15 +180,18 @@ test.describe("sitemap — served", () => {
     expect(body).not.toContain("<loc>http://localhost:3102/checkout</loc>");
   });
 
-  test("publishes robots.txt pointing at the sitemap", async ({ request }) => {
+  test("publishes robots.txt as the file on Drive (vande-0612 #041)", async ({ request }) => {
     const res = await request.get("/robots.txt");
 
     expect(res.status()).toBe(200);
     const body = await res.text();
-    expect(body).toContain("Sitemap:");
-    expect(body).toContain("sitemap.xml");
-    expect(body).toContain("Disallow: /checkout");
-    expect(body).toContain("Disallow: /profile");
+    expect(body).toMatch(
+      /User-Agent: \*\nAllow: \/api\/v1\/destinations\nAllow: \/api\/v1\/regions\nDisallow: \/api\/\n/i,
+    );
+    expect(body).toMatch(/Sitemap: \S+\/sitemap\.xml/);
+    // Cart and checkout say noindex themselves, so crawlers may fetch them.
+    expect(body).not.toContain("Disallow: /checkout");
+    expect(body).not.toContain("Host:");
   });
 });
 
@@ -208,8 +211,10 @@ test.describe("sitemap — laid out like the reference file (common-issue #004)"
   );
   const xml = renderSitemapXml(entries);
 
-  test("is styled by /sitemap.xsl and grouped in the reference's order", () => {
-    expect(xml).toContain('<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>');
+  test("has no stylesheet and is grouped in the reference's order", () => {
+    // Browsers are dropping XSLT; without it they show an indented tree (vande-0612 #041).
+    expect(xml).not.toContain("xml-stylesheet");
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset')).toBe(true);
     const headers = [
       "TRANG TĨNH / STATIC PAGES",
       "TRANG QUỐC GIA (1 nước)",
@@ -231,15 +236,8 @@ test.describe("sitemap — laid out like the reference file (common-issue #004)"
     expect(block).toContain("<lastmod>2026-09-11</lastmod>");
   });
 
-  test("uses the reference's changefreq and priority per group", () => {
-    const block = (loc: string) => xml.split("<url>").find((u) => u.includes(`<loc>${BASE}${loc}</loc>`))!;
-    expect(block("")).toMatch(/<changefreq>daily<\/changefreq>\s*<priority>1\.0<\/priority>/);
-    expect(block("/esim-nhat-ban")).toMatch(/weekly<\/changefreq>\s*<priority>0\.9</);
-    expect(block("/esim-libya")).toMatch(/weekly<\/changefreq>\s*<priority>0\.7</);
-    expect(block("/esim-chau-au-42-quoc-gia")).toMatch(/<priority>0\.85</);
-    expect(block("/esim-viettel")).toMatch(/<priority>0\.75</);
-    expect(block("/blog/esim-trung-quoc-la-gi")).toMatch(/weekly<\/changefreq>\s*<priority>0\.7</);
-    expect(block("/help-center/khai-niem-ve-esim")).toMatch(/monthly<\/changefreq>\s*<priority>0\.6</);
-    expect(block("/terms-of-service")).toMatch(/yearly<\/changefreq>\s*<priority>0\.3</);
+  test("carries no changefreq or priority, which Google ignores (vande-0612 #041)", () => {
+    expect(xml).not.toContain("<changefreq>");
+    expect(xml).not.toContain("<priority>");
   });
 });

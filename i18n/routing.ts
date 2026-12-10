@@ -130,12 +130,14 @@ export const routing = defineRouting({
       vi: '/ho-tro/tim-kiem',
       en: '/help-center/search',
     },
+    // The support request form: /ho-tro/yeu-cau-ho-tro (vande-0612 #041; it
+    // was /ho-tro/lien-he, which middleware sends on).
     '/help-center/support': {
-      vi: '/ho-tro/lien-he',
+      vi: '/ho-tro/yeu-cau-ho-tro',
       en: '/help-center/support',
     },
     '/help-center/support/success': {
-      vi: '/ho-tro/lien-he/thanh-cong',
+      vi: '/ho-tro/yeu-cau-ho-tro/thanh-cong',
       en: '/help-center/support/success',
     },
 

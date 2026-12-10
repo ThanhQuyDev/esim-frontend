@@ -1,8 +1,14 @@
 import { inPageLanguage } from "@/components/layout/sections/blog-page/blog-detail-helpers";
-import { authorSubPath } from "@/lib/blog-author-path";
+import { authorPath, authorSubPath } from "@/lib/blog-author-path";
 import type { MetadataRoute } from "next";
 import type { Blog, Destination, HelpCenterArticle, LocalCarrier, Region } from "./api";
 import { sellable } from "./sellable";
+import {
+  isKnownCategory,
+  isKnownParent,
+  toLocalizedCategorySlug,
+  toLocalizedParentSlug,
+} from "@/components/layout/sections/help-center/category-config";
 
 /**
  * What goes in the sitemap (#091).
@@ -34,50 +40,7 @@ export const SITEMAP_GROUPS = {
 } as const;
 export type SitemapGroup = keyof typeof SITEMAP_GROUPS;
 
-type ChangeFrequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
-
 export type SitemapEntry = MetadataRoute.Sitemap[number] & { group?: SitemapGroup };
-
-/**
- * changefreq / priority for every static route, as the reference file sets
- * them. Routes the reference does not list (check-esim, install-guide, legal)
- * get the values of the closest page it does.
- */
-export const STATIC_ROUTE_SEO: Record<string, [ChangeFrequency, number]> = {
-  "/": ["daily", 1.0],
-  "/destinations": ["weekly", 0.8],
-  "/review": ["monthly", 0.7],
-  "/data-calculator": ["weekly", 0.6],
-  "/check-esim": ["monthly", 0.5],
-  "/what-is-esim": ["weekly", 0.7],
-  "/install-guide": ["monthly", 0.6],
-  "/coupon": ["daily", 0.8],
-  "/blog": ["daily", 0.8],
-  "/about-us": ["monthly", 0.6],
-  "/press-area": ["monthly", 0.5],
-  "/help-center": ["monthly", 0.6],
-  "/esim-supported-devices": ["weekly", 0.7],
-  "/kyc-guide": ["monthly", 0.6],
-  "/refer-a-friend": ["monthly", 0.6],
-  "/affiliate": ["monthly", 0.6],
-  // The other two kinds of partner (doitac-1410 #014).
-  "/distribution-partners": ["monthly", 0.6],
-  "/api-partners": ["monthly", 0.6],
-  "/affiliate/register": ["monthly", 0.5],
-  "/terms-of-service": ["yearly", 0.3],
-  "/legal": ["yearly", 0.3],
-};
-
-/** changefreq / priority for the catalogue groups (reference file). */
-export const GROUP_SEO: Record<Exclude<SitemapGroup, "static">, [ChangeFrequency, number]> = {
-  country: ["weekly", 0.7],
-  region: ["weekly", 0.85],
-  domestic: ["weekly", 0.75],
-  blog: ["weekly", 0.7],
-  help: ["monthly", 0.6],
-};
-/** A popular country is pushed up, as the reference does for its top 34. */
-export const POPULAR_COUNTRY_PRIORITY = 0.9;
 
 export const SITEMAP_LOCALES = ["vi", "en"] as const;
 export type SitemapLocale = (typeof SITEMAP_LOCALES)[number];
@@ -98,6 +61,9 @@ export const STATIC_ROUTES = [
   "/about-us",
   "/press-area",
   "/help-center",
+  // Every help category, and the support request form (vande-0612 #041).
+  "/help-center/categories",
+  "/help-center/support",
   "/esim-supported-devices",
   // "/kyc-guide" is noindex: a noindex page in the sitemap contradicts itself
   // (vande-2011 #045, sitemap spec 13.2 #1).
@@ -129,13 +95,20 @@ export interface SitemapSources {
    * Refund, delivery, privacy and terms pages (#048). Their slug differs per
    * language (`/phap-ly/chinh-sach-hoan-tien`, `/en/legal/refund-policy`).
    */
-  legalPolicies?: { urlSlug: { vi: string; en: string } }[] | null;
+  legalPolicies?:
+    | { urlSlug: { vi: string; en: string }; content?: { vi?: { date?: string } } }[]
+    | null;
   /**
-   * Blog category and author pages with enough articles to be worth indexing
-   * (vande-2011 #045, sitemap spec 13.6). Vietnamese only: their English
-   * counterparts are empty, so they carry no hreflang.
+   * Blog category, sub-category and author pages, each with its address per
+   * language so the two carry hreflang (vande-0612 #041) — see {@link blogHubPages}.
    */
-  blogHubs?: { path: string; lastModified?: string | null }[] | null;
+  blogHubs?: HubPage[] | null;
+}
+
+/** A listing page that exists in one or both languages. */
+export interface HubPage {
+  paths: Partial<Record<SitemapLocale, string>>;
+  lastModified?: string | null;
 }
 
 export interface BuildSitemapOptions {
@@ -226,21 +199,17 @@ export function buildSitemap(
   const entries: SitemapEntry[] = [];
   const seen = new Set<string>();
 
-  const push = (
-    entry: SitemapEntry | null,
-    group: SitemapGroup,
-    [changeFrequency, priority]: [ChangeFrequency, number]
-  ) => {
+  // No changefreq / priority: Google ignores both (vande-0612 #041).
+  const push = (entry: SitemapEntry | null, group: SitemapGroup) => {
     if (!entry || seen.has(entry.url)) return;
     seen.add(entry.url);
-    entries.push({ ...entry, group, changeFrequency, priority });
+    entries.push({ ...entry, group });
   };
 
   for (const route of STATIC_ROUTES) {
     push(
       entryFor(baseUrl, (locale) => path(locale, route), lastModified),
-      "static",
-      STATIC_ROUTE_SEO[route] ?? ["monthly", 0.5]
+      "static"
     );
   }
 
@@ -257,10 +226,7 @@ export function buildSitemap(
         },
         destination?.updatedAt
       ),
-      "country",
-      destination?.isPopular
-        ? [GROUP_SEO.country[0], POPULAR_COUNTRY_PRIORITY]
-        : GROUP_SEO.country
+      "country"
     );
   }
 
@@ -278,8 +244,7 @@ export function buildSitemap(
         },
         region?.updatedAt
       ),
-      "region",
-      GROUP_SEO.region
+      "region"
     );
   }
 
@@ -296,8 +261,7 @@ export function buildSitemap(
           inPageLanguage(blog ?? {}, locale) ? path(locale, "/blog/[slug]", { slug }) : null,
         blog?.updatedAt
       ),
-      "blog",
-      GROUP_SEO.blog
+      "blog"
     );
   }
 
@@ -307,32 +271,45 @@ export function buildSitemap(
     push(
       entryFor(
         baseUrl,
-        (locale) => path(locale, "/help-center/[slug]", { slug }),
+        // An article is written in one language (vande-0612 #041).
+        (locale) =>
+          !article?.language || article.language === locale
+            ? path(locale, "/help-center/[slug]", { slug })
+            : null,
         article?.updatedAt
       ),
-      "help",
-      GROUP_SEO.help
+      "help"
     );
   }
 
   for (const hub of sources.blogHubs ?? []) {
-    if (!hub?.path) continue;
     push(
-      entryFor(baseUrl, (locale) => (locale === "vi" ? hub.path : null), hub.lastModified),
-      "blog",
-      GROUP_SEO.blog
+      entryFor(baseUrl, (locale) => hub?.paths?.[locale] ?? null, hub?.lastModified),
+      "blog"
+    );
+  }
+
+  // Help categories and their sections, in each language (vande-0612 #041).
+  for (const hub of helpHubPages(sources.helpArticles, path)) {
+    push(
+      entryFor(baseUrl, (locale) => hub.paths[locale] ?? null, hub.lastModified),
+      "help"
     );
   }
 
   // The legal pages were published but never listed (#048).
   for (const policy of sources.legalPolicies ?? []) {
     push(
-      entryFor(baseUrl, (locale) => {
-        const slug = policy?.urlSlug?.[locale]?.trim();
-        return slug ? path(locale, "/legal/[slug]", { slug }) : null;
-      }),
-      "static",
-      STATIC_ROUTE_SEO["/terms-of-service"]
+      entryFor(
+        baseUrl,
+        (locale) => {
+          const slug = policy?.urlSlug?.[locale]?.trim();
+          return slug ? path(locale, "/legal/[slug]", { slug }) : null;
+        },
+        // The date the page shows, as its dateModified does (vande-0612 #041).
+        legalDate(policy?.content?.vi?.date)
+      ),
+      "static"
     );
   }
 
@@ -343,8 +320,7 @@ export function buildSitemap(
       entryFor(baseUrl, (locale) =>
         path(locale, "/[slug]", { slug: `esim-${provider}` })
       ),
-      "domestic",
-      GROUP_SEO.domestic
+      "domestic"
     );
   }
 
@@ -359,25 +335,30 @@ function escapeXml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** `2026-09-11`: the reference file dates pages, it does not time them. */
+/**
+ * `2026-09-11`: the reference file dates pages, it does not time them. The day
+ * is Vietnam's: a page changed at 00:15 on 30/03 (+07:00) is dated the 30th,
+ * not the 29th as UTC would have it (vande-0612 #041).
+ */
 function dateOnly(value: string | Date | undefined): string | null {
   if (!value) return null;
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Date(date.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
 }
 
 /**
- * The sitemap as XML, laid out like the reference file (common-issue #004):
- *   • styled by `/sitemap.xsl`, so opening it in a browser shows a table;
+ * The sitemap as XML (common-issue #004, vande-0612 #041):
+ *   • no stylesheet: browsers are dropping XSLT, and without it they show the
+ *     XML as an indented tree, one tag per line;
  *   • grouped under the six comment headers, in the reference's order;
  *   • every language version is its own `<url>`, each carrying the full set of
  *     alternates plus `x-default` (the Vietnamese page);
- *   • `lastmod` as a date, then `changefreq` and `priority`.
+ *   • `lastmod` as a date; no `changefreq` / `priority`, which Google ignores.
  */
 export function renderSitemapXml(entries: SitemapEntry[]): string {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
     '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
   ];
@@ -404,14 +385,6 @@ export function renderSitemapXml(entries: SitemapEntry[]): string {
           `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(xDefault)}"/>`
         );
         if (lastmod) lines.push(`    <lastmod>${lastmod}</lastmod>`);
-        if (entry.changeFrequency) lines.push(`    <changefreq>${entry.changeFrequency}</changefreq>`);
-        if (entry.priority !== undefined) {
-          // 1 → "1.0", 0.85 → "0.85", as the reference writes them.
-          const priority = Number.isInteger(entry.priority)
-            ? entry.priority.toFixed(1)
-            : String(entry.priority);
-          lines.push(`    <priority>${priority}</priority>`);
-        }
         lines.push("  </url>");
       }
     }
@@ -458,4 +431,136 @@ export function blogHubs(
     .filter(([, hub]) => hub.count >= BLOG_HUB_MIN_POSTS)
     .map(([path, hub]) => ({ path, lastModified: hub.latest, count: hub.count }))
     .sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/** The newest `lastmod` in the sitemap, for its Last-Modified header. */
+export function latestLastModified(entries: SitemapEntry[]): Date | null {
+  let latest: Date | null = null;
+  for (const entry of entries) {
+    const date = entry.lastModified ? new Date(entry.lastModified) : null;
+    if (date && !Number.isNaN(date.getTime()) && (!latest || date > latest)) latest = date;
+  }
+  return latest;
+}
+
+/**
+ * "00:15 30/03/2024" — the date a legal page shows under its title — as
+ * 2024-03-30T00:15:00+07:00, the page's dateModified (vande-0612 #041).
+ */
+export function legalDate(shown: string | null | undefined): string | null {
+  const match = shown?.match(/(?:(\d{1,2}):(\d{2})\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (!match) return null;
+  const [, hh = "0", mm = "0", d, m, y] = match;
+  const pad = (v: string) => v.padStart(2, "0");
+  return `${y}-${pad(m)}-${pad(d)}T${pad(hh)}:${pad(mm)}:00+07:00`;
+}
+
+/**
+ * The English blog's category names for the Vietnamese ones, by URL slug, so
+ * the two listing pages point at each other (vande-0612 #041). A pair is used
+ * only when both languages have articles in it.
+ */
+export const BLOG_CATEGORY_EN: Record<string, string> = {
+  "du-lich": "travel",
+  "ket-noi-di-dong": "mobile-connectivity",
+  "cam-nang-du-lich": "travel-guide",
+  "su-kien": "events",
+  esim: "esims",
+  "ket-noi-internet": "internet-connection",
+  "ung-dung": "apps",
+};
+const BLOG_CATEGORY_VI = Object.fromEntries(
+  Object.entries(BLOG_CATEGORY_EN).map(([vi, en]) => [en, vi])
+);
+
+/**
+ * Every blog category, sub-category and author page that has an article, with
+ * its address in each language that has one (vande-0612 #041: the sheet
+ * "Trang bị thiếu trong sitemap" listed `/blog/du-lich/su-kien`,
+ * `/en/blog/travel`, `/en/blog/author/duc-tho`… as indexable but missing).
+ * Newest article date as lastmod.
+ */
+export function blogHubPages(
+  blogs: Blog[] | null | undefined,
+  slugify: (name: string) => string
+): HubPage[] {
+  const hubs = new Map<string, HubPage>();
+  const add = (key: string, locale: SitemapLocale, path: string, date: string | null) => {
+    const hub = hubs.get(key) ?? { paths: {}, lastModified: null };
+    hub.paths[locale] = path;
+    if (date && (!hub.lastModified || date > hub.lastModified)) hub.lastModified = date;
+    hubs.set(key, hub);
+  };
+  for (const blog of blogs ?? []) {
+    if (blog?.isPublished === false || !blog?.slug) continue;
+    const locale: SitemapLocale = blog.language === "en" ? "en" : "vi";
+    const prefix = localePrefix(locale);
+    const date = (blog.updatedAt ?? blog.publishedAt ?? null) as string | null;
+    const cat = blog.category ? slugify(blog.category) : "";
+    // Keyed by the Vietnamese slug, so the two languages land on one entry.
+    const viOf = (slug: string) => (locale === "en" ? (BLOG_CATEGORY_VI[slug] ?? `en:${slug}`) : slug);
+    if (cat) {
+      add(`c:${viOf(cat)}`, locale, `${prefix}/blog/${cat}`, date);
+      const parent = blog.parent ? slugify(blog.parent) : "";
+      if (parent) {
+        add(`c:${viOf(cat)}/${viOf(parent)}`, locale, `${prefix}/blog/${cat}/${parent}`, date);
+      }
+    }
+    const author = blog.authorSlug?.trim();
+    if (author) add(`a:${author}`, locale, authorPath(locale, author), date);
+  }
+  return Array.from(hubs.values());
+}
+
+/**
+ * Help categories and their sections that have an article, in each language
+ * (vande-0612 #041): /ho-tro/bat-dau ↔ /en/help-center/getting-started,
+ * /ho-tro/bat-dau/tuong-thich-thiet-bi ↔ …/getting-started/device-compatibility.
+ */
+export function helpHubPages(
+  articles: HelpCenterArticle[] | null | undefined,
+  path: BuildSitemapOptions["path"]
+): HubPage[] {
+  const hubs = new Map<string, HubPage>();
+  const add = (
+    key: string,
+    locales: SitemapLocale[],
+    build: (locale: SitemapLocale) => string | null,
+    date: string | null
+  ) => {
+    const hub = hubs.get(key) ?? { paths: {}, lastModified: null };
+    for (const locale of locales) {
+      const url = build(locale);
+      if (url) hub.paths[locale] = url;
+    }
+    if (date && (!hub.lastModified || date > hub.lastModified)) hub.lastModified = date;
+    hubs.set(key, hub);
+  };
+  for (const article of articles ?? []) {
+    if (!isKnownCategory(article?.category)) continue;
+    const locales: SitemapLocale[] =
+      article.language === "vi" || article.language === "en" ? [article.language] : ["vi", "en"];
+    const date = article.updatedAt ?? null;
+    const category = (locale: SitemapLocale) => toLocalizedCategorySlug(article.category, locale);
+    add(
+      `c:${category("en")}`,
+      locales,
+      (locale) => path(locale, "/help-center/[slug]", { slug: category(locale) }),
+      date
+    );
+    if (isKnownParent(article.parent)) {
+      const parent = (locale: SitemapLocale) => toLocalizedParentSlug(article.parent, locale);
+      add(
+        `p:${category("en")}/${parent("en")}`,
+        locales,
+        (locale) =>
+          path(locale, "/help-center/[slug]/[parent]", {
+            slug: category(locale),
+            parent: parent(locale),
+          }),
+        date
+      );
+    }
+  }
+  return Array.from(hubs.values());
 }

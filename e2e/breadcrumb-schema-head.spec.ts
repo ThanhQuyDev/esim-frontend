@@ -28,7 +28,7 @@ test.describe("Trail resolution", () => {
 
   test("hangs a nested page under its parent", async () => {
     const trail = await resolveBreadcrumbTrail(
-      "/ho-tro/lien-he/thanh-cong",
+      "/ho-tro/yeu-cau-ho-tro/thanh-cong",
       "vi",
       DICT_VI,
     );
@@ -40,7 +40,7 @@ test.describe("Trail resolution", () => {
     ]);
     // Every crumb but the last links somewhere.
     expect(trail[0].href).toBe("/ho-tro");
-    expect(trail[1].href).toBe("/ho-tro/lien-he");
+    expect(trail[1].href).toBe("/ho-tro/yeu-cau-ho-tro");
   });
 
   test("uses the locale's own path, not the Vietnamese one", async () => {

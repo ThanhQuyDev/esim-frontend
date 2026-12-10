@@ -56,15 +56,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LocaleLayout({
   children,
+  params,
 }: {
   children: ReactNode;
+  params: { locale: string };
 }) {
-  const locale = await getLocale() as Locale;
-
-  // Nếu locale không hợp lệ → 404
-  if (!routing.locales.includes(locale as any)) {
+  // The segment itself, not getLocale(): a path with a dot (/sitemap.xsl,
+  // /foo.txt) skips the middleware, so getLocale() fell back to "vi" and any
+  // missing file answered 200 with the home page (vande-0612 #041).
+  if (!routing.locales.includes(params.locale as Locale)) {
     notFound();
   }
+  const locale = await getLocale() as Locale;
 
   const [messages, dict, topBars, menuSlides] = await Promise.all([
     getMessages(),

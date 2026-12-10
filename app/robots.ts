@@ -1,29 +1,29 @@
 import type { MetadataRoute } from "next";
-import { EXCLUDED_ROUTES } from "@/lib/sitemap-entries";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://esim.vn";
 
 /**
- * robots.txt (#091).
+ * robots.txt, word for word as the file on Drive (vande-0612 #041):
  *
- * The site had a sitemap but nothing pointing at it, and nothing telling
- * crawlers to leave the cart, checkout and account pages alone. Both languages
- * of each private area are listed, since the English site is prefixed `/en`.
+ *   User-agent: *
+ *   Allow: /api/v1/destinations
+ *   Allow: /api/v1/regions
+ *   Disallow: /api/
+ *
+ *   Sitemap: https://esim.vn/sitemap.xml
+ *
+ * The cart, checkout and profile pages are no longer blocked here: they say
+ * noindex themselves, which a crawler can only read if it may fetch them.
  */
 export default function robots(): MetadataRoute.Robots {
-  const disallow = EXCLUDED_ROUTES.flatMap((route) => [route, `/en${route}`]);
-
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
-        // Nothing here can rank: a cart is per-visitor, checkout and payment
-        // are transactional, and the profile area is behind a login.
-        disallow: [...disallow, "/api/"],
+        allow: ["/api/v1/destinations", "/api/v1/regions"],
+        disallow: "/api/",
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
   };
 }
