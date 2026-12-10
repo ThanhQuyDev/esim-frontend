@@ -94,6 +94,44 @@ interface BlogTableOfContentsProps {
   lang?: string;
 }
 
+/**
+ * One line of the table of contents. A sub-heading sits under its parent's
+ * text with a small corner mark, as on saily.com: H3 under H2, H4 under H3
+ * (vande-0612 #046 C17).
+ */
+function TocRow({
+  item,
+  depth,
+  onClick,
+}: {
+  item: TocItem;
+  depth: number;
+  onClick: (e: React.MouseEvent<HTMLAnchorElement>, id: string) => void;
+}) {
+  return (
+    <li
+      className="relative flex items-start pt-2"
+      data-toc-depth={depth}
+      style={depth > 0 ? { paddingLeft: `${(depth - 1) * 2}rem` } : undefined}
+    >
+      {depth > 0 && (
+        <span className="flex-none flex justify-center w-8 pt-[0.4em]" aria-hidden="true">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="none" className="text-text-tertiary">
+            <path d="M1 0v7h7" stroke="currentColor" strokeWidth="1" />
+          </svg>
+        </span>
+      )}
+      <a
+        href={`#${item.id}`}
+        onClick={(e) => onClick(e, item.id)}
+        className="body-sm md:body-md !leading-[1.5] hover:underline"
+      >
+        {item.text}
+      </a>
+    </li>
+  );
+}
+
 export function BlogTableOfContents({ content, headings: headingsProp, lang = "vi" }: BlogTableOfContentsProps) {
   const [expanded, setExpanded] = useState(false);
   const hiddenRef = useRef<HTMLDivElement | null>(null);
@@ -129,6 +167,11 @@ export function BlogTableOfContents({ content, headings: headingsProp, lang = "v
 
   if (headings.length === 0) return null;
 
+  // Depth from the article's top heading level, the same for every row: the
+  // rows under "Hiện tất cả" used another formula and indented H2s
+  // (vande-0612 #046 C17).
+  const topLevel = Math.min(...headings.map((h) => h.level));
+
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     const el = document.getElementById(id);
@@ -145,19 +188,7 @@ export function BlogTableOfContents({ content, headings: headingsProp, lang = "v
       <p className="body-lg-medium scroll-mt-20 xl:scroll-mt-24">{lang === "vi" ? "Mục lục" : "Table of Contents"}</p>
       <ul>
         {visibleHeadings.map((h) => (
-          <li
-            key={h.id}
-            className="relative pt-2"
-            style={{ paddingLeft: `calc(${(h.level - 2) * 0.5}rem)` }}
-          >
-            <a
-              href={`#${h.id}`}
-              onClick={(e) => handleClick(e, h.id)}
-              className="body-sm md:body-md"
-            >
-              {h.text}
-            </a>
-          </li>
+          <TocRow key={h.id} item={h} depth={h.level - topLevel} onClick={handleClick} />
         ))}
         {hiddenHeadings.length > 0 && (
           <div
@@ -168,19 +199,7 @@ export function BlogTableOfContents({ content, headings: headingsProp, lang = "v
             }}
           >
             {hiddenHeadings.map((h) => (
-              <li
-                key={h.id}
-                className="relative pt-2"
-                style={{ paddingLeft: `calc(${(h.level - 1) * 1}rem)` }}
-              >
-                <a
-                  href={`#${h.id}`}
-                  onClick={(e) => handleClick(e, h.id)}
-                  className="body-sm md:body-md"
-                >
-                  {h.text}
-                </a>
-              </li>
+              <TocRow key={h.id} item={h} depth={h.level - topLevel} onClick={handleClick} />
             ))}
           </div>
         )}
