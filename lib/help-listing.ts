@@ -15,7 +15,6 @@ export function helpFeatured(articles: HelpCenterArticle[]): HelpCenterArticle[]
   return articles.filter((a) => a.isPopular).slice(0, 6);
 }
 
-/** /ho-tro: the category cards, in the order the API's articles name them. */
 /** Fixed order of the main categories on every help page (vande-0612 #046 C21). */
 export const HELP_CATEGORY_ORDER = ["getting_started", "plans_and_payments", "troubleshooting", "faq"];
 

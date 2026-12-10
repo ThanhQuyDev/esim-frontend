@@ -30,6 +30,7 @@ export default async function HelpCenterCategoriesPage() {
           { label: dict.breadcrumb.helpCenterCategories },
         ]}
         lang={locale}
+        className="bg-gray-100"
       />
       <Suspense fallback={<div className="min-h-screen" />}>
         <CategoriesContent lang={locale} />

@@ -64,7 +64,7 @@ export function ArticleFooter({
   const ticketHref = localizedHref(lang, "help-center/support");
 
   return (
-    <div className="mt-12 pt-10 border-t border-gray-200 space-y-10">
+    <div className="mt-12 pt-10 mb-16 sm:mb-20 border-t border-gray-200 space-y-14">
       {/* === 1. Call-to-Action === */}
       <section
         aria-labelledby="article-cta-title"
@@ -74,7 +74,7 @@ export function ArticleFooter({
           <div className="flex-1">
             <h3
               id="article-cta-title"
-              className="text-[1.7rem] md:text-2xl font-semibold text-gray-900 mb-2"
+              className="text-[1.5rem] font-medium text-gray-900 mb-2"
             >
               {t.ctaTitle}
             </h3>
@@ -108,7 +108,7 @@ export function ArticleFooter({
           <div className="mb-5">
             <h3
               id="article-related-title"
-              className="text-[1.7rem] md:text-2xl font-semibold text-gray-900 mb-1"
+              className="text-[1.25rem] sm:text-[1.375rem] font-medium text-gray-900 mb-1"
             >
               {t.relatedTitle}
             </h3>

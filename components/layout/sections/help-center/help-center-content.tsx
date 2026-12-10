@@ -129,8 +129,10 @@ export function HelpCenterContent({ lang, initialArticles }: HelpCenterContentPr
 
           <div className="mt-6 text-center">
             <Link
-              href={`${localizedHref(lang, "help-center/categories")}`}
-              className="text-gray-700 hover:text-gray-900 no-underline text-base sm:text-sm"
+              // The full list of featured articles, not the category index (vande-0612 #046 C24).
+              href={`${localizedHref(lang, "help-center/categories")}?featured=1`}
+              data-testid="help-featured-see-more"
+              className="text-gray-700 hover:text-gray-900 hover:underline underline-offset-2 text-base"
             >
               {lang === "vi" ? "Xem thêm" : "See more"}
             </Link>

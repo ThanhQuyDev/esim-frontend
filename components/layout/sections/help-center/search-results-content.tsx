@@ -30,7 +30,9 @@ function getArticleSlug(article: { slug?: string; title: string }): string {
 }
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, "");
+  // A tag becomes a space, so a heading and the paragraph after it no longer
+  // run together ("Vấn đềBạn đã…", vande-0612 #046 C24).
+  return html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function getSnippet(content: string, query: string, maxLen = 160): string {
@@ -131,7 +133,7 @@ export function SearchResultsContent({ lang }: SearchResultsContentProps) {
         <div className="mt-6 mb-8">
           <section>
             <header>
-              <h1 className="text-2xl sm:text-xl font-semibold pb-3 border-b border-gray-200">
+              <h1 className="text-[1.5rem] font-medium text-[#1a1a1a] pb-3 border-b border-gray-200">
                 {loading ? (
                   <span className="text-gray-500">
                     {lang === "vi" ? "Đang tìm kiếm..." : "Searching..."}
@@ -163,20 +165,20 @@ export function SearchResultsContent({ lang }: SearchResultsContentProps) {
                   <li key={article.id} className="py-5">
                     <article>
                       <header>
-                        <h3 className="text-lg font-semibold mb-2">
+                        <h3 className="text-[1.125rem] sm:text-[1.25rem] leading-[1.5] font-medium mb-2">
                           <Link
                             href={`${localizedHref(lang, "help-center")}/${getArticleSlug(article)}`}
-                            className="text-primary "
+                            className="text-primary hover:underline underline-offset-2"
                           >
                             {article.title}
                           </Link>
                         </h3>
                         <nav>
-                          <ol className="flex items-center flex-wrap gap-1 text-xs sm:text-sm text-gray-500 list-none p-0 m-0">
+                          <ol className="flex items-center flex-wrap gap-1 text-[0.875rem] text-gray-500 list-none p-0 m-0">
                             <li>
                               <Link
                                 href={localizedHref(lang, "help-center")}
-                                className="text-gray-500 "
+                                className="text-gray-500 hover:underline underline-offset-2"
                               >
                                 {lang === "vi" ? "Trung tâm trợ giúp" : "Help Center"}
                               </Link>
@@ -185,7 +187,7 @@ export function SearchResultsContent({ lang }: SearchResultsContentProps) {
                             <li>
                               <Link
                                 href={`${localizedHref(lang, "help-center")}/${toLocalizedCategorySlug(article.category, lang)}`}
-                                className="text-gray-500 "
+                                className="text-gray-500 hover:underline underline-offset-2"
                               >
                                 {getCategoryLabel(article.category, lang)}
                               </Link>
@@ -194,14 +196,14 @@ export function SearchResultsContent({ lang }: SearchResultsContentProps) {
                             <li>
                               <Link
                                 href={`${localizedHref(lang, "help-center")}/${toLocalizedCategorySlug(article.category, lang)}/${toLocalizedParentSlug(article.parent, lang)}`}
-                                className="text-gray-500 "
+                                className="text-gray-500 hover:underline underline-offset-2"
                               >
                                 {getParentLabel(article.parent, lang)}
                               </Link>
                             </li>
                           </ol>
                         </nav>
-                        <p className="text-base sm:text-sm text-primary mt-2 leading-normal">
+                        <p className="text-base text-primary mt-2 leading-[1.5]">
                           {highlightQuery(getSnippet(article.content, query), query)}
                         </p>
                       </header>

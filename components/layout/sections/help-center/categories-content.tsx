@@ -20,6 +20,9 @@ export function CategoriesContent({ lang }: CategoriesContentProps) {
   const searchParams = useSearchParams();
   const categoryFilter = searchParams.get("category") || "";
   const articleId = searchParams.get("article") || "";
+  // ?featured=1 — every article ticked "featured", what "Xem thêm" under the
+  // help home's featured block opens (vande-0612 #046 C24).
+  const featuredOnly = searchParams.get("featured") === "1";
 
   const [articles, setArticles] = useState<HelpCenterArticle[]>([]);
   const [loading, setLoading] = useState(true);
@@ -141,41 +144,36 @@ export function CategoriesContent({ lang }: CategoriesContentProps) {
 
   return (
     <main role="main" className="min-h-screen bg-gray-50">
-      {/* Breadcrumb */}
-      <div className="bg-gray-100">
-        <div className="container mx-auto px-4 sm:px-0">
-          <div className="flex items-center pt-4 pb-4">
-            <div className="text-sm">
-              <nav aria-label="Breadcrumb">
-                <ol className="flex items-center gap-1 list-none p-0 m-0 flex-wrap">
-                  <li>
-                    <Link href={localizedHref(lang, "/")} className="text-gray-700 no-underline hover:text-gray-900 transition-colors">
-                      {lang === "vi" ? "Trang chủ" : "Home"}
-                    </Link>
-                  </li>
-                  <li className="text-gray-400 mx-1">›</li>
-                  <li>
-                    <Link href={localizedHref(lang, "help-center")} className="text-gray-700 no-underline hover:text-gray-900 transition-colors">
-                      {lang === "vi" ? "Trung tâm trợ giúp" : "Help Center"}
-                    </Link>
-                  </li>
-                  {categoryFilter && (
-                    <>
-                      <li className="text-gray-400 mx-1">›</li>
-                      <li>
-                        <span className="text-gray-900 font-medium" aria-current="page">{getCategoryLabel(categoryFilter, lang)}</span>
-                      </li>
-                    </>
-                  )}
-                </ol>
-              </nav>
-            </div>
-          </div>
-        </div>
-      </div>
-
+      {/* The page already has its breadcrumb above; the second one here is gone
+          (vande-0612 #046 C24). */}
       {/* Content */}
-      <div className="container mx-auto py-8">
+      {featuredOnly ? (
+        <div className="container mx-auto px-4 sm:px-0 py-10">
+          <h1 className="text-[1.875rem] md:text-4xl font-medium text-[#1a1a1a] mb-8">
+            {lang === "vi" ? "Bài viết nổi bật" : "Popular articles"}
+          </h1>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="help-featured-list">
+            {articles.filter((a) => a.isPopular).map((article) => (
+              <Link
+                key={article.id}
+                href={`${localizedHref(lang, "help-center")}/${getArticleSlug(article)}`}
+                className="block bg-gray-100 border border-[#E5E7EB] rounded-md p-5 hover:border-[#1a1a1a] transition-colors no-underline"
+              >
+                <p className="text-[0.875rem] text-gray-600 mb-2">
+                  {getCategoryLabel(article.category, lang)} › {getParentLabel(article.parent, lang)}
+                </p>
+                <h2 className="text-[1.125rem] font-normal leading-[1.5] text-[#1a1a1a]">{article.title}</h2>
+              </Link>
+            ))}
+          </div>
+          {!articles.some((a) => a.isPopular) && (
+            <div className="text-center py-12 text-gray-500">
+              {lang === "vi" ? "Chưa có bài viết nổi bật." : "No popular articles yet."}
+            </div>
+          )}
+        </div>
+      ) : (
+      <div className="container mx-auto px-4 sm:px-0 py-8">
         {/* The article view has its own h1; this listing view had none. */}
         <h1 className="sr-only">
           {categoryFilter
@@ -208,6 +206,7 @@ export function CategoriesContent({ lang }: CategoriesContentProps) {
           </div>
         )}
       </div>
+      )}
       <ScrollToTop />
     </main>
   );

@@ -40,6 +40,7 @@ export default async function HelpCenterSearchPage() {
           { label: dict.breadcrumb.helpCenterSearch },
         ]}
         lang={locale}
+        className="bg-gray-100"
       />
       <Suspense
         fallback={
