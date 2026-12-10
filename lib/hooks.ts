@@ -132,6 +132,15 @@ export function useTopDestinations(limit = 10) {
   });
 }
 
+/**
+ * What a search box sends (vande-0612 #032): NFC — some keyboards type
+ * Vietnamese as letters plus combining marks, which the API's stored names
+ * never matched — with no spaces at the ends, which phone keyboards add.
+ */
+function searchQuery(query: string): string {
+  return query.normalize("NFC").replace(/\s+/g, " ").trim();
+}
+
 export function useSearchDestinations(query: string, enabled = true) {
   return useQuery({
     queryKey: queryKeys.destinations.search(query),
@@ -143,7 +152,7 @@ export function useSearchDestinations(query: string, enabled = true) {
           // Filter inactive records server-side: they used to be dropped after
           // the fact, so a page of results could arrive mostly empty and hide
           // real suggestions behind the 20-row window.
-          filters: JSON.stringify({ search: query, isActive: true, hasPlans: true }),
+          filters: JSON.stringify({ search: searchQuery(query), isActive: true, hasPlans: true }),
         },
         undefined,
         signal
@@ -293,7 +302,7 @@ export function useSearchRegions(query: string, enabled = true) {
           limit: "20",
           // Same reason as useSearchDestinations: keep inactive regions out of
           // the 20-row window so every matching suggestion actually shows.
-          filters: JSON.stringify({ search: query, isActive: true, hasPlans: true }),
+          filters: JSON.stringify({ search: searchQuery(query), isActive: true, hasPlans: true }),
           orderBy: "name",
           order: "ASC"
         },
