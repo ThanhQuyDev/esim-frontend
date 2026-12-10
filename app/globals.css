@@ -30,6 +30,96 @@
   display: table !important;
 }
 
+/* ── Tables in a blog article (vande-0612 #046 C16), as on saily.com/blog:
+   a rounded frame; on a computer the columns share the width equally and
+   rows grow with their text; on a phone the table keeps readable columns and
+   scrolls inside the frame, not the page. Gray headings, #1a1a1a cells,
+   striped rows that darken on hover. ── */
+.table-scroll-wrap.blog-table {
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+  margin: 1.5rem 0;
+  background: #fff;
+}
+.table-scroll-wrap.blog-table table {
+  width: 100% !important;
+  min-width: 0;
+  table-layout: fixed !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0;
+  overflow: visible;
+}
+.blog-table th,
+.blog-table td {
+  padding: 0.75rem 1rem !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  text-align: left !important;
+  vertical-align: top;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.blog-table th,
+.blog-table thead td {
+  color: #6b7280;
+  font-weight: 400;
+}
+.blog-table tbody td {
+  color: #1a1a1a;
+}
+.blog-table tbody td:first-child {
+  font-weight: 500;
+}
+.blog-table tr:last-child > td,
+.blog-table tr:last-child > th {
+  border-bottom: 0 !important;
+}
+.table-scroll-wrap.blog-table thead tr,
+.table-scroll-wrap.blog-table tbody tr:nth-child(even) {
+  background-color: #fff;
+}
+.table-scroll-wrap.blog-table tbody tr:nth-child(odd) {
+  background-color: #f3f4f6;
+}
+.blog-table tbody tr {
+  transition: background-color 0.15s;
+}
+/* The editor puts the heading row (<th>) inside <tbody>: keep it white and
+   start the gray stripe on the first row of data. */
+.table-scroll-wrap.blog-table tbody tr:has(> th) {
+  background-color: #fff;
+}
+.table-scroll-wrap.blog-table tbody:has(> tr:first-child > th) > tr:nth-child(even) {
+  background-color: #f3f4f6;
+}
+.table-scroll-wrap.blog-table tbody:has(> tr:first-child > th) > tr:nth-child(odd) {
+  background-color: #fff;
+}
+.table-scroll-wrap.blog-table tbody tr:not(:has(> th)):hover {
+  background-color: #e5e7eb !important;
+}
+.blog-table th p,
+.blog-table td p {
+  margin: 0 !important;
+}
+@media (max-width: 640px) {
+  .table-scroll-wrap.blog-table table {
+    width: max-content !important;
+    min-width: 100%;
+    table-layout: auto !important;
+  }
+  .blog-table th,
+  .blog-table td {
+    padding: 0.625rem 0.75rem !important;
+    min-width: 7.5rem;
+    max-width: 13rem;
+    font-size: 0.9375rem;
+  }
+}
+
 /* Mobile: tables inside scroll wrapper scroll independently */
 @media (max-width: 640px) {
   .table-scroll-wrap table {

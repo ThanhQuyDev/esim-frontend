@@ -80,7 +80,8 @@ export function processBlogContent(html: string): {
   // Wrap tables in scrollable containers so they scroll independently
   const wrappedHtml = processedHtml.replace(
     /<table([^>]*)>([\s\S]*?)<\/table>/gi,
-    '<div class="table-scroll-wrap overflow-x-auto w-full"><table$1>$2</table></div>'
+    // blog-table: the article table style (vande-0612 #046 C16, globals.css).
+    '<div class="table-scroll-wrap blog-table overflow-x-auto w-full"><table$1>$2</table></div>'
   );
 
   return { headings, html: wrappedHtml };
