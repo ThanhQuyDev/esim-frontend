@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getLocale } from "next-intl/server";
+import { getSeoMetadata } from "@/lib/seo";
+import { getCmsSeoUrlForPage } from "@/lib/cms-seo-url";
 import type { Metadata } from "next";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { FooterSection } from "@/components/layout/sections/footer";
@@ -42,10 +44,13 @@ const COPY = {
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await getLocale()) as Locale;
   const copy = COPY[locale === "en" ? "en" : "vi"];
-  return {
-    title: `${copy.title} — esim.vn`,
-    description: copy.lead,
-  };
+  // The SEO row saved for the page, else the page's own copy (vande-0612 #045).
+  return getSeoMetadata(
+    getCmsSeoUrlForPage("/legal", locale),
+    { title: `${copy.title} — esim.vn`, description: copy.lead },
+    undefined,
+    { revalidate: 60 }
+  );
 }
 
 export default async function LegalIndexPage() {

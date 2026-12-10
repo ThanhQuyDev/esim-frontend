@@ -24,8 +24,12 @@ import type { Locale } from "@/lib/i18n-config";
 export async function generateMetadata() {
   const locale = await getLocale();
   const dict = await getDictionary(locale as Locale);
+  // The English home's row is "/en/home"; an admin who types "/en" (the
+  // address in the browser) gets it too (vande-0612 #045). Not "/" for the
+  // Vietnamese one: every page falls back to the "/" row.
+  const homeUrl = getCmsSeoUrlForHome(locale as Locale);
   return getSeoMetadata(
-    getCmsSeoUrlForHome(locale as Locale),
+    locale === "vi" ? homeUrl : [homeUrl, `/${locale}`],
     { title: dict.metadata.title, description: dict.metadata.description }
   );
 }

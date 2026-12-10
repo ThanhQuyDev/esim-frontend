@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
+import { getSeoMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { FooterSection } from "@/components/layout/sections/footer";
@@ -30,10 +31,15 @@ export async function generateMetadata({
   if (!policy) return {};
 
   const content = policy.content[locale];
-  return {
-    title: `${content.title} — esim.vn`,
-    description: content.title,
-  };
+  // The SEO row saved for the page, else the policy's own title
+  // (vande-0612 #045). Built ahead of time, so the row is re-read every minute.
+  const seoUrl = locale === "vi" ? `/phap-ly/${policy.urlSlug.vi}` : `/${locale}/legal/${policy.urlSlug[locale]}`;
+  return getSeoMetadata(
+    seoUrl,
+    { title: `${content.title} — esim.vn`, description: content.title },
+    undefined,
+    { revalidate: 60 }
+  );
 }
 
 export default async function LegalPolicyPage({

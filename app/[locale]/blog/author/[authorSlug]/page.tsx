@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { getDictionary } from "@/lib/dictionaries";
 import { getBlogAuthor, getBlogsByAuthor, localizedAuthor } from "@/lib/api";
 import { getLocale } from "next-intl/server";
+import { getSeoMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/i18n-config";
 import type { Metadata } from "next";
@@ -21,9 +22,15 @@ export async function generateMetadata({
   if (!author) return {};
   const { name, description } = localizedAuthor(author, locale);
   const slug = decodeURIComponent(params.authorSlug);
-  return {
+  // The SEO row saved for the page, else the author's own name and bio
+  // (vande-0612 #045: the CMS had no say here).
+  const seoUrl = locale === "vi" ? `/blog/tac-gia/${slug}` : `/${locale}/blog/author/${slug}`;
+  const metadata = await getSeoMetadata(seoUrl, {
     title: name,
     description: description ?? `Articles by ${name}`,
+  });
+  return {
+    ...metadata,
     // The author's page in both languages (vande-0612 #043).
     alternates: authorAlternates(locale, slug),
   };

@@ -13,6 +13,7 @@ import { getSeoMetadata } from "@/lib/seo";
 import { getLocale } from "next-intl/server";
 import {
   fromUrlSlug,
+  isKnownCategory,
   resolveCategoryKey,
   resolveParentKey,
 } from "@/components/layout/sections/help-center/category-config";
@@ -38,7 +39,7 @@ export async function generateMetadata({
 /** A help category, or an article, answers at this slug. */
 async function helpSlugExists(slug: string, locale: string): Promise<boolean> {
   const possibleCatKey = resolveCategoryKey(fromUrlSlug(slug));
-  if (possibleCatKey && possibleCatKey !== slug) {
+  if (isKnownCategory(slug)) {
     const res = await fetchHelpCenterArticles(locale).catch(() => null);
     if (
       res?.data.some(
@@ -74,9 +75,10 @@ export default async function HelpCenterSlugPage({
   const crumbLabel = fromUrlSlug(slug);
 
   // Check if the resolved key is a valid category
+  // A known category whose id is spelt like its English slug ("faq",
+  // "troubleshooting") counts too: they answered 404 (vande-0612 #045).
   const isCategory =
-    possibleCatKey &&
-    possibleCatKey !== slug &&
+    isKnownCategory(slug) &&
     helpCenterRes.data.some(
       (a) =>
         resolveCategoryKey(a.category) === possibleCatKey ||
