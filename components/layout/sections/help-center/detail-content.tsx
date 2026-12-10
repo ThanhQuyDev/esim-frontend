@@ -396,7 +396,7 @@ export function DetailContent({
             {/* === LEVEL 3: Article detail (Bug 2.4: Rich Text) === */}
             {titleSlug && selectedArticle ? (
               <div className="my-10">
-                <h1 className="text-[1.9rem] sm:text-2xl md:text-3xl font-medium mb-4">
+                <h1 className="text-[1.875rem] sm:text-2xl md:text-3xl font-medium mb-4">
                   {selectedArticle.title}
                   {selectedArticle.isPopular && (
                     <Star className="inline-block w-5 h-5 ml-2 text-yellow-400 fill-yellow-400" aria-label="Popular article" />

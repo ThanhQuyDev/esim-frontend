@@ -78,7 +78,7 @@ export function ArticleFooter({
             >
               {t.ctaTitle}
             </h3>
-            <p className="text-base sm:text-sm text-gray-600 leading-relaxed max-w-xl">
+            <p className="text-base sm:text-sm text-gray-600 leading-normal max-w-xl">
               {t.ctaSubtitle}
             </p>
           </div>

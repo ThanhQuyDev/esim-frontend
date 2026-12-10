@@ -100,7 +100,7 @@ export function BlogSection({ dict, lang }: BlogSectionProps) {
                 </div>
                 <h3 className="font-display font-semibold text-lg text-white mb-2.5 line-clamp-2 group-hover:text-primary transition-colors duration-300">{post.title}</h3>
                 {post.excerpt && (
-                  <p className="text-base sm:text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-4 flex-1">{post.excerpt}</p>
+                  <p className="text-base sm:text-sm text-muted-foreground leading-normal line-clamp-3 mb-4 flex-1">{post.excerpt}</p>
                 )}
                 <Link href="#" className="inline-flex items-center gap-1.5 text-base sm:text-sm text-primary font-medium hover:text-primary/80 transition-colors mt-auto group/link">
                   {dict.readMore}

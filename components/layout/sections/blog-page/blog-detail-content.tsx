@@ -224,7 +224,7 @@ export function BlogDetailContent({ lang, slug, initialBlog }: BlogDetailContent
                     <div className="flex flex-col gap-12">
                       {/* Article body */}
                       <div
-                        className="article-body prose prose-slate max-w-[800px] prose-headings:font-bold prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-blockquote:border-l-4 prose-blockquote:border-gray-300 prose-blockquote:pl-4 prose-img:rounded-lg prose-a:no-underline hover:prose-a:underline [&_p]:text-base [&_p]:leading-[1.625] [&_table]:!border-collapse [&_table]:!border [&_table]:!border-gray-300 [&_table]:!my-4 [&_table]:!rounded-none [&_th]:!border [&_th]:!border-gray-300 [&_th]:!p-2 [&_th]:!text-left [&_th]:!rounded-none [&_td]:!border [&_td]:!border-gray-300 [&_td]:!p-2 [&_td]:!rounded-none"
+                        className="article-body prose prose-slate max-w-[800px] prose-headings:font-bold prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-blockquote:border-l-4 prose-blockquote:border-gray-300 prose-blockquote:pl-4 prose-img:rounded-lg prose-a:no-underline hover:prose-a:underline [&_p]:text-base [&_p]:leading-[1.5] [&_li]:leading-[1.5] [&_table]:!border-collapse [&_table]:!border [&_table]:!border-gray-300 [&_table]:!my-4 [&_table]:!rounded-none [&_th]:!border [&_th]:!border-gray-300 [&_th]:!p-2 [&_th]:!text-left [&_th]:!rounded-none [&_td]:!border [&_td]:!border-gray-300 [&_td]:!p-2 [&_td]:!rounded-none"
                         dangerouslySetInnerHTML={{ __html: processedContent }}
                       />
 

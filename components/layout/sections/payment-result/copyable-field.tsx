@@ -38,7 +38,7 @@ export function CopyableField({
           {copiedField === fieldKey ? copiedLabel : copyLabel}
         </button>
       </div>
-      <p className="text-base sm:text-sm font-mono text-gray-900 break-all leading-relaxed">
+      <p className="text-base sm:text-sm font-mono text-gray-900 break-all leading-normal">
         {value}
       </p>
     </div>

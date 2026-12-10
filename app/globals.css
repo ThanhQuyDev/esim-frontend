@@ -274,7 +274,7 @@ html {
 
   /* Headings */
   .heading-2xl {
-    @apply text-[1.9rem] leading-[1.15] font-medium tracking-tight;
+    @apply text-[1.875rem] leading-[1.15] font-medium tracking-tight;
   }
 
   @screen md {
@@ -306,7 +306,7 @@ html {
   }
 
   .heading-lg {
-    @apply text-[1.3rem] leading-[1.25] font-medium;
+    @apply text-[1.375rem] leading-[1.25] font-medium;
   }
 
   @screen lg {
@@ -350,8 +350,9 @@ html {
     }
   }
 
+  /* 1rem text reads at line-height 1.5, not 1.625 (vande-0612 #046 C01). */
   .body-md {
-    @apply text-base leading-relaxed;
+    @apply text-base leading-normal;
   }
 
   .body-md-medium {
@@ -375,7 +376,7 @@ html {
   }
 
   .body-sm-medium {
-    @apply text-base leading-relaxed font-medium;
+    @apply text-base leading-normal font-medium;
   }
 
   @screen lg {

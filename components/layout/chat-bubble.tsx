@@ -921,7 +921,7 @@ function MessageBubble({
         </div>
       )}
       <div
-        className={`max-w-[75%] rounded-2xl text-base sm:text-sm leading-relaxed ${
+        className={`max-w-[75%] rounded-2xl text-base sm:text-sm leading-normal ${
           hasMedia && !hasTextContent
             ? "p-0 bg-transparent"
             : isOwn

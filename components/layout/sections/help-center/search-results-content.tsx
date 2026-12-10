@@ -208,7 +208,7 @@ export function SearchResultsContent({ lang }: SearchResultsContentProps) {
                             </li>
                           </ol>
                         </nav>
-                        <p className="text-base sm:text-sm text-primary mt-2 leading-relaxed">
+                        <p className="text-base sm:text-sm text-primary mt-2 leading-normal">
                           {highlightQuery(getSnippet(article.content, query), query)}
                         </p>
                       </header>
