@@ -113,6 +113,8 @@ export function useChatSocket({ asGuest = false }: { asGuest?: boolean } = {}) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
+  /** Counts replies from the team as they arrive, to ring for each (#036). */
+  const [incoming, setIncoming] = useState(0);
 
   const guest = !token;
   const myId = token ? (user?.id ?? null) : GUEST_USER_ID;
@@ -183,6 +185,8 @@ export function useChatSocket({ asGuest = false }: { asGuest?: boolean } = {}) {
       // Increment unread if message is from admin (not from current user)
       if (msg.senderId !== myIdRef.current) {
         setUnreadCount((prev) => prev + 1);
+        // A person answered — not the automatic welcome (vande-0612 #036).
+        if (msg.senderId != null) setIncoming((n) => n + 1);
       }
     });
 
@@ -269,6 +273,7 @@ export function useChatSocket({ asGuest = false }: { asGuest?: boolean } = {}) {
     markAsRead,
     react,
     unreadCount,
+    incoming,
     userId: myId,
     /** Chatting without an account (#023): text only. */
     guest,

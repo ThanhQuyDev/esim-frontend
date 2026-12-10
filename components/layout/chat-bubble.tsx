@@ -13,7 +13,8 @@ import {
 import { useChatSocket, type ChatMessage, type ChatMessageQuote } from "@/lib/chat-socket";
 import { uploadToCloudinary, validateChatFile, type FileAttachment } from "@/lib/cloudinary";
 import { useAuth } from "@/lib/auth";
-import { MessageCircle, MessagesSquare, X, Send, Loader2, Paperclip, Image as ImageIcon, CornerUpLeft, CornerUpRight, MoreHorizontal, Maximize2, Minimize2 } from "lucide-react";
+import { MessageCircle, MessagesSquare, X, Send, Loader2, Paperclip, Image as ImageIcon, CornerUpLeft, CornerUpRight, MoreHorizontal, Maximize2, Minimize2, Bell, BellOff } from "lucide-react";
+import { playChatChime, readChatSoundOn, setChatSoundOn, useChatSoundOn } from "@/lib/chat-sound";
 import { chatDayLabel, chatTime, startsNewDay } from "@/lib/chat-days";
 import { EmojiPicker, ReactionBar, ReactionPicker } from "./chat-reactions";
 import { splitChatLinks } from "@/lib/chat-links";
@@ -184,10 +185,20 @@ function useTitleNotification(unreadCount: number, chatOpen: boolean) {
 
 export function ChatBubble() {
   const [open, setOpen] = useState(false);
-  const { unreadCount, markAsRead } = useChatSocket();
+  const { unreadCount, markAsRead, incoming } = useChatSocket();
 
   // Browser title notification
   useTitleNotification(unreadCount, open);
+
+  // A reply rings while the chat window is closed, or the tab is in the
+  // background (vande-0612 #036) — unless the customer switched it off.
+  const openNow = useRef(open);
+  openNow.current = open;
+  useEffect(() => {
+    if (incoming === 0) return;
+    if (openNow.current && !document.hidden) return;
+    if (readChatSoundOn()) playChatChime();
+  }, [incoming]);
 
   // The launcher opens two choices: the chat here, and Zalo, which most
   // Vietnamese customers prefer (vande-2011 #022).
@@ -357,6 +368,7 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
   // Desktop window enlarged 1.5× from its "…" menu (vande-1411 #036).
   const [expanded, setExpanded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const soundOn = useChatSoundOn();
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const viewportBox = useVisualViewportBox(isMobile);
   const enterSends = useEnterSends();
@@ -476,10 +488,7 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
     target?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, []);
 
-  const handleFileSelect = useCallback(async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const sendFile = useCallback(async (file: File) => {
     const validationError = validateChatFile(file);
     if (validationError) return;
 
@@ -497,6 +506,11 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   }, [input, sendMessage, replyTo]);
+
+  const handleFileSelect = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) void sendFile(file);
+  }, [sendFile]);
 
   return (
     <div
@@ -533,9 +547,9 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         <div className="relative flex items-center gap-1">
-          {/* "…": enlarge or shrink the window, on a computer (vande-1411 #036). */}
-          {!isMobile && (
-            <>
+          {/* "…": the new-message sound on or off (vande-0612 #036), and on a
+              computer, enlarge or shrink the window (vande-1411 #036). */}
+          <>
               <button
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
@@ -550,8 +564,23 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-7 top-8 z-10 min-w-[170px] overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-sm text-gray-800 shadow-lg"
+                  className="absolute right-7 top-8 z-10 min-w-[210px] overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-sm text-gray-800 shadow-lg"
                 >
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={soundOn}
+                    onClick={() => {
+                      setChatSoundOn(!soundOn);
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-gray-100"
+                    data-testid="chat-sound-toggle"
+                  >
+                    {soundOn ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+                    {soundOn ? "Tắt âm thanh thông báo" : "Bật âm thanh thông báo"}
+                  </button>
+                  {!isMobile && (
                   <button
                     type="button"
                     role="menuitem"
@@ -565,10 +594,10 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
                     {expanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                     {expanded ? "Thu gọn cửa sổ" : "Mở rộng cửa sổ"}
                   </button>
+                  )}
                 </div>
               )}
             </>
-          )}
           <button
             onClick={onClose}
             className="rounded-full p-1 transition-colors hover:bg-white/20"
@@ -732,6 +761,15 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
               const el = e.currentTarget;
               el.style.height = "auto";
               el.style.height = `${Math.max(el.scrollHeight, 40)}px`;
+            }}
+            onPaste={(e) => {
+              // A copied picture or screenshot pasted into the box is sent
+              // like the paperclip, as in Zalo (vande-0612 #036). Text pastes
+              // as text; a visitor has no upload path (#023).
+              const file = Array.from(e.clipboardData?.files ?? [])[0];
+              if (!file || guest || uploading || !connected) return;
+              e.preventDefault();
+              void sendFile(file);
             }}
             onKeyDown={(e) => {
               // Never send mid-composition: Vietnamese IMEs (Telex/VNI) use Enter
