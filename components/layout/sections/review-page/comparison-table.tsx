@@ -19,7 +19,8 @@ interface CompanyLogo {
 }
 
 const companyLogos: CompanyLogo[] = [
-  { alt: "esim.vn logo", src: "/logo/logo_esimvn_white.svg", width: 76, height: 26 },
+  // 130×32 (was 76×26): as big as the competitors' logos beside it (vande-0612 #046 C10).
+  { alt: "esim.vn logo", src: "/logo/logo_esimvn_white.svg", width: 130, height: 32 },
   { alt: "Airalo logo", src: "/images/site/airalo-logo.svg", width: 59, height: 64 },
   { alt: "Holafly logo", src: "/images/site/holafly-logo.svg", width: 91, height: 28 },
   { alt: "Nomad logo", src: "/images/site/nomad-logo.svg", width: 57, height: 48 },
