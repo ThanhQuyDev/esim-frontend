@@ -533,3 +533,26 @@ test.describe("Thời điểm bắt đầu tính gói (vande-0411 #026)", () => 
     await expect(page.getByTestId("plan-validity-start")).toHaveCount(0);
   });
 });
+
+test.describe("Device check selects on the domestic page (vande-0612 #046 C27)", () => {
+  test("framed like the design, and the pointer moves the highlight", async ({ page }) => {
+    await mockLocalApi(page, "wintel");
+    await page.goto("/esim-noi-dia/test?carrier=wintel&lang=vi");
+    const d = page.locator(".ndd");
+    await d.locator("#dcT2").click();
+    const brand = d.locator("#dcBrandBtn");
+    await expect(brand).toBeVisible();
+    // The frame the domestic stylesheet used to lack.
+    await expect(brand).toHaveCSS("border-top-width", "1px");
+    await expect(brand).toHaveCSS("border-top-color", "rgb(209, 209, 214)");
+    await expect(d.locator("#dcModelBtn")).toHaveCSS("background-color", "rgb(245, 245, 247)");
+
+    await brand.click();
+    const list = d.locator("#dcBrandList");
+    await expect(list).toHaveCSS("position", "absolute");
+    const second = list.locator('[role="option"]').nth(1);
+    await second.hover();
+    await expect(second).toHaveClass(/is-act/);
+    await expect(second).toHaveCSS("background-color", "rgb(245, 245, 247)");
+  });
+});

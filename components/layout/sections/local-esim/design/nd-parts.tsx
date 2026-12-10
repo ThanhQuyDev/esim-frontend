@@ -919,6 +919,8 @@ export function DesignSelect({
               id={`${id}O${i}`}
               aria-selected={o.value === value}
               onMouseDown={(e) => e.preventDefault()}
+              // The pointer moves the grey highlight, as in the design (vande-0612 #046 C27).
+              onMouseEnter={() => setAct(i)}
               onClick={() => pick(i)}
             >
               {tx(o.label)}
