@@ -68,7 +68,8 @@ export function LocalEsimDetail({ carrier, lang, initialPlans, country, page }: 
   const p = useDomesticPurchase(plans, carrier, lang, `eSIM ${meta.label}`);
 
   const otherCarriers = allCarriers.filter((c) => c.provider !== carrier);
-  const crossHref = (provider: string) => localCarrierHref(lang, provider);
+  const crossHref = (provider: string) =>
+    localCarrierHref(lang, provider, allCarriers.find((c) => c.provider === provider)?.destination);
   const breadcrumb = {
     home: lang === "vi" ? "/" : `/${lang}`,
     destinations: localizedHref(lang, "destinations"),

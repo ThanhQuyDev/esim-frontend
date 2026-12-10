@@ -127,7 +127,7 @@ export function DestinationDropdown({ lang, dict, onClose }: DestinationDropdown
           titleVi: name,
           fromPrice: c.fromVndPrice,
           iconUrl: c.destination?.flagUrl ?? null,
-          href: localCarrierHref(lang, c.provider),
+          href: localCarrierHref(lang, c.provider, c.destination),
           meta,
         };
       }),

@@ -2,7 +2,8 @@ import {
   DomesticCarrierPage,
   domesticCarrierMetadata,
 } from "@/components/layout/sections/local-esim/domestic-carrier-page";
-import { carrierPageSlug, resolveDomesticCarrier } from "@/lib/domestic-url";
+import { resolveDomesticCarrier } from "@/lib/domestic-url";
+import { localCarrierSlug } from "@/components/layout/sections/local-esim/local-carrier-search";
 import { sellable } from "@/lib/sellable";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -341,7 +342,8 @@ export async function generateStaticParams() {
         }
       }
       for (const carrier of carriers) {
-        const slug = carrierPageSlug(carrier.provider);
+        // The slug set on its local destination (vande-0612 #018).
+        const slug = localCarrierSlug(locale, carrier.provider, carrier.destination);
         if (!params.some((p) => p.locale === locale && p.slug === slug)) {
           params.push({ locale, slug });
         }
@@ -380,7 +382,7 @@ export default async function UnifiedSlugPage({
     // A country or region of that name would win (vande-0411 #072).
     const carrier = await resolveDomesticCarrier(params.slug);
     if (carrier) {
-      return <DomesticCarrierPage carrier={carrier} locale={locale} />;
+      return <DomesticCarrierPage carrier={carrier} locale={locale} slug={params.slug} />;
     }
     const group = await resolveRegionGroup(params.slug, locale);
     if (group && group.slug === params.slug) {

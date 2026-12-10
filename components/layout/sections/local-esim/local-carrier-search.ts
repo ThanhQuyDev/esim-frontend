@@ -97,9 +97,26 @@ export function useMatchedLocalCarriers(query: string) {
   return { matches, isLoading };
 }
 
+/** The address fields of a carrier's local destination. */
+export type LocalCarrierSlugs = { slug?: string | null; slugVi?: string | null } | null | undefined;
+
+/**
+ * A carrier page's slug in one language: the one set on its local destination
+ * ("esim-vietnamobile" in Vietnamese, "vnm-esim" in English), the other
+ * language's when only one is set, and `esim-<carrier>` without a destination
+ * (vande-0612 #018 — it was always `esim-<carrier>`, so the page never lived
+ * where the admin put it).
+ */
+export function localCarrierSlug(lang: string, provider: string, page?: LocalCarrierSlugs): string {
+  const clean = (s?: string | null) => (s ?? "").trim().replace(/^\/+|\/+$/g, "");
+  const own = lang === "vi" ? clean(page?.slugVi) || clean(page?.slug) : clean(page?.slug) || clean(page?.slugVi);
+  return own || `esim-${provider}`;
+}
+
 /** Localized href of a carrier detail page: `/esim-itel`, `/en/esim-itel`. */
-export function localCarrierHref(lang: Locale, provider: string): string {
-  return lang === "vi" ? `/esim-${provider}` : `/${lang}/esim-${provider}`;
+export function localCarrierHref(lang: Locale, provider: string, page?: LocalCarrierSlugs): string {
+  const slug = localCarrierSlug(lang, provider, page);
+  return lang === "vi" ? `/${slug}` : `/${lang}/${slug}`;
 }
 
 /** Card title, e.g. "eSIM Wintel" (vi) / "Wintel eSIM" (en). */

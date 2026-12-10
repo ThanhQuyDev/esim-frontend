@@ -324,7 +324,7 @@ export function DestinationSearchModal({
                           return (
                             <div key={`local-${carrier.provider}`}>
                               <a
-                                href={localCarrierHref(lang, carrier.provider)}
+                                href={localCarrierHref(lang, carrier.provider, carrier.destination)}
                                 data-testid={`search-local-carrier-${carrier.provider}`}
                                 className="align-bottom focus-visible:outline-hidden focus-visible:shadow-focus text-text-primary active:text-text-primary hover:text-text-secondary block h-full group ease-out rounded-[8px] transition-colors duration-medium hover:bg-bg-primary active:bg-bg-primary"
                                 onClick={onClose}

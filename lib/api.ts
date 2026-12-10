@@ -1111,6 +1111,12 @@ export interface LocalCarrierPage {
   descriptionVi: string | null;
   avatarUrl: string | null;
   flagUrl: string | null;
+  /**
+   * The page's address set in the CMS, "esim-vietnamobile" / "vnm-esim"
+   * (vande-0612 #018). Older backends do not send it.
+   */
+  slug?: string | null;
+  slugVi?: string | null;
   parentId: number | null;
   /** The destination it belongs to, "Việt Nam" (vande-1411 #026). */
   parent?: {

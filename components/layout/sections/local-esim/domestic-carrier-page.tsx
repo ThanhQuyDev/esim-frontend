@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
   getDestinationBySlug,
   getLocalCarriers,
@@ -49,9 +49,13 @@ import type { Metadata } from "next";
  */
 
 /** Same candidates for the visible FAQ block and its FAQPage schema. */
-export function carrierFaqUrls(locale: Locale, carrier: string): string[] {
+export function carrierFaqUrls(
+  locale: Locale,
+  carrier: string,
+  page?: LocalCarrierPage | null,
+): string[] {
   return faqCandidateUrls({
-    pathname: carrierPagePath(locale, carrier),
+    pathname: carrierPagePath(locale, carrier, page),
     locale,
     // Falls back on the country pages' blanket FAQs, as before.
     entityType: "destination",
@@ -89,10 +93,11 @@ export async function domesticCarrierMetadata(
   revalidate: number,
 ): Promise<Metadata> {
   const plans = await getLocalPlansByCarrier(carrier, locale);
-  const meta = { label: carrierName(carrier, locale, await localPageOf(carrier)) };
-  const path = carrierPagePath(locale, carrier);
+  const page = await localPageOf(carrier);
+  const meta = { label: carrierName(carrier, locale, page) };
+  const path = carrierPagePath(locale, carrier, page);
   const metadata = await getSeoMetadata(
-    carrierCmsKeys(locale, carrier),
+    carrierCmsKeys(locale, carrier, page),
     locale === "vi"
       ? {
           title: `eSIM ${meta.label} nội địa Việt Nam | esim.vn`,
@@ -113,15 +118,30 @@ export async function domesticCarrierMetadata(
   metadata.alternates = {
     canonical: path,
     languages: {
-      vi: carrierPagePath("vi", carrier),
-      en: carrierPagePath("en", carrier),
+      vi: carrierPagePath("vi", carrier, page),
+      en: carrierPagePath("en", carrier, page),
     },
   };
   return metadata;
 }
 
-export async function DomesticCarrierPage({ carrier, locale }: { carrier: string; locale: Locale }) {
+export async function DomesticCarrierPage({
+  carrier,
+  locale,
+  slug,
+}: {
+  carrier: string;
+  locale: Locale;
+  /** The slug the visitor came in by. */
+  slug?: string;
+}) {
   const dict = await getDictionary(locale);
+  // The page lives at the slug set on its local destination (vande-0612 #018):
+  // the old `/esim-vnm`, or the other language's slug, moves there for good.
+  const own = carrierPagePath(locale, carrier, await localPageOf(carrier));
+  if (slug && own.split("/").pop() !== slug) {
+    permanentRedirect(own);
+  }
 
   const plans = await getLocalPlansByCarrier(carrier, locale);
   if (!plans) {
@@ -152,7 +172,7 @@ export async function DomesticCarrierPage({ carrier, locale }: { carrier: string
     }),
   );
 
-  const faqSlugs = carrierFaqUrls(locale, carrier);
+  const faqSlugs = carrierFaqUrls(locale, carrier, page);
 
   return (
     <main role="main">

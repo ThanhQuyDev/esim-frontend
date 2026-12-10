@@ -72,7 +72,7 @@ export function LocalCarrierGrid({
         return (
           <div key={carrier.provider}>
             <PickerCardLink
-              href={localCarrierHref(lang, carrier.provider)}
+              href={localCarrierHref(lang, carrier.provider, carrier.destination)}
               testId={`local-carrier-card-${carrier.provider}`}
               mark={
                 icon ? (
