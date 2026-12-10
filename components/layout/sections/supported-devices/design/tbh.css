@@ -10,3 +10,9 @@
 .tbh :where(svg){display:inline-block}
 .tbh .st svg{display:none}
 .tbh [hidden]{display:none!important}
+/* The light blue runs to the end of the white check card, open EID panel
+   included, fading to white only below it, as on the data calculator; it
+   was already white behind the card's lower half (vande-0612 #046 C36). */
+.tbh .top::before{bottom:-2.5rem;background:linear-gradient(180deg,#a6d2f3 0,#cae2f5 22%,#dceaf6 50%,#e9f1f9 80%,#f4f8fc 93%,#fff 100%)}
+/* "Câu hỏi thường gặp" at the design's 1.75rem (vande-0612 #046 C36). */
+.tbh .fa>h2{font-size:1.75rem!important}
