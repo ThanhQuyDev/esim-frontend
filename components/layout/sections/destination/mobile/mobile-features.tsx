@@ -437,7 +437,10 @@ export function MobileFeatures({
             {/* The supplier's own deadline when it stated one (#070); the old
                 generic wording only as a fallback. */}
             {activationDeadlineText(selectedPlan, lang) ??
-              (selectedPlan?.provider === 'viettel'
+              // Viettel's travel stock, or any Vietnamese carrier's created by hand
+              // (vande-0612 #017): the same 15 days.
+              (selectedPlan?.provider === 'viettel' ||
+              (selectedPlan?.isLocalInventory && !selectedPlan?.isDomesticEsim)
                 ? (lang === "vi" ? "15 ngày kể từ ngày mua" : "15 days from purchase")
                 : dict.delivery.activationDesc)}
           </span>
