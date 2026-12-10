@@ -7,7 +7,6 @@ import { MapPin, Loader2, X } from "lucide-react";
 import { useInfiniteDestinations, useRegions } from "@/lib/hooks";
 import { useDebounce } from "@/lib/use-debounce";
 import type { Locale } from "@/lib/i18n-config";
-import { localizedSlug } from "@/lib/slug";
 import { LocalCarrierGrid } from "@/components/layout/sections/local-esim/local-carrier-grid";
 import { useMatchedLocalCarriers } from "@/components/layout/sections/local-esim/local-carrier-search";
 import { toRegionListItems } from "@/lib/region-groups";
@@ -17,7 +16,7 @@ import {
   PickerTabs,
   destinationSub,
 } from "@/components/layout/sections/destination-picker/destination-picker";
-import { placeName } from "@/lib/esim-name";
+import { destinationCardHref, destinationCardName } from "@/lib/destination-cards";
 
 interface AllDestinationsContentProps {
   dict: Record<string, any>;
@@ -43,11 +42,11 @@ function DestinationCard({
   return (
     <div data-testid={`destination-card-${key}`}>
       <PickerCardLink
-        href={`${lang === "vi" ? "" : `/${lang}`}/${localizedSlug(item, lang) || item.code?.toLowerCase()}`}
+        href={destinationCardHref(item, lang)}
         testId={key}
         mark={<DestinationMark item={item} isRegion={isRegion} />}
-        // The place alone, "Việt Nam" (vande-1411 #021).
-        name={placeName((lang === "vi" ? item.titleVi : item.title) || item.name)}
+        // Shared with the page's ItemList schema (vande-0612 #042).
+        name={destinationCardName(item, lang)}
         sub={destinationSub(item, isRegion, lang, dict.from, money.format)}
       />
     </div>

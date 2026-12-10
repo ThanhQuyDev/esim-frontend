@@ -11,10 +11,7 @@ import {
   getPlansByDestinationSlug,
   getPlansByRegionSlug
 } from '@/lib/api';
-import {
-  buildItemPageSchema,
-  buildWebSiteSchema
-} from '@/lib/site-schema';
+import { buildItemPageSchema } from '@/lib/site-schema';
 import { buildArticleSchema } from '@/lib/article-schema';
 import { authorSlugFromPath, buildAuthorPageSchema } from '@/lib/author-schema';
 import { buildSeoTemplateVars } from '@/lib/seo-vars';
@@ -181,15 +178,11 @@ export async function PageStructuredData({ locale }: { locale: string }) {
   }
 
   // ── Site-level markup that was missing entirely (#076) ──────────────
-  // Homepage: who the site is and what it sells. Product pages: that the page is
-  // about one item. Blog posts: the article and who wrote it.
-  const isHomepage = normalizedPath === (localePrefix || '/');
-
-  // No generated `Service` any more: the SEO team writes its own in the CMS
-  // (vande-2011 #046).
-  const siteSchemas: Record<string, unknown>[] = isHomepage
-    ? [buildWebSiteSchema(locale)]
-    : [];
+  // Product pages: that the page is about one item. Blog posts: the article and
+  // who wrote it. The home page gets nothing generated but its FAQ
+  // (PageFaqSchema): the SEO team writes WebSite, Organization and the rest by
+  // hand in the CMS (vande-2011 #046 dropped Service, vande-0612 #042 WebSite).
+  const siteSchemas: Record<string, unknown>[] = [];
 
   if (entity && !graph) {
     siteSchemas.push(
@@ -259,14 +252,14 @@ export async function PageStructuredData({ locale }: { locale: string }) {
       {productSchema && (
         <script
           type='application/ld+json'
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdText(productSchema) }}
         />
       )}
       {siteSchemas.map((schema, index) => (
         <script
           key={index}
           type='application/ld+json'
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdText(schema) }}
         />
       ))}
     </>

@@ -4,13 +4,21 @@ import { resolveDomesticCarrier } from "./domestic-url";
 import { getCarrierMeta } from "@/components/layout/sections/local-esim/carrier-meta";
 import { routing } from "@/i18n/routing";
 import {
+  getBlogAuthor,
+  localizedAuthor,
   getBlogCategories,
   getBlogParentsByCategory,
   getDestinationBySlug,
   getRegionBySlug,
 } from "./api";
 import { categorySlug } from "@/components/layout/sections/blog-page/blog-detail-helpers";
-import { fromUrlSlug } from "@/components/layout/sections/help-center/category-config";
+import {
+  fromUrlSlug,
+  getCategoryLabel,
+  getParentLabel,
+  resolveCategoryKey,
+  resolveParentKey,
+} from "@/components/layout/sections/help-center/category-config";
 import type { BreadcrumbSchemaItem } from "./breadcrumb-schema";
 import { findPolicyBySlug } from "@/components/layout/sections/legal/policies";
 
@@ -38,6 +46,8 @@ const ROUTE_LABELS: Record<string, { key: string; parent?: string }> = {
   "/data-calculator": { key: "dataCalculator" },
   "/check-esim": { key: "checkEsim" },
   "/what-is-esim": { key: "whatIsEsim" },
+  // Spec v1.4, 5.14 (vande-0612 #042).
+  "/install-guide": { key: "installGuide" },
   "/coupon": { key: "coupon" },
   "/blog": { key: "blog" },
   "/blog/search": { key: "blogSearch", parent: "/blog" },
@@ -195,7 +205,13 @@ export async function resolveBreadcrumbTrail(
 
   const staticRoute = matchStaticRoute(path, lang);
   if (staticRoute) {
-    return [...ancestors(staticRoute, dict, lang), crumb(dict, staticRoute, lang)];
+    const own = crumb(dict, staticRoute, lang);
+    // "Tất cả điểm đến" on its own page, "Điểm đến" as a parent crumb — as the
+    // pages show them (vande-0612 #042).
+    if (staticRoute === "/destinations" && dict.breadcrumb?.allDestinations) {
+      own.label = dict.breadcrumb.allDestinations;
+    }
+    return [...ancestors(staticRoute, dict, lang), own];
   }
 
   const blogRoot = crumb(dict, "/blog", lang);
@@ -203,8 +219,12 @@ export async function resolveBreadcrumbTrail(
 
   // ── Blog family ───────────────────────────────────────────────────
   if (segments[0] === "blog") {
-    if (segments[1] === "author" && segments[2]) {
-      return [blogRoot, { label: readableSlug(segments[2]) }];
+    // /blog/tac-gia/<slug> (vi) or /blog/author/<slug>: the author's name as
+    // the page shows it, "Lại Hà", not "Lai ha" (vande-0612 #042).
+    if ((segments[1] === "author" || segments[1] === "tac-gia") && segments[2]) {
+      const author = await getBlogAuthor(decodeURIComponent(segments[2])).catch(() => null);
+      const name = author ? localizedAuthor(author, lang).name : "";
+      return [blogRoot, { label: name || readableSlug(segments[2]) }];
     }
     if (segments[1] && segments[2]) {
       const categoryName = await blogCategoryName(segments[1], lang);
@@ -222,15 +242,18 @@ export async function resolveBreadcrumbTrail(
   // ── Help centre family ────────────────────────────────────────────
   const helpRootSegment = lang === routing.defaultLocale ? "ho-tro" : "help-center";
   if (segments[0] === helpRootSegment) {
+    // Categories by the names the page shows — "Gói cước & thanh toán", not
+    // "goi_cuoc_thanh_toan" (vande-0612 #042).
+    const category = segments[1] ? resolveCategoryKey(fromUrlSlug(decodeURIComponent(segments[1]))) : "";
     if (segments[1] && segments[2]) {
       return [
         helpRoot,
-        { label: fromUrlSlug(segments[1]), href: `${helpRoot.href}/${segments[1]}` },
-        { label: fromUrlSlug(segments[2]) },
+        { label: getCategoryLabel(category, lang), href: `${helpRoot.href}/${segments[1]}` },
+        { label: getParentLabel(resolveParentKey(fromUrlSlug(decodeURIComponent(segments[2]))), lang) },
       ];
     }
     if (segments[1]) {
-      return [helpRoot, { label: fromUrlSlug(segments[1]) }];
+      return [helpRoot, { label: getCategoryLabel(category, lang) }];
     }
   }
 

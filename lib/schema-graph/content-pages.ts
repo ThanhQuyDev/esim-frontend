@@ -1,4 +1,7 @@
-import { authorSubPath } from "@/lib/blog-author-path";
+import { AUTHOR_SEGMENT, authorSubPath } from "@/lib/blog-author-path";
+import { BLOG_LISTING_LIMIT, blogIndexCards, blogParentFallbackTitle, blogsForPage } from "@/lib/blog-listing";
+import { categoryListing, parentListing } from "@/lib/blog-listing-server";
+import { groupHelpArticles, HELP_CATEGORY_PREVIEW, helpCategoryKeys, helpFeatured } from "@/lib/help-listing";
 import { cache } from "react";
 import { routing } from "@/i18n/routing";
 import {
@@ -10,8 +13,7 @@ import {
   getBlogParentsByCategory,
   getBlogs,
   getBlogsByAuthor,
-  getBlogsByCategory,
-  getBlogsByCategoryAndParent,
+  localizedAuthor,
   type Blog,
   type HelpCenterArticle,
 } from "@/lib/api";
@@ -31,6 +33,7 @@ import {
 } from "@/components/layout/sections/help-center/category-config";
 import { breadcrumbNode, faqNode, ORIGIN, usableImage } from "./product";
 import STATIC from "./static-pages.json";
+import { firstBodyImage } from "./rules";
 
 /**
  * Blog, help centre and author pages as one @graph each (vande-2011 #046,
@@ -62,8 +65,13 @@ function helpBase(lang: Lang): string {
   return lang === "vi" ? "/ho-tro" : "/help-center";
 }
 
-const helpArticles = cache(async () =>
-  (await fetchHelpCenterArticles().catch(() => ({ data: [] as HelpCenterArticle[] }))).data ?? []
+/**
+ * The help articles of one language — the list the help pages themselves
+ * fetch. Without the language the API returned both, and /ho-tro listed the
+ * English TikTok article next to the Vietnamese one (vande-0612 #042).
+ */
+const helpArticles = cache(async (lang: Lang) =>
+  (await fetchHelpCenterArticles(lang).catch(() => ({ data: [] as HelpCenterArticle[] }))).data ?? []
 );
 
 /** Which content page a path is, if any (cached per request). */
@@ -78,8 +86,9 @@ export const resolveContentPage = cache(async function resolveContentPage(
 
   if (seg[0] === "blog") {
     if (seg.length === 1) return { kind: "blogIndex" };
-    if (seg[1] === "author" && seg[2]) return { kind: "author", slug: seg[2] };
-    if (seg[1] === "search" || seg[1] === "author") return null;
+    // /blog/tac-gia/<slug> in Vietnamese, /en/blog/author/<slug> (vande-0612 #039).
+    if (seg[1] === AUTHOR_SEGMENT[lang] && seg[2]) return { kind: "author", slug: seg[2] };
+    if (seg[1] === "search" || seg[1] === "author" || seg[1] === "tac-gia") return null;
     const categories = await getBlogCategories(locale).catch(() => [] as string[]);
     const category = categories.find((c) => categorySlug(c) === seg[1]);
     if (category) {
@@ -96,7 +105,7 @@ export const resolveContentPage = cache(async function resolveContentPage(
 
   if (seg[0] === helpBase(lang).slice(1)) {
     if (seg.length === 1) return { kind: "helpIndex" };
-    const articles = await helpArticles();
+    const articles = await helpArticles(lang);
     if (seg.length === 2 && articles.some((a) => plain(a.slug) === seg[1])) {
       return { kind: "helpArticle", slug: seg[1] };
     }
@@ -124,9 +133,23 @@ async function trailNode(url: string, locale: string, path: string): Promise<Jso
     : null;
 }
 
-async function seoText(path: string): Promise<{ title?: string; description?: string }> {
+/**
+ * The page's <title> and meta description: its SEO record, else the site
+ * default the page's metadata falls back to. CollectionPage carries both
+ * (vande-0612 #042: "name = title web; description = description của web").
+ */
+async function seoText(path: string, locale: string, page: ContentPage): Promise<{ title: string; description: string }> {
   const seo = await fetchSeoConfigByUrl(path).catch(() => null);
-  return { title: seo?.metaTitle || undefined, description: seo?.metaDescription || undefined };
+  const dict = await getDictionary(locale as Locale);
+  const parts = path.split("/").filter(Boolean);
+  const fallbackTitle =
+    page.kind === "blogCategory" && page.parent
+      ? blogParentFallbackTitle(dict.metadata.title, parts[parts.length - 2], parts[parts.length - 1])
+      : dict.metadata.title;
+  return {
+    title: seo?.metaTitle || fallbackTitle,
+    description: seo?.metaDescription || dict.metadata.description,
+  };
 }
 
 function itemList(id: string, name: string, items: { name: string; url: string }[]): Json {
@@ -166,7 +189,7 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
   const vi = lang === "vi";
   const url = `${ORIGIN}${path === "/" ? "" : path}`;
   const nodes: Json[] = [];
-  const seo = await seoText(path);
+  const seo = await seoText(path, locale, page);
   // An article's trail runs through its category and sub-category: five
   // levels, as in the samples (Trang chủ › Blog › Du lịch › Cẩm nang › bài).
   let articleTrail: { name: string; item: string }[] | null = null;
@@ -174,11 +197,13 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
 
   switch (page.kind) {
     case "blogIndex": {
-      const latest = published((await getBlogs({ limit: 20, lang: locale }).catch(() => ({ data: [] as Blog[] }))).data)
-        .sort((a, b) => String(b.publishedAt ?? b.createdAt).localeCompare(String(a.publishedAt ?? a.createdAt)))
-        .slice(0, 7);
+      // The cards the page shows, from the same list in the same order — no
+      // fixed seven (vande-0612 #042).
+      const shown = blogIndexCards(
+        blogsForPage((await getBlogs({ limit: BLOG_LISTING_LIMIT, lang: locale }).catch(() => null))?.data, locale)
+      );
       nodes.push(
-        collectionPage(url, lang, seo.title ?? "Blog | esim.vn", seo.description, `${url}#latest`, {
+        collectionPage(url, lang, seo.title, seo.description, `${url}#latest`, {
           about: { "@id": `${url}#blog` },
         }),
         {
@@ -192,18 +217,18 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
           inLanguage: lang,
           publisher: { "@id": SHARED[lang].Organization["@id"] },
         },
-        itemList(`${url}#latest`, vi ? "Bài viết mới nhất" : "Latest articles", postItems(lang, latest))
+        itemList(`${url}#latest`, vi ? "Bài viết trên trang Blog" : "Articles on the blog page", postItems(lang, shown))
       );
       break;
     }
     case "blogCategory": {
-      const res = page.parent
-        ? await getBlogsByCategoryAndParent(page.category, page.parent, { limit: 100, lang: locale }).catch(() => null)
-        : await getBlogsByCategory(page.category, { limit: 100, lang: locale }).catch(() => null);
-      const posts = published(res?.data);
+      // The page's own list: its language only, the posts it shows.
+      const posts = page.parent
+        ? await parentListing(page.category, page.parent, locale)
+        : await categoryListing(page.category, categorySlug(page.category), locale);
       const label = page.parent ?? page.category;
       nodes.push(
-        collectionPage(url, lang, seo.title ?? `${label} | Blog esim.vn`, seo.description, `${url}#posts`),
+        collectionPage(url, lang, seo.title, seo.description, `${url}#posts`),
         itemList(`${url}#posts`, vi ? `Bài viết: ${label}` : `Articles: ${label}`, postItems(lang, posts))
       );
       break;
@@ -211,8 +236,10 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
     case "blogPost": {
       const post = await getBlogBySlug(page.slug, locale);
       if (!post) return null;
-      const title = seo.title ?? post.title;
-      const description = seo.description ?? post.excerpt ?? undefined;
+      const title = seo.title;
+      const description = seo.description;
+      // The post's own summary, not the page's meta description (#042).
+      const summary = post.excerpt?.trim() || undefined;
       const cover = usableImage(post.coverImage) ? post.coverImage! : ogImage(lang);
       const authorSlug = post.authorSlug || post.authorProfile?.slug || null;
       {
@@ -230,7 +257,9 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
         "@type": "WebPage",
         "@id": `${url}#webpage`,
         url,
-        headline: title,
+        // WebPage has a name, BlogPosting a headline — not the other way
+        // round (vande-0612 #042).
+        name: title,
         ...(description ? { description } : {}),
         inLanguage: lang,
         isPartOf: { "@id": SHARED[lang].WebSite["@id"] },
@@ -250,8 +279,8 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
       nodes.push({
         "@type": "BlogPosting",
         "@id": `${url}#article`,
-        name: title,
-        ...(description ? { description } : {}),
+        headline: post.title,
+        ...(summary ? { description: summary } : {}),
         url,
         inLanguage: post.language === "en" ? "en" : "vi",
         mainEntityOfPage: { "@id": `${url}#webpage` },
@@ -268,21 +297,23 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
     case "author": {
       const author = await getBlogAuthor(page.slug).catch(() => null);
       if (!author) return null;
-      const name = (vi ? author.name : author.nameEn || author.name) || page.slug;
+      // Name and description as the page's own metadata states them, so the
+      // ProfilePage reads like the <title> (vande-0612 #042).
+      const shown = localizedAuthor(author, locale);
+      const name = shown.name || page.slug;
       const posts = published(
         (await getBlogsByAuthor(page.slug, { lang: locale, limit: 50 }).catch(() => ({ data: [] as Blog[] }))).data
       );
       const personId = `${url}#person`;
       const avatar = usableImage(author.avatar) ? author.avatar! : null;
-      const about = (author as { descriptionEn?: string | null }).descriptionEn;
-      const description = (vi ? author.description : about || author.description) || undefined;
+      const description = shown.description || undefined;
       nodes.push(
         {
           "@type": "ProfilePage",
           "@id": `${url}#webpage`,
           url,
-          name: seo.title ?? (vi ? `${name} — Tác giả Blog eSIM esim.vn` : `${name} — esim.vn eSIM Blog author`),
-          ...(seo.description ?? description ? { description: seo.description ?? description } : {}),
+          name,
+          description: description ?? `Articles by ${name}`,
           inLanguage: lang,
           isPartOf: { "@id": SHARED[lang].WebSite["@id"] },
           breadcrumb: { "@id": `${url}#breadcrumb` },
@@ -315,11 +346,12 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
       break;
     }
     case "helpIndex": {
-      const articles = await helpArticles();
-      const categories = Array.from(new Set(articles.map((a) => resolveCategoryKey(a.category)))).filter(Boolean);
-      const featured = articles.filter((a) => a.isPopular);
+      // The cards the page shows: same list, same picks (vande-0612 #042).
+      const articles = await helpArticles(lang);
+      const categories = helpCategoryKeys(articles).map((k) => resolveCategoryKey(k)).filter(Boolean);
+      const featured = helpFeatured(articles);
       nodes.push(
-        collectionPage(url, lang, seo.title ?? (vi ? "Trung tâm trợ giúp | esim.vn" : "Help Center | esim.vn"), seo.description, `${url}#categories`),
+        collectionPage(url, lang, seo.title, seo.description, `${url}#categories`),
         itemList(
           `${url}#categories`,
           vi ? "Danh mục trợ giúp" : "Help categories",
@@ -338,33 +370,31 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
       break;
     }
     case "helpCategory": {
-      const articles = (await helpArticles()).filter((a) => resolveCategoryKey(a.category) === page.category);
+      // What the page lists, in its order: each sub-category heading followed
+      // by its first articles; on a sub-category, its articles (#042).
+      const groups = groupHelpArticles(await helpArticles(lang))[page.category] ?? {};
       const label = page.parent ? getParentLabel(page.parent, lang) : getCategoryLabel(page.category, lang);
-      let items: { name: string; url: string }[];
-      if (page.parent) {
-        items = articles
-          .filter((a) => resolveParentKey(a.parent) === page.parent)
-          .map((a) => ({ name: a.title, url: pageUrl(lang, `${helpBase(lang)}/${plain(a.slug)}`) }));
-      } else {
-        const parents = Array.from(new Set(articles.map((a) => resolveParentKey(a.parent)).filter(Boolean)));
-        items = [
-          ...parents.map((p) => ({
-            name: getParentLabel(p, lang),
-            url: pageUrl(lang, `${helpBase(lang)}/${toLocalizedCategorySlug(page.category, lang)}/${toLocalizedParentSlug(p, lang)}`),
-          })),
-          ...articles.map((a) => ({ name: a.title, url: pageUrl(lang, `${helpBase(lang)}/${plain(a.slug)}`) })),
-        ];
-      }
+      const articleItem = (a: HelpCenterArticle) => ({ name: a.title, url: pageUrl(lang, `${helpBase(lang)}/${plain(a.slug)}`) });
+      const catSlug = toLocalizedCategorySlug(page.category, lang);
+      const items: { name: string; url: string }[] = page.parent
+        ? (groups[page.parent] ?? []).map(articleItem)
+        : Object.entries(groups).flatMap(([p, arts]) => [
+            { name: getParentLabel(p, lang), url: pageUrl(lang, `${helpBase(lang)}/${catSlug}/${toLocalizedParentSlug(p, lang)}`) },
+            ...arts.slice(0, HELP_CATEGORY_PREVIEW).map(articleItem),
+          ]);
       nodes.push(
-        collectionPage(url, lang, seo.title ?? `${label} | esim.vn`, seo.description, `${url}#items`),
+        collectionPage(url, lang, seo.title, seo.description, `${url}#items`),
         itemList(`${url}#items`, vi ? `Nội dung trong ${label}` : `In ${label}`, items)
       );
       break;
     }
     case "helpArticle": {
-      const article = (await helpArticles()).find((a) => plain(a.slug) === page.slug);
+      const article = (await helpArticles(lang)).find((a) => plain(a.slug) === page.slug);
       if (!article) return null;
-      const title = seo.title ?? article.title;
+      const title = seo.title;
+      // The first picture in the article, which the page shows; the site's
+      // default card only when there is none (vande-0612 #042).
+      const picture = firstBodyImage(article.content) ?? ogImage(lang);
       {
         const cat = resolveCategoryKey(article.category);
         const par = article.parent ? resolveParentKey(article.parent) : "";
@@ -389,20 +419,20 @@ export async function contentPageGraph(page: ContentPage, locale: string, path: 
           inLanguage: lang,
           isPartOf: { "@id": SHARED[lang].WebSite["@id"] },
           breadcrumb: { "@id": `${url}#breadcrumb` },
-          primaryImageOfPage: image(ogImage(lang)),
+          primaryImageOfPage: image(picture),
           mainEntity: { "@id": `${url}#article` },
         },
         {
           "@type": "Article",
           "@id": `${url}#article`,
-          headline: title,
+          headline: article.title,
           ...(seo.description ? { description: seo.description } : {}),
           inLanguage: (article as { language?: string }).language === "en" ? "en" : "vi",
           mainEntityOfPage: { "@id": `${url}#webpage` },
           dateModified: String(article.updatedAt).slice(0, 10),
           author: { "@id": SHARED[lang].Organization["@id"] },
           publisher: { "@id": SHARED[lang].Organization["@id"] },
-          image: image(ogImage(lang)),
+          image: image(picture),
           ...(section ? { articleSection: section } : {}),
         }
       );

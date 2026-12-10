@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { headers } from 'next/headers';
+import { jsonLdText } from '@/lib/schema-graph/product';
 import {
   getDestinationBySlug,
   getFaqs,
@@ -121,7 +122,7 @@ export async function PageFaqSchema({ locale }: { locale: string }) {
   return (
     <script
       type='application/ld+json'
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }}
     />
   );
 }

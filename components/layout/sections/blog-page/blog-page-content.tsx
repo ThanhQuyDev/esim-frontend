@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, ChevronDown, ChevronRight } from "lucide-react";
 import type { Blog, PaginatedResponse } from "@/lib/api";
 import type { Locale } from "@/lib/i18n-config";
+import { BLOG_LISTING_LIMIT, blogIndexSections, blogsForPage } from "@/lib/blog-listing";
 import { BlogCategoryNav } from "./blog-category-nav";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { BlogCard, CategoryBadge, BlogMeta, AuthorLink, blogDetailHref, categorySlug } from "./blog-card";
@@ -369,7 +370,7 @@ function CategoryTabPanel({
   const { data: blogs, isLoading } = useQuery({
     queryKey: ["blogs", "category", category, lang],
     queryFn: ({ signal }) => fetchBlogs(lang, 1, 6, category, signal),
-    select: (data) => data.data.filter((b) => b.isPublished),
+    select: (data) => blogsForPage(data.data, lang),
     enabled: isActive,
     staleTime: 5 * 60 * 1000,
   });
@@ -447,8 +448,8 @@ export function BlogPageContent({ lang, initialBlogs, initialCategories }: BlogP
   const { data: allBlogs, isLoading } = useQuery({
     queryKey: ["blogs", "all", lang],
     queryFn: async ({ signal }) => {
-      const res = await fetchBlogs(lang, 1, 20, undefined, signal);
-      return res.data.filter((b) => b.isPublished);
+      const res = await fetchBlogs(lang, 1, BLOG_LISTING_LIMIT, undefined, signal);
+      return blogsForPage(res.data, lang);
     },
     initialData: initialBlogs,
     staleTime: 2 * 60 * 1000,
@@ -457,14 +458,12 @@ export function BlogPageContent({ lang, initialBlogs, initialCategories }: BlogP
   const cats = categories ?? [];
   const blogs = allBlogs ?? [];
 
-  // Featured = most recent isPopular blog
-  const popularAll = blogs.filter((b) => b.isPopular);
-  const featuredBlog = popularAll[0] ?? blogs[0] ?? null;
-  // Popular articles = remaining isPopular blogs (exclude featured)
-  const popularBlogs = popularAll.filter((b) => b.id !== featuredBlog?.id).slice(0, 3);
-  // Recent = all other blogs not in featured or popular
-  const usedIds = new Set([featuredBlog?.id, ...popularBlogs.map((b) => b.id)].filter(Boolean));
-  const recentBlogs = blogs.filter((b) => !usedIds.has(b.id)).slice(0, 6);
+  // Featured, popular and recent — the same pick the page's ItemList makes.
+  const {
+    featured: featuredBlog,
+    popular: popularBlogs,
+    recent: recentBlogs,
+  } = blogIndexSections(blogs);
 
   if (isLoading) {
     return (

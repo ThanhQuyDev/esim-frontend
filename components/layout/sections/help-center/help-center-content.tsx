@@ -8,6 +8,7 @@ import { localizedHref } from "@/lib/route-mapping";
 import { helpCenterArticleSlug } from "@/lib/help-center-search";
 import { HelpCenterSearchBox } from "./help-center-search-box";
 import { ScrollToTop } from "./scroll-to-top";
+import { helpCategoryKeys, helpFeatured } from "@/lib/help-listing";
 import {
   getCategoryLabel,
   getParentLabel,
@@ -34,16 +35,10 @@ export function HelpCenterContent({ lang, initialArticles }: HelpCenterContentPr
   const [loading] = useState(!initialArticles);
 
   // Derive unique categories from API data
-  const categoryKeys = useMemo(() => {
-    const keys = new Set<string>();
-    for (const a of articles) keys.add(a.category);
-    return Array.from(keys);
-  }, [articles]);
+  const categoryKeys = useMemo(() => helpCategoryKeys(articles), [articles]);
 
-  // Popular/featured articles
-  const popularArticles = useMemo(() => {
-    return articles.filter((a) => a.isPopular).slice(0, 6);
-  }, [articles]);
+  // Popular/featured articles — the same pick as the page's ItemList (#042).
+  const popularArticles = useMemo(() => helpFeatured(articles), [articles]);
 
   return (
     <div>

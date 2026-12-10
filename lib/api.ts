@@ -118,7 +118,8 @@ export interface BlogAuthor {
 export function localizedAuthor(author: BlogAuthor, locale: string) {
   const english = locale === "en";
   return {
-    name: (english && author.nameEn?.trim()) || author.name,
+    // NFC: "Đức Thọ" was stored decomposed (vande-0612 #042).
+    name: ((english && author.nameEn?.trim()) || author.name || "").normalize("NFC"),
     description: (english && author.descriptionEn?.trim()) || author.description || null,
   };
 }

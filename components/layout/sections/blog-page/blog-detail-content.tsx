@@ -182,7 +182,10 @@ export function BlogDetailContent({ lang, slug, initialBlog }: BlogDetailContent
                     <time dateTime={blog.updatedAt}>
                       {new Date(blog.updatedAt).toLocaleDateString(
                         lang === "vi" ? "vi-VN" : "en-US",
-                        { year: "numeric", month: "long", day: "numeric" }
+                        // Vietnam time, as the server renders it: a reader in another time
+                        // zone got a different day, React threw the page away and rebuilt it,
+                        // and the head ended up with two JSON-LD blocks (vande-0612 #042).
+                        { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" }
                       )}
                     </time>
                   </p>

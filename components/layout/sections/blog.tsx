@@ -15,7 +15,8 @@ function formatDate(dateStr: string | null): string {
   if (!dateStr) return "";
   try {
     return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short", day: "numeric", year: "numeric",
+      // Vietnam time, as on the server: no hydration mismatch (#042).
+      month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Ho_Chi_Minh",
     });
   } catch { return ""; }
 }

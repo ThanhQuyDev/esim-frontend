@@ -3,7 +3,8 @@ import { BlogDetailContent } from "@/components/layout/sections/blog-page";
 import { FooterSection } from "@/components/layout/sections/footer";
 import { BlogCategoryNav } from "@/components/layout/sections/blog-page";
 import { getDictionary } from "@/lib/dictionaries";
-import { getBlogsByCategory, getBlogCategories, getBlogBySlug } from "@/lib/api";
+import { getBlogCategories, getBlogBySlug } from "@/lib/api";
+import { categoryListing } from "@/lib/blog-listing-server";
 import { getSeoMetadata } from "@/lib/seo";
 import { categorySlug, inPageLanguage, NOT_FOUND_METADATA } from "@/components/layout/sections/blog-page/blog-detail-helpers";
 import { notFound } from "next/navigation";
@@ -57,13 +58,7 @@ export default async function BlogSlugPage({
 
   if (categoryName) {
     // Render category listing
-    const blogsRes = await getBlogsByCategory(categoryName, { lang: locale, limit: 20 });
-    let blogs = blogsRes.data.filter((b) => b.isPublished);
-
-    if (blogs.length === 0) {
-      const retry = await getBlogsByCategory(slug, { lang: locale, limit: 20 });
-      blogs = retry.data.filter((b) => b.isPublished);
-    }
+    const blogs = await categoryListing(categoryName, slug, locale);
 
     return (
       <main role="main">

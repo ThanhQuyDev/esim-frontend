@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { jsonLdText } from '@/lib/schema-graph/product';
 import { getDictionary } from '@/lib/dictionaries';
 import { buildBreadcrumbSchema, homeCrumb } from '@/lib/breadcrumb-schema';
 import { resolveBreadcrumbTrail } from '@/lib/breadcrumb-trail';
@@ -34,7 +35,7 @@ export async function PageBreadcrumbSchema({ locale }: { locale: string }) {
   return (
     <script
       type='application/ld+json'
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }}
     />
   );
 }

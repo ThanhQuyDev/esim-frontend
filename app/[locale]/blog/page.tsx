@@ -1,6 +1,7 @@
 import { BlogPageContent } from "@/components/layout/sections/blog-page";
 import { FooterSection } from "@/components/layout/sections/footer";
 import { getBlogs, getBlogCategories } from "@/lib/api";
+import { BLOG_LISTING_LIMIT, blogsForPage } from "@/lib/blog-listing";
 import { getCmsSeoUrlForPage } from "@/lib/cms-seo-url";
 import { getDictionary } from "@/lib/dictionaries";
 import { getSeoMetadata } from "@/lib/seo";
@@ -20,11 +21,11 @@ export default async function BlogPage() {
   const locale = (await getLocale()) as Locale;
   const [dict, blogsRes, categories] = await Promise.all([
     getDictionary(locale),
-    getBlogs({ lang: locale, limit: 20 }),
+    getBlogs({ lang: locale, limit: BLOG_LISTING_LIMIT }),
     getBlogCategories(locale),
   ]);
 
-  const blogs = blogsRes.data.filter((b) => b.isPublished);
+  const blogs = blogsForPage(blogsRes.data, locale);
 
   return (
     <main role="main">

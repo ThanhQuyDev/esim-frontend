@@ -444,7 +444,8 @@ export function buildProductGraph(input: ProductGraphInput): Json | null {
       description: input.metaDescription,
       inLanguage: lang,
       isPartOf: { "@type": "WebSite", "@id": `${home}#website`, url: home, name: "esim.vn" },
-      about: { "@id": ids.product },
+      // No `about`: mainEntity already names the product, and the extra pointer
+      // made validators show #organization twice (vande-0612 #042).
       mainEntity: { "@id": ids.product },
       breadcrumb: { "@id": ids.bc },
       primaryImageOfPage: primaryImage(images, input.ogImage),
@@ -488,5 +489,7 @@ export function buildProductGraph(input: ProductGraphInput): Json | null {
 
 /** JSON for a <script> in <head>: `<` escaped so content can never close the tag. */
 export function jsonLdText(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
+  // NFC: names typed on a Mac arrive decomposed ("Đức Thọ" as o + combining
+  // dot) and compare unequal to the same name elsewhere (vande-0612 #042).
+  return JSON.stringify(data).normalize("NFC").replace(/</g, "\\u003c");
 }

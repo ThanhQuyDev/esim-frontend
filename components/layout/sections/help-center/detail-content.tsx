@@ -17,6 +17,7 @@ import { ArticleFooter } from "./article-footer";
 import { ArticleToc, processArticleContent } from "./article-toc";
 import { HelpCenterSearchBox } from "./help-center-search-box";
 import { ScrollToTop } from "./scroll-to-top";
+import { groupHelpArticles, HELP_CATEGORY_PREVIEW } from "@/lib/help-listing";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
@@ -92,22 +93,8 @@ export function DetailContent({
   // Articles from the API may use either canonical EN keys (`getting_started`)
   // or locale-specific variants (`bat_dau`). We normalize to canonical keys so
   // the sidebar, comparisons, and URL params all line up regardless of locale.
-  const grouped = useMemo<GroupedData>(() => {
-    const result: GroupedData = {};
-    for (const article of articles) {
-      const catKey = resolveCategoryKey(article.category) || article.category;
-      const parentKey = resolveParentKey(article.parent) || article.parent;
-      if (!result[catKey]) result[catKey] = {};
-      if (!result[catKey][parentKey]) result[catKey][parentKey] = [];
-      result[catKey][parentKey].push(article);
-    }
-    for (const cat of Object.values(result)) {
-      for (const parentKey of Object.keys(cat)) {
-        cat[parentKey].sort((a, b) => a.order - b.order);
-      }
-    }
-    return result;
-  }, [articles]);
+  // Shared with the page's ItemList schema (vande-0612 #042).
+  const grouped = useMemo<GroupedData>(() => groupHelpArticles(articles), [articles]);
 
   // Current category's parents
   const currentParents = grouped[category] || {};
@@ -419,7 +406,10 @@ export function DetailContent({
                   {lang === "vi" ? "Cập nhật lần cuối: " : "Last updated: "}
                   {new Date(selectedArticle.updatedAt).toLocaleDateString(
                     lang === "vi" ? "vi-VN" : "en-US",
-                    { year: "numeric", month: "long", day: "numeric" }
+                    // Vietnam time, as the server renders it: a reader in another time
+                    // zone got a different day, React threw the page away and rebuilt it,
+                    // and the head ended up with two JSON-LD blocks (vande-0612 #042).
+                    { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" }
                   )}
                 </div>
                 {/* Mobile TOC — visible only below lg, desktop uses right sidebar */}
@@ -507,7 +497,7 @@ export function DetailContent({
                         </h2>
 
                         <ul className="list-none p-0 m-0">
-                          {arts.slice(0, 6).map((article) => (
+                          {arts.slice(0, HELP_CATEGORY_PREVIEW).map((article) => (
                             <li key={article.id} className="w-full">
                               <div className="relative flex items-baseline py-2">
                                 <div className="flex-1">

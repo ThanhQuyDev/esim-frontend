@@ -1,5 +1,6 @@
 import { routing } from "@/i18n/routing";
-import { fetchSeoConfigByUrl } from "@/lib/api";
+import { fetchSeoConfigByUrl, getDestinations, getRegions } from "@/lib/api";
+import { destinationCardHref, destinationCardName, destinationCards } from "@/lib/destination-cards";
 import { getCmsSeoUrlForPage } from "@/lib/cms-seo-url";
 import { getDictionary } from "@/lib/dictionaries";
 import { resolveBreadcrumbTrail } from "@/lib/breadcrumb-trail";
@@ -8,6 +9,7 @@ import type { Locale } from "@/lib/i18n-config";
 import { loadPageFaqs } from "@/components/page-faq-schema";
 import { breadcrumbNode, faqNode, ORIGIN } from "./product";
 import STATIC from "./static-pages.json";
+import { dropAboutEqualToMainEntity } from "./rules";
 
 /**
  * The 17 static pages' schema (vande-2011 #046, Drive row 54 "SCHEMA TRANG
@@ -21,7 +23,39 @@ type Json = Record<string, any>;
 const DATA = STATIC as unknown as {
   shared: Record<"vi" | "en", Record<"Organization" | "WebSite", Json>>;
   pages: Record<string, Record<"vi" | "en", Json[]>>;
+  /** `slogan` and `knowsAbout`, on /gioi-thieu and /en/about-us only (spec v1.4, 4.5). */
+  aboutUsOrganization: Record<"vi" | "en", Json>;
 };
+
+/** /khu-vuc-bao-chi adds a press contact to the Organization (spec v1.4, 5.7). */
+const MEDIA_RELATIONS: Json = {
+  "@type": "ContactPoint",
+  contactType: "media relations",
+  email: "ceo@esim.com.vn",
+  availableLanguage: ["vi", "en"],
+};
+
+/**
+ * The ItemList of "Tất cả điểm đến": every card on screen, in screen order,
+ * from the same list the grid is built from (spec v1.4, 5.15).
+ */
+async function destinationsItemList(list: Json, lang: "vi" | "en"): Promise<void> {
+  const [destinations, regions] = await Promise.all([
+    getDestinations({ limit: 1000, orderBy: "name", order: "ASC" }).then((r) => r.data),
+    getRegions({ limit: 100, orderBy: "name", order: "ASC", filters: JSON.stringify({ isActive: true }) }).then(
+      (r) => r.data
+    ),
+  ]);
+  const cards = destinationCards(destinations, regions, lang);
+  const items = [...cards.countries, ...cards.cities, ...cards.regions];
+  list.numberOfItems = items.length;
+  list.itemListElement = items.map((item, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: destinationCardName(item, lang),
+    url: `${ORIGIN}${destinationCardHref(item, lang)}`,
+  }));
+}
 
 const LEGAL: Record<string, string> = {
   "chinh-sach-hoan-tien": "refund-policy",
@@ -54,6 +88,12 @@ export async function staticPageGraph(key: string, locale: string, path: string)
   const nodes: Json[] = JSON.parse(JSON.stringify(page));
   const main = nodes[0];
   const url: string = main.url;
+  nodes.forEach(dropAboutEqualToMainEntity);
+
+  if (key === "/destinations") {
+    const list = nodes.find((n) => n["@type"] === "ItemList");
+    if (list) await destinationsItemList(list, lang);
+  }
 
   // Title and description as the page's SEO record states them, when it has
   // one: the schema's name must read like the <title>.
@@ -85,9 +125,18 @@ export async function staticPageGraph(key: string, locale: string, path: string)
     : null;
 
   const shared = DATA.shared[lang];
+  // The standard Organization everywhere, but for two pages (spec v1.4, 4.5).
+  let organization: Json = shared.Organization;
+  if (key === "/about-us") organization = { ...organization, ...DATA.aboutUsOrganization[lang] };
+  if (key === "/press-area") {
+    organization = {
+      ...organization,
+      contactPoint: [...([] as Json[]).concat(organization.contactPoint ?? []), MEDIA_RELATIONS],
+    };
+  }
   return {
     "@context": "https://schema.org",
-    "@graph": [shared.Organization, shared.WebSite, ...nodes, ...(breadcrumb ? [breadcrumb] : [])],
+    "@graph": [organization, shared.WebSite, ...nodes, ...(breadcrumb ? [breadcrumb] : [])],
   };
 }
 

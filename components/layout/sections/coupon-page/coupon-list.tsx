@@ -68,6 +68,8 @@ export function CouponList({ dict, lang }: CouponListProps) {
       year: "numeric",
       month: "short",
       day: "numeric",
+      // Vietnam time, as on the server: no hydration mismatch (#042).
+      timeZone: "Asia/Ho_Chi_Minh",
     });
 
   const money = useMoney();

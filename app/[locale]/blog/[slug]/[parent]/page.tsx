@@ -2,7 +2,10 @@ import { canonicalOnly } from "@/lib/hreflang";
 import { FooterSection } from "@/components/layout/sections/footer";
 import { BlogCategoryNav } from "@/components/layout/sections/blog-page";
 import { getDictionary } from "@/lib/dictionaries";
-import { getBlogsByCategoryAndParent, getBlogCategories, getBlogParentsByCategory } from "@/lib/api";
+import { getBlogCategories, getBlogParentsByCategory } from "@/lib/api";
+import { parentListing } from "@/lib/blog-listing-server";
+import { blogParentFallbackTitle } from "@/lib/blog-listing";
+import { getSeoMetadata } from "@/lib/seo";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n-config";
 import type { Metadata } from "next";
@@ -33,11 +36,15 @@ export async function generateMetadata({
     return NOT_FOUND_METADATA;
   }
   const path = `/blog/${params.slug}/${params.parent}`;
-  return {
-    title: `${dict.metadata.title} - ${decodeURIComponent(params.slug)} - ${decodeURIComponent(params.parent)}`,
-    // Category listings: no translation to point at (vande-2011 #045).
-    alternates: canonicalOnly(locale === "vi" ? path : `/${locale}${path}`),
-  };
+  const seoUrl = locale === "vi" ? path : `/${locale}${path}`;
+  // The SEO record when there is one; the schema's CollectionPage reads the
+  // same title and description (vande-0612 #042).
+  const metadata = await getSeoMetadata(seoUrl, {
+    title: blogParentFallbackTitle(dict.metadata.title, params.slug, params.parent),
+    description: dict.metadata.description,
+  });
+  // Category listings: no translation to point at (vande-2011 #045).
+  return { ...metadata, alternates: canonicalOnly(seoUrl) };
 }
 
 export default async function BlogParentPage({
@@ -65,12 +72,7 @@ export default async function BlogParentPage({
     : null;
   if (!categoryName || !parentName) notFound();
 
-  const blogsRes = await getBlogsByCategoryAndParent(categoryName, parentName, {
-    lang: locale,
-    limit: 20,
-  });
-
-  const blogs = blogsRes.data.filter((b) => b.isPublished);
+  const blogs = await parentListing(categoryName, parentName, locale);
 
   return (
     <main role="main">
