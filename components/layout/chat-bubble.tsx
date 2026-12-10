@@ -13,7 +13,7 @@ import {
 import { useChatSocket, type ChatMessage, type ChatMessageQuote } from "@/lib/chat-socket";
 import { uploadToCloudinary, validateChatFile, type FileAttachment } from "@/lib/cloudinary";
 import { useAuth } from "@/lib/auth";
-import { MessageCircle, MessagesSquare, X, Send, Loader2, Paperclip, Image as ImageIcon, CornerUpLeft, MoreHorizontal, Maximize2, Minimize2 } from "lucide-react";
+import { MessageCircle, MessagesSquare, X, Send, Loader2, Paperclip, Image as ImageIcon, CornerUpLeft, CornerUpRight, MoreHorizontal, Maximize2, Minimize2 } from "lucide-react";
 import { chatDayLabel, chatTime, startsNewDay } from "@/lib/chat-days";
 import { EmojiPicker, ReactionBar, ReactionPicker } from "./chat-reactions";
 import { splitChatLinks } from "@/lib/chat-links";
@@ -49,13 +49,33 @@ function useVisualViewportBox(enabled: boolean): CSSProperties | undefined {
       setBox(undefined);
       return;
     }
-    const update = () => setBox({ top: viewport.offsetTop, height: viewport.height });
+    const update = () => {
+      // No keyboard: the whole screen again, by CSS (vande-0612 #035). Folding
+      // the keyboard away left the window at its keyboard-open height when
+      // the last resize never came (iOS fires it mid-animation), and it had
+      // to be dragged back up.
+      if (viewport.height >= window.innerHeight - 1 && viewport.offsetTop <= 0) setBox(undefined);
+      else setBox({ top: Math.max(0, viewport.offsetTop), height: viewport.height });
+    };
+    // Measured again once the keyboard has finished folding or opening.
+    const timers: number[] = [];
+    const settle = () => {
+      update();
+      for (const ms of [120, 350, 700]) timers.push(window.setTimeout(update, ms));
+    };
     update();
     viewport.addEventListener("resize", update);
     viewport.addEventListener("scroll", update);
+    window.addEventListener("resize", settle);
+    document.addEventListener("focusin", settle);
+    document.addEventListener("focusout", settle);
     return () => {
       viewport.removeEventListener("resize", update);
       viewport.removeEventListener("scroll", update);
+      window.removeEventListener("resize", settle);
+      document.removeEventListener("focusin", settle);
+      document.removeEventListener("focusout", settle);
+      timers.forEach((t) => window.clearTimeout(t));
     };
   }, [enabled]);
   return box;
@@ -373,6 +393,40 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
     };
   }, [isMobile]);
 
+  // With the keyboard up a phone pans the page under the chat when a swipe
+  // reaches past the message list (vande-0612 #035): only a swipe the list
+  // (or the text box) can still take is let through.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isMobile) return;
+    let startY = 0;
+    const onStart = (e: TouchEvent) => {
+      startY = e.touches[0]?.clientY ?? 0;
+    };
+    const onMove = (e: TouchEvent) => {
+      const dy = (e.touches[0]?.clientY ?? 0) - startY;
+      let el = e.target instanceof Element ? e.target : null;
+      while (el && el !== panelRef.current) {
+        const style = window.getComputedStyle(el);
+        const scrolls = /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight;
+        if (scrolls) {
+          const atTop = el.scrollTop <= 0;
+          const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+          if ((dy > 0 && !atTop) || (dy < 0 && !atBottom)) return;
+          break;
+        }
+        el = el.parentElement;
+      }
+      if (e.cancelable) e.preventDefault();
+    };
+    document.addEventListener("touchstart", onStart, { passive: true });
+    document.addEventListener("touchmove", onMove, { passive: false });
+    return () => {
+      document.removeEventListener("touchstart", onStart);
+      document.removeEventListener("touchmove", onMove);
+    };
+  }, [isMobile]);
+
   // Grow with the message up to ~5 lines, then scroll inside the box.
   useEffect(() => {
     const box = inputRef.current;
@@ -446,10 +500,11 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
 
   return (
     <div
+      ref={panelRef}
       className={
         isMobile
-          ? "fixed inset-x-0 top-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden bg-white"
-          : "fixed bottom-24 right-6 z-50 flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl transition-[width,height] duration-200"
+          ? "fixed inset-x-0 top-0 z-[1000] flex h-[100dvh] w-full flex-col overflow-hidden overscroll-none bg-white"
+          : "fixed bottom-24 right-6 z-[1000] flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl transition-[width,height] duration-200"
       }
       // Desktop: 360×480, or 1.5× that when enlarged, never taller than the
       // window leaves room for (vande-1411 #036).
@@ -812,7 +867,10 @@ function MessageBubble({
     <div
       id={`chat-msg-${message.id}`}
       data-testid={`chat-msg-${message.id}`}
-      className={`group flex scroll-mt-4 ${isOwn ? "justify-end" : "justify-start"}`}
+      // The customer's own messages against the right edge, their reaction and
+      // reply buttons on the left of them (vande-0612 #035): with the buttons
+      // on the right, a short message floated in the middle of the window.
+      className={`group flex scroll-mt-4 ${isOwn ? "flex-row-reverse justify-start" : "justify-start"}`}
     >
       {/* Admin logo — shown before admin messages */}
       {!isOwn && (
@@ -930,7 +988,7 @@ function MessageBubble({
         />
       </div>
 
-      {onReact && <ReactionPicker onReact={onReact} testId={`chat-react-${message.id}`} />}
+      {onReact && <ReactionPicker onReact={onReact} testId={`chat-react-${message.id}`} opensRight={isOwn} />}
 
       {/* Reply affordance. Always visible on touch — there is no hover there —
           and revealed on hover from a pointer, so the thread stays clean (#073). */}
@@ -939,11 +997,12 @@ function MessageBubble({
           type="button"
           onClick={() => onReply(message)}
           data-testid={`chat-reply-${message.id}`}
-          className="ml-1 mt-1 flex h-7 w-7 shrink-0 items-center justify-center self-start rounded-full text-gray-400 transition-opacity hover:bg-gray-200 hover:text-gray-600 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          className={`${isOwn ? "mr-1" : "ml-1"} mt-1 flex h-7 w-7 shrink-0 items-center justify-center self-start rounded-full text-gray-400 transition-opacity hover:bg-gray-200 hover:text-gray-600 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100`}
           aria-label="Trả lời tin nhắn này"
           title="Trả lời tin nhắn này"
         >
-          <CornerUpLeft className="h-3.5 w-3.5" />
+          {/* The arrow turns towards the message it answers. */}
+          {isOwn ? <CornerUpRight className="h-3.5 w-3.5" /> : <CornerUpLeft className="h-3.5 w-3.5" />}
         </button>
       )}
     </div>

@@ -114,9 +114,12 @@ function useKeepInView(open: boolean) {
 export function ReactionPicker({
   onReact,
   testId,
+  opensRight = false,
 }: {
   onReact: (emoji: string) => void;
   testId?: string;
+  /** Left of the message (the customer's own, vande-0612 #035): open rightwards. */
+  opensRight?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
@@ -127,7 +130,7 @@ export function ReactionPicker({
         type="button"
         onClick={() => setOpen((o) => !o)}
         data-testid={testId}
-        className="ml-0.5 mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 transition-opacity hover:bg-gray-200 hover:text-gray-600 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+        className={`${opensRight ? "mr-0.5" : "ml-0.5"} mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 transition-opacity hover:bg-gray-200 hover:text-gray-600 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100`}
         aria-label="Thả cảm xúc"
         title="Thả cảm xúc"
       >
@@ -137,7 +140,7 @@ export function ReactionPicker({
         <div
           ref={popup}
           role="menu"
-          className="absolute bottom-8 right-0 z-20 flex gap-0.5 rounded-full border border-gray-200 bg-white px-1.5 py-1 shadow-lg"
+          className={`absolute bottom-8 ${opensRight ? "left-0" : "right-0"} z-20 flex gap-0.5 rounded-full border border-gray-200 bg-white px-1.5 py-1 shadow-lg`}
         >
           {CHAT_REACTIONS.map((emoji) => (
             <button

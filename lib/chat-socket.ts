@@ -43,9 +43,11 @@ export type { FileAttachment } from "@/lib/cloudinary";
 // ===== Visitors (vande-2011 #023) =====
 
 /**
- * A visitor without an account chats under a key the server signed; it is kept
- * here so the conversation is still theirs on the next visit. When they sign
- * in, the server moves the conversation to the account and this is dropped.
+ * A visitor without an account chats under a key the server signed. It lives
+ * in a session cookie (vande-0612 #035): every tab of the browser shares it,
+ * and closing the browser ends it — the next visit is the next visitor, which
+ * is how the staff count them. When they sign in, the server moves the
+ * conversation to the account and this is dropped.
  */
 const GUEST_TOKEN_KEY = "esim_chat_guest";
 /** The server shows a visitor, and a visitor's messages, as user -1. */
@@ -53,7 +55,15 @@ export const GUEST_USER_ID = -1;
 
 function readGuestToken(): string | null {
   try {
-    return localStorage.getItem(GUEST_TOKEN_KEY);
+    const m = new RegExp(`(?:^|;\\s*)${GUEST_TOKEN_KEY}=([^;]+)`).exec(document.cookie);
+    if (m) return decodeURIComponent(m[1]);
+    // Kept in localStorage before #035: carried over once, then the cookie rules.
+    const old = localStorage.getItem(GUEST_TOKEN_KEY);
+    if (old) {
+      localStorage.removeItem(GUEST_TOKEN_KEY);
+      writeGuestToken(old);
+    }
+    return old;
   } catch {
     return null;
   }
@@ -61,11 +71,31 @@ function readGuestToken(): string | null {
 
 function writeGuestToken(value: string | null) {
   try {
-    if (value) localStorage.setItem(GUEST_TOKEN_KEY, value);
-    else localStorage.removeItem(GUEST_TOKEN_KEY);
+    // No max-age: a session cookie, gone when the browser closes.
+    document.cookie = value
+      ? `${GUEST_TOKEN_KEY}=${encodeURIComponent(value)}; path=/; samesite=lax`
+      : `${GUEST_TOKEN_KEY}=; path=/; max-age=0; samesite=lax`;
   } catch {
-    // Private mode: the visitor gets a new conversation next time.
+    // Cookies off: the visitor gets a new conversation next time.
   }
+}
+
+/**
+ * What the socket shows the server, read again on every (re)connection
+ * (vande-0612 #035). A fixed object kept sending a new visitor's first
+ * `{ asGuest: true }` after the key had come back, so a connection dropped
+ * while the phone slept or the tab idled came back as a brand-new visitor —
+ * the "new guest after 15 minutes" the staff saw.
+ */
+function socketAuth(token: string | null, asGuest: boolean): Record<string, unknown> | null {
+  const guestToken = readGuestToken();
+  if (token) {
+    // An earlier visitor conversation joins the account (#023).
+    return guestToken ? { token, guest: guestToken } : { token };
+  }
+  if (guestToken) return { guest: guestToken };
+  if (asGuest) return { asGuest: true };
+  return null;
 }
 
 // ===== Hook =====
@@ -98,21 +128,10 @@ export function useChatSocket({ asGuest = false }: { asGuest?: boolean } = {}) {
 
   // Connect socket when token is available
   useEffect(() => {
-    const guestToken = readGuestToken();
-    let auth: Record<string, unknown>;
-    if (token) {
-      // An earlier visitor conversation joins the account (#023).
-      auth = guestToken ? { token, guest: guestToken } : { token };
-    } else if (guestToken) {
-      auth = { guest: guestToken };
-    } else if (asGuest) {
-      auth = { asGuest: true };
-    } else {
-      return;
-    }
+    if (!socketAuth(token, asGuest)) return;
 
     const socket = io(`${API_BASE_URL}/chat`, {
-      auth,
+      auth: (send) => send(socketAuth(token, asGuest) ?? {}),
       transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionAttempts: 5,
