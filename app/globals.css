@@ -2623,7 +2623,8 @@ html {
 /* �� Shared article body typography (blog + help-center) �� */
 .article-body {
   color: #4d4e56;
-  line-height: 1.6;
+  /* 1.5, as the doc asks for article text (vande-0612 #046 C20) */
+  line-height: 1.5;
 }  
 /* Push chat bubble above mobile sticky bar */  
 @media (max-width: 767px) {

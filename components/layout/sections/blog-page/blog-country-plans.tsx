@@ -27,7 +27,7 @@ export function BlogCountryPlansList({ plans, lang }: { plans: Plan[]; lang: str
 
   return (
     <div className="flex flex-col w-full gap-6 max-md:px-4 p-6 rounded-sm md:rounded-md bg-[linear-gradient(#EEF1F6,#C9D6E9)] CountryPlansList">
-      <p className="heading-sm text-primary scroll-mt-20 xl:scroll-mt-24">
+      <p className="heading-sm !text-[1.25rem] sm:!text-[1.375rem] !leading-snug text-primary scroll-mt-20 xl:scroll-mt-24">
         {lang === "vi" ? "Bạn cần dữ liệu khi đến" : "Need data in"} {destinationName}?  {lang === "vi" ? "Hãy dùng eSIM ngay!" : "Get an eSIM!"}
       </p>
       <ul className="px-4 py-1 bg-primary rounded-sm">

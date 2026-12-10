@@ -20,6 +20,7 @@ function RelatedArticle({ article, lang }: { article: Blog; lang: string }) {
                 loading="lazy"
                 width={968}
                 height={507}
+                className="w-full h-auto aspect-[968/507] object-cover"
                 style={{ color: "transparent" }}
                 src={article.coverImage}
               />
@@ -168,7 +169,7 @@ export function BlogArticleFooter({ blog, lang, socialLinks }: { blog: Blog; lan
                     <div>
                       <div className="mt-6 mb-12">
                         <div className="flex flex-col gap-6">
-                          <p className="heading-sm scroll-mt-20 xl:scroll-mt-24">Related articles</p>
+                          <p className="heading-sm !text-[1.375rem] !leading-snug scroll-mt-20 xl:scroll-mt-24">{lang === "vi" ? "Bài viết liên quan" : "Related articles"}</p>
                           <div className="flex flex-col gap-6" data-testid="blog-related-articles">
                             {relatedBlogs.map((article) => (
                               <RelatedArticle key={article.id} article={article} lang={lang} />

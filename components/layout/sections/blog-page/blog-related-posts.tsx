@@ -18,7 +18,7 @@ export function BlogRelatedPosts({ posts, lang }: BlogRelatedPostsProps) {
 
   return (
     <div className="mt-8 border-t border-gray-200 pt-8">
-      <h2 className="heading-md mb-6 scroll-mt-20 xl:scroll-mt-24">
+      <h2 className="heading-md !text-[1.375rem] !leading-snug mb-6 scroll-mt-20 xl:scroll-mt-24">
         {heading}
       </h2>
       <div className="flex flex-col gap-6">
@@ -38,7 +38,7 @@ export function BlogRelatedPosts({ posts, lang }: BlogRelatedPostsProps) {
                     loading="lazy"
                     width={968}
                     height={507}
-                    className="w-full h-auto object-cover"
+                    className="w-full h-auto aspect-[968/507] object-cover"
                     sizes="(max-width: 640px) 100vw, 240px"
                     src={post.coverImage}
                   />

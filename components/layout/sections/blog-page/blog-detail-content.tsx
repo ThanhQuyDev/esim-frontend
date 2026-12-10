@@ -222,7 +222,7 @@ export function BlogDetailContent({ lang, slug, initialBlog }: BlogDetailContent
 
                       {/* Article body */}
                       <div
-                        className="article-body prose prose-slate max-w-[800px] prose-headings:font-bold prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-blockquote:border-l-4 prose-blockquote:border-gray-300 prose-blockquote:pl-4 prose-img:rounded-lg prose-a:no-underline hover:prose-a:underline [&_p]:text-base [&_p]:leading-[1.5] [&_li]:leading-[1.5]"
+                        className="article-body prose prose-slate max-w-[800px] prose-headings:font-bold prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-blockquote:border-l-4 prose-blockquote:border-gray-300 prose-blockquote:pl-4 prose-img:rounded-[0.75rem] prose-a:no-underline hover:prose-a:underline [&_p]:text-base [&_p]:leading-[1.5] [&_li]:leading-[1.5]"
                         dangerouslySetInnerHTML={{ __html: processedContent }}
                       />
 
@@ -260,7 +260,7 @@ export function BlogDetailContent({ lang, slug, initialBlog }: BlogDetailContent
           <div className="mx-4 sm:mx-auto">
             <div className="container mx-auto">
               <div className="grid sm:gap-x-8 grid-cols-12">
-                <div className="col-span-12 lg:col-start-2 lg:col-span-7">
+                <div className="col-span-12 lg:col-start-2 lg:col-span-7 pb-16 sm:pb-24">
                   <BlogRelatedPosts posts={relatedPosts} lang={lang} />
                 </div>
               </div>
