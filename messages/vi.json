@@ -177,7 +177,7 @@
     "destination": {
       "subtitle": "Hướng dẫn dùng eSIM ${name}",
       "title": "eSIM ${name} hoạt động như thế nào?",
-      "description": "Chỉ 3 bước: chọn gói eSIM ${name}, thanh toán và quét mã QR nhận qua email. Không cần đổi SIM vật lý, vẫn giữ nguyên số Việt Nam khi tới ${name}.",
+      "description": "Chỉ 3 bước: chọn gói eSIM ${name}, thanh toán và quét mã QR nhận qua email. Không cần đổi SIM vật lý, vẫn giữ nguyên số chính khi tới ${name}.",
       "steps": [
         {
           "number": "1",
@@ -199,7 +199,15 @@
           "description": "Gói tự động kích hoạt khi eSIM kết nối mạng lần đầu tại ${name} — không tính từ lúc bạn mua.",
           "imageAlt": "Bước 3: eSIM tự kích hoạt khi bạn đến ${name}."
         }
-      ]
+      ],
+      "demo": {
+        "active": "Đang hoạt động",
+        "remaining": "Dung lượng còn lại",
+        "expires": "Hết hạn sau",
+        "expiresValue": "29 ngày, 23 giờ",
+        "perDay": "{data} / ngày",
+        "unlimited": "Không giới hạn"
+      }
     }
   },
   "downloadApp": {

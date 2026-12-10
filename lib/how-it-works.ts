@@ -26,6 +26,52 @@ export interface HowItWorksDict {
   title: string;
   description: string;
   steps: HowItWorksStep[];
+  /**
+   * Step 3's "eSIM is live" card, drawn in HTML from the page's own data
+   * (flag, place, a real data allowance) so it follows the country and the
+   * language; the shared SVG could do neither (vande-0612 #046 C27).
+   */
+  demo?: HowItWorksDemo;
+}
+
+export interface HowItWorksDemo {
+  name: string;
+  flagUrl?: string | null;
+  /** "5GB / ngày", "10GB" or "Không giới hạn". */
+  data: string;
+  labels: { active: string; remaining: string; expires: string; expiresValue: string };
+}
+
+/**
+ * The allowance the step 3 card shows: the most offered daily size when the
+ * place sells daily plans, else the most offered total size, else unlimited.
+ */
+export function demoData(
+  plans: PlansByDestinationResponse | null | undefined,
+  t: { perDay: string; unlimited: string }
+): string | null {
+  if (!plans) return null;
+  const mode = (mbs: number[]): number | null => {
+    const n = new Map<number, number>();
+    for (const mb of mbs) if (Number.isFinite(mb) && mb > 0) n.set(mb, (n.get(mb) ?? 0) + 1);
+    let best: number | null = null;
+    n.forEach((c, mb) => {
+      if (best === null || c > (n.get(best) ?? 0) || (c === n.get(best) && mb < best)) best = mb;
+    });
+    return best;
+  };
+  const isDaily = (p: { type?: string | null; isAbleMultidate?: boolean | null }) =>
+    p.type === "daily" || !!p.isAbleMultidate;
+  const daily = mode([
+    ...(plans.localEsim ?? []).filter(isDaily),
+    ...(plans.dailyUnlimited ?? []),
+    ...(plans.dataPlans ?? []).filter(isDaily),
+  ].map((p) => Number(p.dataMb)));
+  if (daily) return t.perDay.replace("{data}", formatDataCompact(daily));
+  const total = mode((plans.dataPlans ?? []).map((p) => Number(p.dataMb)));
+  if (total) return formatDataCompact(total);
+  const unl = [...(plans.fastUnlimited ?? []), ...(plans.slowUnlimited ?? [])];
+  return unl.length ? t.unlimited : null;
 }
 
 /** What the steps can say about a place's actual plan lineup. */
@@ -143,6 +189,8 @@ export function buildHowItWorksDict(
      * dong figure on the same page (#050).
      */
     rate?: number;
+    /** Flag (country) or icon (region) for the step 3 card. */
+    flagUrl?: string | null;
   }
 ): HowItWorksDict {
   const generic: HowItWorksDict = {
@@ -174,7 +222,25 @@ export function buildHowItWorksDict(
     planNoteUnlimited?: string;
   })[];
 
+  const demoT = template.demo as Record<string, string> | undefined;
+  const data = demoT ? demoData(opts.plans, { perDay: demoT.perDay, unlimited: demoT.unlimited }) : null;
+  const demo: HowItWorksDemo | undefined =
+    demoT && data
+      ? {
+          name: vars.name,
+          flagUrl: opts.flagUrl,
+          data,
+          labels: {
+            active: demoT.active,
+            remaining: demoT.remaining,
+            expires: demoT.expires,
+            expiresValue: demoT.expiresValue,
+          },
+        }
+      : undefined;
+
   return {
+    demo,
     subtitle: fill(template.subtitle, generic.subtitle),
     title: fill(template.title, generic.title),
     description: fill(template.description, generic.description),

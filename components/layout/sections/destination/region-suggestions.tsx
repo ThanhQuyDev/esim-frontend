@@ -1,6 +1,6 @@
 import { formatSalePrice } from "@/lib/price-locale";
 import Link from "next/link";
-import { ChevronRight, Globe, MapPin } from "lucide-react";
+import { ChevronRight, Globe } from "lucide-react";
 import { localizedSlug } from "@/lib/slug";
 import { variantCountLabel, type RegionListItem } from "@/lib/region-groups";
 import type { Locale } from "@/lib/i18n-config";
@@ -49,12 +49,16 @@ export function RegionSuggestions({
       data-testid="region-suggestions"
       className="px-4 py-10 sm:px-0"
     >
-      <h2 className="heading-md mb-1.5 text-text-primary">
+      {/* Section titles 2.25rem, 1.75rem on phones, as in the design (vande-0612 #046 C27). */}
+      <h2 className="mb-2 text-[1.75rem] sm:text-[2.25rem] font-medium leading-[1.2] tracking-[-0.02em] text-[#1a1a1a]">
         {dict.title.replace("{name}", countryName)}
       </h2>
-      <p className="body-md mb-5 text-text-secondary">{dict.subtitle}</p>
+      <p className="mb-5 text-[0.875rem] sm:text-base leading-[1.5] text-[#4d4e56]">{dict.subtitle}</p>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Cards as in the design (.cross-card): grey #f5f5f7 tiles, a white
+          2.25rem round logo with a thin ring and a globe by default; phones
+          scroll them sideways two at a time (vande-0612 #046 C27). */}
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
         {items.map((item) => {
           const slug = localizedSlug(item, lang);
           const href = lang === "vi" ? `/${slug}` : `/${lang}/${slug}`;
@@ -66,9 +70,9 @@ export function RegionSuggestions({
               key={item.id}
               href={href}
               data-testid={`region-suggestion-${slug}`}
-              className="group flex items-center gap-3.5 rounded-xl bg-[#f7f7f8] p-3.5 transition-colors hover:bg-[#ececee]"
+              className="group flex shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start flex-col items-start gap-3 rounded-[0.75rem] bg-[#f5f5f7] px-4 py-3.5 transition-colors hover:bg-[#ececee] sm:min-h-[5.5rem] sm:flex-row sm:items-center sm:gap-4 sm:p-4"
             >
-              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-bg-secondary">
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[#1a1a1a] shadow-[0_0_0_1px_#d1d1d6]">
                 {icon ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
@@ -79,21 +83,15 @@ export function RegionSuggestions({
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                 ) : (
-                  <span className="flex h-full w-full items-center justify-center">
-                    {count >= 50 ? (
-                      <Globe className="h-4 w-4 text-text-tertiary" />
-                    ) : (
-                      <MapPin className="h-4 w-4 text-text-tertiary" />
-                    )}
-                  </span>
+                  <Globe aria-hidden="true" className="h-[1.125rem] w-[1.125rem]" />
                 )}
               </span>
 
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold text-text-primary">
+                <span className="block truncate text-[1.125rem] font-medium leading-[1.25] text-[#1a1a1a]">
                   {(lang === "vi" ? item.titleVi : item.title) || item.name}
                 </span>
-                <span className="block text-[13px] text-text-tertiary">
+                <span className="mt-1 block text-base leading-[1.35] text-[#4d4e56] [text-wrap:balance] sm:whitespace-nowrap">
                   {count > 0 && (
                     <>
                       {count} {count === 1 ? dict.country : dict.countries}
@@ -116,7 +114,7 @@ export function RegionSuggestions({
               {/* The arrow alone, as on the design's cards (vande-1411 #019). */}
               <ChevronRight
                 aria-hidden="true"
-                className="ml-auto h-4 w-4 shrink-0 text-[#9ca3af] transition-[transform,color] group-hover:translate-x-[3px] group-hover:text-text-primary"
+                className="ml-auto hidden h-4 w-4 shrink-0 text-[#4d4e56] sm:block"
               />
             </Link>
           );

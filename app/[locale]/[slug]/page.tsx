@@ -492,6 +492,7 @@ export default async function UnifiedSlugPage({
       name: localizedName,
       plans: await getPlansByDestinationSlug(params.slug, locale),
       lang: locale,
+      flagUrl: destination.flagUrl,
     });
 
     // The country design (vande #032) — the region page's design with the
@@ -610,6 +611,7 @@ export default async function UnifiedSlugPage({
     name: localizedName,
     plans: await getPlansByRegionSlug(params.slug, locale),
     lang: locale,
+    flagUrl: region.iconUrl || region.avatarUrl,
   });
 
   // Same-named regions with a different country count are siblings: offer them

@@ -67,7 +67,8 @@ test.describe("Đi nhiều nước? Gói eSIM khu vực (vande-1411 #019)", () =
     const card = page.getByTestId("region-suggestion-esim-chau-a");
     await expect(card).toBeVisible();
     await expect(page.getByTestId("region-suggestions")).not.toContainText("Xem gói");
-    await expect(card).toHaveCSS("background-color", "rgb(247, 247, 248)");
+    // The design's #f5f5f7 (vande-0612 #046 C27).
+    await expect(card).toHaveCSS("background-color", "rgb(245, 245, 247)");
     await expect(card).toHaveCSS("border-top-width", "0px");
 
     await card.hover();

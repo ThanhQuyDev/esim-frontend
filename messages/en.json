@@ -199,7 +199,15 @@
           "description": "The plan starts counting when the eSIM first connects to a network in ${name} — not when you bought it.",
           "imageAlt": "Step 3: your ${name} eSIM activates on arrival."
         }
-      ]
+      ],
+      "demo": {
+        "active": "Active",
+        "remaining": "Remaining data",
+        "expires": "Expires in",
+        "expiresValue": "29 days, 23 hours",
+        "perDay": "{data} / day",
+        "unlimited": "Unlimited"
+      }
     }
   },
   "downloadApp": {

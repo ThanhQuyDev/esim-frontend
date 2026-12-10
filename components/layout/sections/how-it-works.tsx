@@ -6,6 +6,52 @@ interface HowItWorksSectionProps {
   dict: Record<string, any>;
 }
 
+import { Globe } from "lucide-react";
+import type { HowItWorksDemo } from "@/lib/how-it-works";
+
+/**
+ * Step 3's "eSIM is live" card in HTML: the page's flag, place and a real
+ * allowance, in the page's language (vande-0612 #046 C27).
+ */
+function ActiveEsimCard({ demo }: { demo: HowItWorksDemo }) {
+  const skeleton = (
+    <div aria-hidden="true" className="flex items-center gap-3 rounded-xl bg-white/80 px-4 py-3.5">
+      <span className="h-6 w-6 rounded-full bg-[#eef0f3]" />
+      <span className="h-2.5 w-24 rounded-full bg-[#eef0f3]" />
+      <span className="ml-auto h-4 w-12 rounded-full bg-[#e8f5ec]" />
+    </div>
+  );
+  return (
+    <div data-testid="how-it-works-demo" className="flex w-full flex-col gap-3 px-6 pb-6">
+      <div className="rounded-xl bg-white p-4 text-[0.875rem] text-[#1a1a1a] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="mb-3 flex items-center gap-3">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f5f5f7]">
+            {demo.flagUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={demo.flagUrl} alt="" width={24} height={24} loading="lazy" className="h-full w-full object-cover" />
+            ) : (
+              <Globe aria-hidden="true" className="h-3.5 w-3.5" />
+            )}
+          </span>
+          <span className="min-w-0 truncate text-base font-medium">{demo.name}</span>
+          <span className="ml-auto shrink-0 rounded-full bg-[#e8f5ec] px-2 py-0.5 text-[0.75rem] font-medium text-[#1f8a4c]">
+            {demo.labels.active}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-3 border-b border-[#eef0f3] py-2">
+          <span className="text-[#4d4e56]">{demo.labels.remaining}</span>
+          <span className="font-medium">{demo.data}</span>
+        </div>
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <span className="text-[#4d4e56]">{demo.labels.expires}</span>
+          <span className="font-medium">{demo.labels.expiresValue}</span>
+        </div>
+      </div>
+      {skeleton}
+    </div>
+  );
+}
+
 const stepImages = [
   "/images/site/1-step.svg",
   "/images/site/2-step.svg",
@@ -24,7 +70,8 @@ export function HowItWorksSection({ dict }: HowItWorksSectionProps) {
         <div className="mx-4 sm:mx-auto">
           <div className="container grid sm:gap-x-8 grid-cols-12 mb-10 mx-auto">
             <div className="col-span-12 md:col-span-8">
-              <p className="body-md-medium text-disabled mb-4 scroll-mt-20 xl:scroll-mt-24">
+              {/* Eyebrow above the H2 in #6c737f, darker (vande-0612 #046 C27). */}
+              <p className="body-md-medium text-[#6c737f] mb-4 scroll-mt-20 xl:scroll-mt-24">
                 {dict.subtitle}
               </p>
               <div className="grid grid-cols-1 gap-y-6">
@@ -63,22 +110,23 @@ export function HowItWorksSection({ dict }: HowItWorksSectionProps) {
                             <h3 className="!text-[1.25rem] body-lg-medium text-primary scroll-mt-20 xl:scroll-mt-24">
                               {step.title}
                             </h3>
-                            <p className="body-md text-secondary scroll-mt-20 xl:scroll-mt-24">
-                              {step.description}
+                            {/* The plan facts of this country (#044) are the step's
+                                text itself, not an extra box (vande-0612 #046 C27). */}
+                            <p
+                              data-testid={step.note ? `how-it-works-note-${i}` : undefined}
+                              className="body-md text-secondary scroll-mt-20 xl:scroll-mt-24"
+                            >
+                              {step.note || step.description}
                             </p>
-                            {/* Facts about this country's own plan lineup (#044) */}
-                            {step.note && (
-                              <p
-                                data-testid={`how-it-works-note-${i}`}
-                                className="body-sm rounded-md bg-white/70 px-2.5 py-2 text-primary"
-                              >
-                                {step.note}
-                              </p>
-                            )}
                           </div>
                         </div>
 
                         {/* Step Image */}
+                        {i === 2 && dict.demo ? (
+                          <div className="hidden md:flex items-end w-full h-full pt-3">
+                            <ActiveEsimCard demo={dict.demo} />
+                          </div>
+                        ) : (
                         <div className="hidden md:flex justify-center items-end w-full h-full pt-3">
                           <div>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -93,6 +141,7 @@ export function HowItWorksSection({ dict }: HowItWorksSectionProps) {
                             />
                           </div>
                         </div>
+                        )}
                       </div>
                     </div>
                   ))}

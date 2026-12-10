@@ -87,7 +87,7 @@ export function FeaturesSection({ dict, lang, features = [], count }: FeaturesSe
         <div className="mx-4 sm:mx-auto">
           <div className="container grid sm:gap-x-8 grid-cols-12 mb-10 mx-auto">
             <div className="col-span-12 md:col-span-8">
-              <p className="body-md-medium text-disabled mb-4">
+              <p className="body-md-medium text-[#6c737f] mb-4">
                 {dict.badge}
               </p>
               <div className="grid grid-cols-1 gap-y-6">

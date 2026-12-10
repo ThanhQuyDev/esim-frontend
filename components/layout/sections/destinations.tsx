@@ -121,7 +121,7 @@ export function DestinationsSection({ dict, lang }: DestinationsSectionProps) {
         {/* The heading and the button as on esim.vn (vande-1411 #021). */}
         <div className="grid sm:gap-x-8 grid-cols-12 mb-10 text-text-primary">
           <div className="col-span-12 md:col-span-8">
-            <p className="body-md-medium text-text-disabled mb-4">{dict.subtitle}</p>
+            <p className="body-md-medium text-[#6c737f] mb-4">{dict.subtitle}</p>
             <div className="grid grid-cols-1 gap-y-6">
               <h2 className="heading-xl">{dict.title}</h2>
               <p className="body-md text-text-secondary">{dict.description}</p>
