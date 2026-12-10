@@ -1,4 +1,6 @@
-import { SITEMAP_TEMPLATES } from "./templates";
+import { SITEMAP_TEMPLATES, type SitemapDevice } from "./templates";
+
+export type { SitemapDevice };
 
 /**
  * The HTML sitemap at /sitemap and /en/sitemap (vande-2011 #045), as designed
@@ -154,9 +156,17 @@ function itemCount(html: string): number {
   return (html.match(/<li[ >]/g) ?? []).length;
 }
 
-export function renderHtmlSitemap(lang: SitemapLang, data: HtmlSitemapData): string {
+/**
+ * The page in the design for `device` (vande-0612 #041: the designer drew a
+ * phone layout too; phones were sent a 404).
+ */
+export function renderHtmlSitemap(
+  lang: SitemapLang,
+  data: HtmlSitemapData,
+  device: SitemapDevice = "desktop"
+): string {
   const t = TEXT[lang];
-  const tpl = SITEMAP_TEMPLATES[lang];
+  const tpl = SITEMAP_TEMPLATES[device][lang];
   const site = data.site.replace(/\/$/, "");
   const fill = (html: string) => html.replace(/\{\{SITE\}\}/g, site);
 

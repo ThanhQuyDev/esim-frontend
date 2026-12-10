@@ -1,11 +1,11 @@
-import { authorSubPath, isAuthorSubPath } from "@/lib/blog-author-path";
+import { isMobileUserAgent } from "@/i18n/device-variant";
 import {
   fetchHelpCenterArticles,
   getBlogs,
   getDestinations,
   getRegions,
 } from "@/lib/api";
-import { blogHubs, entitySlug, localePrefix } from "@/lib/sitemap-entries";
+import { blogHubPages, entitySlug, localePrefix } from "@/lib/sitemap-entries";
 import { sellable } from "@/lib/sellable";
 import { SITE_BASE_URL } from "@/lib/hreflang";
 import { categorySlug } from "@/components/layout/sections/blog-page/blog-detail-helpers";
@@ -40,7 +40,7 @@ function day(value: string | null | undefined): string | null {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: { locale: string } }
 ): Promise<Response> {
   const lang: SitemapLang = params.locale === "en" ? "en" : "vi";
@@ -101,25 +101,19 @@ export async function GET(
     date: day(b.publishedAt ?? b.createdAt),
   }));
 
-  // Category and author pages: Vietnamese only, and only when they have
-  // enough articles (spec 13.6, same rule as /sitemap.xml).
-  const names = new Map<string, string>();
-  for (const b of published) {
-    if ((b.language ?? "vi") !== "vi") continue;
-    if (b.category) {
-      const cat = categorySlug(b.category);
-      names.set(`/blog/${cat}`, b.category);
-      if (b.parent) names.set(`/blog/${cat}/${categorySlug(b.parent)}`, b.parent);
-    }
-    if (b.authorSlug) names.set(authorSubPath("vi", b.authorSlug), b.authorProfile?.name || b.author || b.authorSlug);
-  }
-  const hubs = lang === "vi" ? blogHubs(published, categorySlug) : [];
+  // Category, sub-category and author pages in this language — the same
+  // list as /sitemap.xml (vande-0612 #041).
+  const hubs = blogHubPages(published, categorySlug).filter((h) => h.paths[lang]);
   const categories = hubs
-    .filter((h) => !isAuthorSubPath(h.path))
-    .map((h) => ({ href: `${site}${h.path}`, label: names.get(h.path) ?? h.path }));
+    .filter((h) => h.kind === "category")
+    .map((h) => ({ href: `${site}${h.paths[lang]}`, label: h.names?.[lang] ?? h.paths[lang]! }));
   const authors = hubs
-    .filter((h) => isAuthorSubPath(h.path))
-    .map((h) => ({ href: `${site}${h.path}`, label: names.get(h.path) ?? h.path, count: h.count }));
+    .filter((h) => h.kind === "author")
+    .map((h) => ({
+      href: `${site}${h.paths[lang]}`,
+      label: h.names?.[lang] ?? h.paths[lang]!,
+      count: h.counts?.[lang] ?? 0,
+    }));
 
   const help: HtmlSitemapData["help"] = (helpArticles ?? [])
     .filter((a) => a?.slug && a?.title)
@@ -133,6 +127,8 @@ export async function GET(
       };
     });
 
+  // The designer drew a phone layout too (vande-0612 #041).
+  const device = isMobileUserAgent(request.headers.get("user-agent")) ? "mobile" : "desktop";
   const html = renderHtmlSitemap(lang, {
     site,
     countries,
@@ -144,12 +140,14 @@ export async function GET(
     helpIndex: `${site}${lang === "vi" ? "/ho-tro" : "/en/help-center"}`,
     help,
     legalIndex: `${site}${lang === "vi" ? "/phap-ly" : "/en/legal"}`,
-  });
+  }, device);
 
   return new Response(html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, max-age=600, s-maxage=3600",
+      // One page for phones, one for the rest: a cache must keep them apart.
+      Vary: "User-Agent",
     },
   });
 }

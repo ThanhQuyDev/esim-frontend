@@ -48,6 +48,9 @@ export const STATIC_TOP_LEVEL_ROUTES = new Set([
   "profile",
   "refer-a-friend",
   "review",
+  // The HTML sitemap: phones were rewritten to a product-page variant and got
+  // a 404 (vande-0612 #041).
+  "sitemap",
   "terms-of-service",
   "what-is-esim",
 ]);

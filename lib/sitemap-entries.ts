@@ -109,6 +109,11 @@ export interface SitemapSources {
 export interface HubPage {
   paths: Partial<Record<SitemapLocale, string>>;
   lastModified?: string | null;
+  /** Blog hubs only: what the page lists, and how many articles per language. */
+  kind?: "category" | "author";
+  counts?: Partial<Record<SitemapLocale, number>>;
+  /** The name to show, per language (category name, author name). */
+  names?: Partial<Record<SitemapLocale, string>>;
 }
 
 export interface BuildSitemapOptions {
@@ -485,9 +490,23 @@ export function blogHubPages(
   slugify: (name: string) => string
 ): HubPage[] {
   const hubs = new Map<string, HubPage>();
-  const add = (key: string, locale: SitemapLocale, path: string, date: string | null) => {
-    const hub = hubs.get(key) ?? { paths: {}, lastModified: null };
+  const add = (
+    key: string,
+    locale: SitemapLocale,
+    path: string,
+    date: string | null,
+    name: string
+  ) => {
+    const hub: HubPage = hubs.get(key) ?? {
+      paths: {},
+      lastModified: null,
+      kind: key.startsWith("a:") ? "author" : "category",
+      counts: {},
+      names: {},
+    };
     hub.paths[locale] = path;
+    hub.counts![locale] = (hub.counts![locale] ?? 0) + 1;
+    hub.names![locale] ??= name;
     if (date && (!hub.lastModified || date > hub.lastModified)) hub.lastModified = date;
     hubs.set(key, hub);
   };
@@ -500,14 +519,17 @@ export function blogHubPages(
     // Keyed by the Vietnamese slug, so the two languages land on one entry.
     const viOf = (slug: string) => (locale === "en" ? (BLOG_CATEGORY_VI[slug] ?? `en:${slug}`) : slug);
     if (cat) {
-      add(`c:${viOf(cat)}`, locale, `${prefix}/blog/${cat}`, date);
+      add(`c:${viOf(cat)}`, locale, `${prefix}/blog/${cat}`, date, blog.category!);
       const parent = blog.parent ? slugify(blog.parent) : "";
       if (parent) {
-        add(`c:${viOf(cat)}/${viOf(parent)}`, locale, `${prefix}/blog/${cat}/${parent}`, date);
+        add(`c:${viOf(cat)}/${viOf(parent)}`, locale, `${prefix}/blog/${cat}/${parent}`, date, blog.parent!);
       }
     }
     const author = blog.authorSlug?.trim();
-    if (author) add(`a:${author}`, locale, authorPath(locale, author), date);
+    if (author) {
+      const name = blog.authorProfile?.name || blog.author || author;
+      add(`a:${author}`, locale, authorPath(locale, author), date, name);
+    }
   }
   return Array.from(hubs.values());
 }

@@ -152,3 +152,28 @@ test.describe("sitemap.xml — headers (vande-0612 #041)", () => {
     expect((await request.get("/sitemap.xsl")).status()).toBe(404);
   });
 });
+
+test.describe("/sitemap page — the new desktop and phone designs (vande-0612 #041)", () => {
+  const PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
+
+  for (const path of ["/sitemap", "/en/sitemap"]) {
+    test(`should serve ${path} to phones with the phone layout`, async ({ request }) => {
+      const desktop = await request.get(path);
+      const phone = await request.get(path, { headers: { "User-Agent": PHONE } });
+      expect(desktop.status()).toBe(200);
+      expect(phone.status()).toBe(200);
+      expect(phone.headers()["vary"]).toContain("User-Agent");
+      const [d, m] = [await desktop.text(), await phone.text()];
+      expect(m).not.toBe(d);
+      for (const html of [d, m]) {
+        // Search keeps nothing in the address, and reads nothing from it.
+        expect(html).not.toContain("searchParams");
+        expect(html).not.toContain("replaceState");
+        // The language switch goes to the other language's page, not a design file.
+        expect(html).not.toMatch(/href="sitemap-(desktop|mobile)-/);
+        expect(html).toContain(path === "/sitemap" ? '/en/sitemap"' : '/sitemap"');
+        expect(html).not.toContain("{{");
+      }
+    });
+  }
+});
