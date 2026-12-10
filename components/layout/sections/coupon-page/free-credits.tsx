@@ -53,7 +53,9 @@ export function CouponFreeCredits({ dict, lang }: CouponFreeCreditsProps) {
                                           className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus underline"
                                            
                                           target="_blank"
-                                          href="/legal/referral-program-terms-and-conditions/"
+                                          // The referral rules sit in the terms of service (sections 5 and 8);
+                                          // /legal/referral-program-terms-and-conditions was a 404 (vande-0612 #041).
+                                          href={lang === "en" ? "/en/legal/terms-of-service" : "/phap-ly/dieu-khoan-dieu-kien"}
                                         >
                                           {dict.disclaimerLink || "terms and conditions"}
                                         </a>{" "}

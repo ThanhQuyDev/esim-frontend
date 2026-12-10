@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { Blog } from "@/lib/api";
-import { categorySlug } from "./blog-detail-helpers";
+import { categorySlug, langPrefix } from "./blog-detail-helpers";
 
 export function BlogBreadcrumb({ blog, lang }: { blog: Blog; lang: string }) {
   const category = blog.category;
@@ -15,7 +15,7 @@ export function BlogBreadcrumb({ blog, lang }: { blog: Blog; lang: string }) {
               <div>
                 <Link
                   className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus text-secondary body-sm font-medium"
-                  href={`/${lang}/blog/`}
+                  href={`${langPrefix(lang)}/blog`}
                 >
                   Blog
                 </Link>
@@ -27,7 +27,7 @@ export function BlogBreadcrumb({ blog, lang }: { blog: Blog; lang: string }) {
                 <div>
                   <Link
                     className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus text-secondary body-sm font-medium"
-                    href={`/${lang}/blog/${categorySlug(category)}/`}
+                    href={`${langPrefix(lang)}/blog/${categorySlug(category)}`}
                   >
                     {category}
                   </Link>
@@ -41,7 +41,7 @@ export function BlogBreadcrumb({ blog, lang }: { blog: Blog; lang: string }) {
                   <div>
                     <Link
                       className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus text-secondary body-sm font-medium"
-                      href={`/${lang}/blog/${categorySlug(category || "")}/${categorySlug(blog.parent)}/`}
+                      href={`${langPrefix(lang)}/blog/${categorySlug(category || "")}/${categorySlug(blog.parent)}`}
                     >
                       {blog.parent}
                     </Link>

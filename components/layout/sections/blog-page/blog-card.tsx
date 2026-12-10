@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDate } from "./blog-detail-helpers";
+import { formatDate, langPrefix } from "./blog-detail-helpers";
 import Link from "next/link";
 import Image from "next/image";
 import { BookOpen } from "lucide-react";
@@ -24,7 +24,7 @@ export function blogDetailHref(
   lang: string
 ): string {
   const articleSlug = (blog.slug || "").replace(/^\//, "");
-  return lang==='vi'?`/blog/${encodeURIComponent(articleSlug)}` : `/${lang}/blog/${encodeURIComponent(articleSlug)}`;
+  return lang==='vi'?`/blog/${encodeURIComponent(articleSlug)}` : `${langPrefix(lang)}/blog/${encodeURIComponent(articleSlug)}`;
 }
 
 export function CategoryBadge({
@@ -37,7 +37,7 @@ export function CategoryBadge({
   if (!category) return null;
   return (
     <Link
-      href={`/${lang}/blog/${categorySlug(category)}/`}
+      href={`${langPrefix(lang)}/blog/${categorySlug(category)}`}
       className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus"
     >
       <span className="text-center whitespace-nowrap rounded-full inline-block bg-tertiary text-primary py-0.5 px-2 body-2xs-medium hover:bg-neutral-300">

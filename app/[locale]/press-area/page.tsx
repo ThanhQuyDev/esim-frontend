@@ -42,7 +42,7 @@ export default async function PressAreaPage() {
       <ResearchHub dict={t.researchHub} />
       <MeetSpeakers dict={t.speakers} />
       <PressResources dict={t.pressResources} />
-      <NonprofitBanner dict={t.banner} />
+      <NonprofitBanner dict={t.banner} lang={locale} />
       <FooterSection dict={dict.footer} lang={locale} />
     </main>
   );

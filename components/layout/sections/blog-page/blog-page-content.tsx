@@ -1,4 +1,5 @@
 "use client";
+import { langPrefix } from "./blog-detail-helpers";
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
@@ -98,7 +99,7 @@ function CategoryNavBar({
                 <li key={cat} aria-expanded="false">
                   <div className="flex items-center">
                     <Link
-                      href={`/${lang}/blog/${categorySlug(cat)}/`}
+                      href={`${langPrefix(lang)}/blog/${categorySlug(cat)}`}
                       className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus text-primary active:text-primary hover:text-secondary body-sm-medium"
                     >
                       {cat}
@@ -120,7 +121,7 @@ function CategoryNavBar({
           {categories.map((cat) => (
             <li key={cat} className="relative" aria-expanded="false" aria-haspopup="true">
               <Link
-                href={`/${lang}/blog/${categorySlug(cat)}/`}
+                href={`${langPrefix(lang)}/blog/${categorySlug(cat)}`}
                 className="text-[18px] font-semibold salign-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus text-primary active:text-primary hover:text-secondary "
               >
                 {cat}
@@ -378,7 +379,7 @@ function CategoryTabPanel({
       <div className="flex flex-col md:flex-row gap-4 md:justify-between md:items-center mb-10">
         <h3 className="sm:text-[2rem] text-[1.625rem] font-medium">{category}</h3>
         <Link
-          href={`/${lang}/blog/${categorySlug(category)}/`}
+          href={`${langPrefix(lang)}/blog/${categorySlug(category)}`}
           className="align-bottom hover:underline transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus flex gap-2 items-center"
         >
           {(blogTranslations[lang] || blogTranslations.en).viewAll}

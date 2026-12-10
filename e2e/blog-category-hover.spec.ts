@@ -113,6 +113,6 @@ test.describe("Blog category sub-menu", () => {
 
     await expect(
       page.getByTestId(GUIDES).getByRole("link", { name: "Hướng dẫn" }),
-    ).toHaveAttribute("href", "/vi/blog/huong-dan");
+    ).toHaveAttribute("href", "/blog/huong-dan" /* no /vi, no trailing slash: vande-0612 #041 */);
   });
 });

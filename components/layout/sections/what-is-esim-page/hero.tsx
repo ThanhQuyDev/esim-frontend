@@ -18,7 +18,7 @@ export function EsimHero({ dict, lang }: EsimHeroProps) {
                   <p className="body-md text-text-secondary">{dict.subtitle}</p>
                   <div>
                     <Link
-                      href={`/${lang}/`}
+                      href={lang === "vi" ? "/" : `/${lang}`}
                       className="max-md:w-full md:w-auto text-center inline-block text-text-primary bg-accent hover:bg-accent-hover border border-bg-accent-hover rounded-full transition-colors py-[11px] body-md-medium px-7"
                     >
                       {dict.cta}

@@ -21,26 +21,26 @@ const TERMS_OF_SERVICE_EN_HTML = `<div>
                                 href="/en/legal/terms-of-service">CONSUMER TERMS OF SERVICE</a><a
                                 class="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus body-sm-medium text-secondary my-[6px] pl-3.5"
                                 data-ga-slug="BUSINESS TERMS OF SERVICE" target="_self" data-next-link="true"
-                                href="/legal/b2b-terms-of-service/">BUSINESS TERMS OF SERVICE</a><a
+                                href="/en/legal/terms-of-service">BUSINESS TERMS OF SERVICE</a><a
                                 class="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus body-sm-medium text-secondary my-[6px] pl-3.5"
                                 data-ga-slug="AIRPORT SERVICES TERMS AND CONDITIONS" target="_self"
-                                data-next-link="true" href="/legal/airport-services-terms-and-conditions/">AIRPORT
+                                data-next-link="true" href="/en/legal/terms-of-service">AIRPORT
                                 SERVICES TERMS AND CONDITIONS</a><a
                                 class="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus body-sm-medium text-secondary my-[6px] pl-3.5"
                                 data-ga-slug="N/A" target="_self" data-next-link="true"
-                                href="/legal/saily-voucher-terms/">
+                                href="/en/legal/terms-of-service">
                                 <p class="scroll-mt-20 xl:scroll-mt-24" id="">ESIM.VN VOUCHER TERMS AND CONDITIONS</p>
                             </a><a
                                 class="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus body-sm-medium text-secondary my-[6px] pl-3.5"
                                 data-ga-slug="THIRD-PARTY VOUCHER TERMS AND CONDITIONS" target="_self"
-                                data-next-link="true" href="/legal/voucher-terms/">THIRD-PARTY VOUCHER TERMS AND
+                                data-next-link="true" href="/en/legal/terms-of-service">THIRD-PARTY VOUCHER TERMS AND
                                 CONDITIONS</a><a
                                 class="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus body-sm-medium text-secondary my-[6px] pl-3.5"
                                 data-ga-slug="ESIM.VN’S REWARDS PROGRAM" target="_self" data-next-link="true"
-                                href="/legal/reward-terms-and-conditions/">ESIM.VN’S REWARDS PROGRAM</a><a
+                                href="/en/legal/terms-of-service">ESIM.VN’S REWARDS PROGRAM</a><a
                                 class="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus body-sm-medium text-secondary my-[6px] pl-3.5"
                                 data-ga-slug="ESIM.VN’S REFERRAL PROGRAM" target="_self" data-next-link="true"
-                                href="/legal/referral-program-terms-and-conditions/">ESIM.VN’S REFERRAL PROGRAM</a></div>
+                                href="/en/legal/terms-of-service">ESIM.VN’S REFERRAL PROGRAM</a></div>
                     </div>
                     <div class="col-span-4 xl:col-span-3">
                         <div data-section="ConsumerToS" data-testid="section-ConsumerToS"
@@ -110,7 +110,7 @@ const TERMS_OF_SERVICE_EN_HTML = `<div>
                                                                     rel="noopener noreferrer nofollow"
                                                                     data-ga-slug="N/A" target="_blank"
                                                                     data-next-link="true"
-                                                                    href="/legal/b2b-terms-of-service/">Business Terms
+                                                                    href="/en/legal/terms-of-service">Business Terms
                                                                     of Service</a> shall apply.</p>
                                                         </li>
                                                         <li class="w-full mb-6 [&amp;::before]:font-bold">
@@ -507,7 +507,7 @@ const TERMS_OF_SERVICE_EN_HTML = `<div>
                                                                             class="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus underline"
                                                                             data-ga-slug="eSIM supported devices"
                                                                             data-next-link="true"
-                                                                            href="https://esim.vn/esim-supported-devices/">provided</a>.
+                                                                            href="/en/esim-supported-devices">provided</a>.
                                                                     </p>
                                                                 </li>
                                                                 <li class="w-full mb-6 [&amp;::before]:font-bold">

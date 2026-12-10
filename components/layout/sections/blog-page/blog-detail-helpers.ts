@@ -26,6 +26,15 @@ export function formatDate(dateStr: string | null | undefined, lang: string = "v
       });
 }
 
+/**
+ * "" for Vietnamese, "/en" for English: Vietnamese pages carry no prefix, so
+ * a link built as `/${lang}/blog/…/` went through two redirects (/vi, then the
+ * trailing slash) — vande-0612 #041, sheet "Link qua redirect".
+ */
+export function langPrefix(lang: string): string {
+  return lang === "vi" ? "" : `/${lang}`;
+}
+
 export function categorySlug(cat: string): string {
   return cat
     .toLowerCase()

@@ -1545,7 +1545,7 @@
       "termsPrefix": "The referred friend gets a discount on their first order, set by the membership tier of whoever referred them. ",
       "termsLink": "Terms apply",
       "termsSuffix": ".",
-      "termsHref": "/legal/referral-program-terms-and-conditions/",
+      "termsHref": "/en/legal/terms-of-service",
       "imageAlt": "A happy couple enjoying the benefits of esim.vn's referral program.",
       "appStoreAlt": "App Store",
       "googlePlayAlt": "Google Play"
@@ -1615,7 +1615,7 @@
           "title": "Your friend saves, you earn by tier",
           "description": "Anyone using your referral code gets a discount on their first eSIM order, set by your membership tier. You earn 10,000, 12,000, 15,000, or 20,000 eXU points based on your membership tier when the order is created.",
           "termsLink": "Terms apply",
-          "termsHref": "/legal/referral-program-terms-and-conditions/",
+          "termsHref": "/en/legal/terms-of-service",
           "imageAlt": "An esim.vn app screen showing a US$50 credit balance with a yellow \"Cash out\" button.",
           "image": "https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062654/3-step-regular-referral-program_v7bl44.svg"
         }

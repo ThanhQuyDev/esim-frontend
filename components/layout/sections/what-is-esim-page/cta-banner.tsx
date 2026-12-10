@@ -18,7 +18,7 @@ export function EsimCtaBanner({ dict, lang }: EsimCtaBannerProps) {
                     <h2 className="heading-xl">{dict.title}</h2>
                     <p className="body-md text-text-primary">{dict.subtitle}</p>
                     <Link
-                      href={`/${lang}/`}
+                      href={lang === "vi" ? "/" : `/${lang}`}
                       className="max-md:w-full md:w-auto text-center inline-block text-text-primary-on-color bg-bg-dark hover:bg-neutral-800 border border-bg-dark rounded-full transition-colors py-[11px] body-md-medium px-7"
                     >
                       {dict.cta}

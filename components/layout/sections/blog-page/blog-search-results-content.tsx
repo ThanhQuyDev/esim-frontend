@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDate, formatTimeRead } from "./blog-detail-helpers";
+import { formatDate, formatTimeRead, langPrefix } from "./blog-detail-helpers";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -39,7 +39,7 @@ function CategoryBadge({ category, lang }: { category: string | null; lang: stri
   if (!category) return null;
   return (
     <Link
-      href={`/${lang}/blog/${categorySlug(category)}/`}
+      href={`${langPrefix(lang)}/blog/${categorySlug(category)}`}
       className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus"
     >
       <span className="text-center whitespace-nowrap rounded-full inline-block bg-tertiary text-primary py-0.5 px-2 body-2xs-medium hover:bg-neutral-300">
@@ -227,7 +227,7 @@ export function BlogSearchResultsContent({ lang }: BlogSearchResultsContentProps
     e.preventDefault();
     if (searchInput.trim()) {
       router.push(
-        `/${lang}/blog/search?q=${encodeURIComponent(searchInput.trim())}`
+        `${langPrefix(lang)}/blog/search?q=${encodeURIComponent(searchInput.trim())}`
       );
     }
   };
@@ -352,7 +352,7 @@ export function BlogSearchResultsContent({ lang }: BlogSearchResultsContentProps
                 >
                   {currentPage > 1 && (
                     <Link
-                      href={`/${lang}/blog/search?q=${encodeURIComponent(query)}&page=${currentPage - 1}`}
+                      href={`${langPrefix(lang)}/blog/search?q=${encodeURIComponent(query)}&page=${currentPage - 1}`}
                       className="px-4 py-2 text-base sm:text-sm border border-gray-300 rounded hover:bg-gray-50"
                     >
                       ‹ {lang === "vi" ? "Trước" : "Previous"}
@@ -366,7 +366,7 @@ export function BlogSearchResultsContent({ lang }: BlogSearchResultsContentProps
 
                   {hasNextPage && (
                     <Link
-                      href={`/${lang}/blog/search?q=${encodeURIComponent(query)}&page=${currentPage + 1}`}
+                      href={`${langPrefix(lang)}/blog/search?q=${encodeURIComponent(query)}&page=${currentPage + 1}`}
                       className="px-4 py-2 text-base sm:text-sm border border-gray-300 rounded hover:bg-gray-50"
                     >
                       {lang === "vi" ? "Tiếp" : "Next"} ›

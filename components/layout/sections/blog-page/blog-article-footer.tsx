@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { BookOpen } from "lucide-react";
 import type { Blog } from "@/lib/api";
-import { formatDate, formatTimeRead, authorSlug, authorHref, categorySlug, blogDetailHref, type SocialLink } from "./blog-detail-helpers";
+import { formatDate, formatTimeRead, authorSlug, authorHref, categorySlug, blogDetailHref, type SocialLink, langPrefix } from "./blog-detail-helpers";
 import { BlogShareButtons } from "./blog-share-buttons";
 
 function RelatedArticle({ article, lang }: { article: Blog; lang: string }) {
@@ -32,7 +32,7 @@ function RelatedArticle({ article, lang }: { article: Blog; lang: string }) {
           <div>
             <Link
               className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus"
-              href={`/${lang}/blog/${categorySlug(article.category)}/`}
+              href={`${langPrefix(lang)}/blog/${categorySlug(article.category)}`}
             >
               <span className="text-center whitespace-nowrap rounded-full inline-block bg-tertiary text-primary py-0.5 px-2 body-2xs-medium hover:bg-neutral-300">
                 {article.category}

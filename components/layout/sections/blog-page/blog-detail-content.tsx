@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Blog } from "@/lib/api";
 import type { Locale } from "@/lib/i18n-config";
-import { getSocialLinks } from "./blog-detail-helpers";
+import { getSocialLinks, langPrefix } from "./blog-detail-helpers";
 import { BlogCategoryNav } from "./blog-category-nav";
 import { BlogArticleHeading } from "./blog-article-heading";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
@@ -102,12 +102,12 @@ export function BlogDetailContent({ lang, slug, initialBlog }: BlogDetailContent
 
   // Breadcrumb items — moved before early returns to satisfy rules-of-hooks
   const breadcrumbItems = useMemo(() => {
-    const items: { label: string; href?: string }[] = [{ label: "Blog", href: `/${lang}/blog/` }];
+    const items: { label: string; href?: string }[] = [{ label: "Blog", href: `${langPrefix(lang)}/blog` }];
     if (blog?.category) {
-      items.push({ label: blog.category, href: `/${lang}/blog/${categorySlug(blog.category)}/` });
+      items.push({ label: blog.category, href: `${langPrefix(lang)}/blog/${categorySlug(blog.category)}` });
     }
     if (blog?.parent) {
-      items.push({ label: blog.parent, href: `/${lang}/blog/${categorySlug(blog?.category || "")}/${categorySlug(blog.parent)}/` });
+      items.push({ label: blog.parent, href: `${langPrefix(lang)}/blog/${categorySlug(blog?.category || "")}/${categorySlug(blog.parent)}` });
     }
     if (blog?.title) {
       items.push({ label: blog.title });

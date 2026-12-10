@@ -1,4 +1,5 @@
 "use client";
+import { langPrefix } from "./blog-detail-helpers";
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
@@ -207,7 +208,7 @@ function MobileCategoryNav({
                   <div className="flex items-center ">
                     <Link
                       className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus text-primary active:text-primary hover:text-secondary body-sm-medium"
-                      href={`/${lang}/blog/${categorySlug(cat)}/`}
+                      href={`${langPrefix(lang)}/blog/${categorySlug(cat)}`}
                     >
                       {cat}
                     </Link>
@@ -230,7 +231,7 @@ function MobileCategoryNav({
                         <li key={parent}>
                           <Link
                             className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus text-primary hover:text-primary body-sm"
-                            href={`/${lang}/blog/${categorySlug(cat)}/${categorySlug(parent)}/`}
+                            href={`${langPrefix(lang)}/blog/${categorySlug(cat)}/${categorySlug(parent)}`}
                           >
                             {parent}
                           </Link>
@@ -318,7 +319,7 @@ function DesktopCategoryNav({
             >
               <Link
                 className="text-sm hover:underline font-medium align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus text-primary active:text-primary hover:text-secondary "
-                href={`/${lang}/blog/${categorySlug(cat)}/`}
+                href={`${langPrefix(lang)}/blog/${categorySlug(cat)}`}
               >
                 {cat}
               </Link>
@@ -347,7 +348,7 @@ function DesktopCategoryNav({
                       <li key={parent}>
                         <Link
                           className="block px-4 py-2 text-sm text-primary hover:bg-gray-100 hover:text-gray-900 transition-colors"
-                          href={`/${lang}/blog/${categorySlug(cat)}/${categorySlug(parent)}/`}
+                          href={`${langPrefix(lang)}/blog/${categorySlug(cat)}/${categorySlug(parent)}`}
                           onClick={() => setOpenCat(null)}
                         >
                           {parent}

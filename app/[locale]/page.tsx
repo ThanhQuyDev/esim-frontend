@@ -65,7 +65,7 @@ export default async function Home() {
         features={whyChooseUsItems}
         count={whyChooseUsCount("trang_chu")}
       />
-      <SecurityFeatures dict={dict.security} />
+      <SecurityFeatures dict={dict.security} lang={locale} />
       <HowItWorksSection dict={dict.howItWorks} />
       <DownloadAppSection dict={dict.downloadApp} />
       <TestimonialsSection dict={dict.testimonials} />

@@ -1,11 +1,16 @@
 import Image from "next/image";
+import { localizedHref } from "@/lib/route-mapping";
 import { RocketIcon, ShieldCheck } from "lucide-react";
 
 interface SecurityFeaturesProps {
   dict: Record<string, any>;
+  /** For the destinations link (vande-0612 #041). */
+  lang?: string;
 }
 
-export function SecurityFeatures({ dict }: SecurityFeaturesProps) {
+export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
+  // /destinations/ redirected twice; the page's own address (vande-0612 #041).
+  const destinationsHref = localizedHref(lang, "destinations");
   return (
     <div
       data-section="SecurityFeatures"
@@ -45,7 +50,7 @@ export function SecurityFeatures({ dict }: SecurityFeaturesProps) {
                           <a
                             role="button"
                             className="max-md:w-full text-center inline-block text-text-primary bg-bg-accent hover:bg-bg-accent-hover border border-bg-accent hover:border-bg-accent-hover active:bg-bg-accent-active active:border-bg-accent-active box-border !border-[#d1b700] touch-manipulation align-bottom rounded-full transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus py-[11px] body-md-medium px-7 w-full sm:w-auto"
-                            href="/destinations/"
+                            href={destinationsHref}
                           >
                             {dict.cta}
                           </a>
@@ -56,7 +61,7 @@ export function SecurityFeatures({ dict }: SecurityFeaturesProps) {
                       <a
                         role="button"
                         className="max-md:w-full text-center inline-block text-primary bg-accent hover:bg-accent-hover border-md border-bg-accent-hover hover:border-accent-hover active:bg-accent-active active:border-accent-active box-border touch-manipulation align-bottom rounded-full transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus py-[11px] body-md-medium px-7"
-                        href="/destinations/"
+                        href={destinationsHref}
                       >
                         {dict.cta}
                       </a>
@@ -262,16 +267,7 @@ export function SecurityFeatures({ dict }: SecurityFeaturesProps) {
                                         {dict.features[2].description}
                                       </p>
                                     </div>
-                                    <div>
-                                      <a
-                                        role="button"
-                                        className="max-md:w-full text-center inline-block text-primary hover:bg-brand-black hover:text-primary-on-color border-md border-reversed active:bg-brand-black active:text-primary-on-color box-border touch-manipulation align-bottom rounded-full transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus py-[11px] body-md-medium px-7 border-black"
-                                        href="/security-features/"
-                                        aria-label={`Learn more about ${dict.features[2].title}`}
-                                      >
-                                        {dict.learnMore}
-                                      </a>
-                                    </div>
+                                    {/* "Learn more" went to /security-features, a page that does not exist: removed (vande-0612 #041). */}
                                   </div>
                                 </div>
                               </div>
@@ -316,16 +312,7 @@ export function SecurityFeatures({ dict }: SecurityFeaturesProps) {
                                         {dict.features[2].description}
                                       </p>
                                     </div>
-                                    <div>
-                                      <a
-                                        role="button"
-                                        className="max-md:w-full text-center inline-block text-primary hover:bg-brand-black hover:text-primary-on-color border-md border-reversed active:bg-brand-black active:text-primary-on-color box-border touch-manipulation align-bottom rounded-full transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus py-[11px] body-md-medium px-7 border-black"
-                                        href="/security-features/"
-                                        aria-label={`Learn more about ${dict.features[2].title}`}
-                                      >
-                                        {dict.learnMore}
-                                      </a>
-                                    </div>
+                                    {/* "Learn more" went to /security-features, a page that does not exist: removed (vande-0612 #041). */}
                                   </div>
                                 </div>
                               </div>

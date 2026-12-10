@@ -44,19 +44,16 @@ function ArticleCard({ article }: { article: Article }) {
   return (
     <div className={`flex flex-col gap-4 md:gap-6 ${article.hideOnMd ? "md:hidden lg:flex" : ""}`}>
       <div className="leading-[0] [&_div]:inline-flex [&_picture]:inline-flex [&_picture]:rounded-[var(--radius-md)] [&_picture]:overflow-hidden [&_*]:leading-[0]">
-        <a className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus"   target="_blank" href={article.href}>
-          <div>
-            <picture>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img alt={article.alt} loading="lazy" width={609} height={318} decoding="async" style={{ color: "transparent" }} className="rounded-[var(--radius-md)]" src={article.image} />
-            </picture>
-          </div>
-        </a>
+        {/* No link: every article here pointed at a page that does not exist (vande-0612 #041). */}
+        <div>
+          <picture>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt={article.alt} loading="lazy" width={609} height={318} decoding="async" style={{ color: "transparent" }} className="rounded-[var(--radius-md)]" src={article.image} />
+          </picture>
+        </div>
       </div>
       <h3 className="heading-sm scroll-mt-20 xl:scroll-mt-24">
-        <a className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus "   target="_blank" href={article.href}>
-          {article.title}
-        </a>
+        {article.title}
       </h3>
     </div>
   );
@@ -112,7 +109,7 @@ export function ResearchHub({ dict }: ResearchHubProps) {
               <div className="flex flex-col gap-10">
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {visibleArticles.map((article) => (
-                    <ArticleCard key={article.href} article={article} />
+                    <ArticleCard key={article.title} article={article} />
                   ))}
                 </div>
                 {hasMore && (
