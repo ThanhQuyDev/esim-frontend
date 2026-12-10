@@ -34,7 +34,7 @@ export function ReferFriendBanner({ dict, lang = "vi" }: ReferFriendBannerProps)
                 <div className="flex-1 flex items-center">
                   <div className="md:p-16 px-6 py-8 w-full flex flex-col gap-6 lg:gap-8">
                     <div className="text-center lg:text-left">
-                      <h2 className="heading-lg scroll-mt-20 xl:scroll-mt-24">
+                      <h2 className="heading-lg max-md:!text-[1.5rem] md:!text-[1.75rem] scroll-mt-20 xl:scroll-mt-24">
                         {title}
                       </h2>
                     </div>

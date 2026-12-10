@@ -91,7 +91,7 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                     <div>
                                       <div className="h-full w-full flex flex-col gap-y-4">
                                         <div>
-                                          <h3 className="heading-lg scroll-mt-20 xl:scroll-mt-24">
+                                          <h3 className="heading-lg max-md:!text-[1.5rem] md:!text-[1.75rem] scroll-mt-20 xl:scroll-mt-24">
                                             {dict.features[0].title}
                                           </h3>
                                         </div>
@@ -134,7 +134,7 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                     <div>
                                       <div className="h-full w-full flex flex-col gap-y-4">
                                         <div>
-                                          <h3 className="heading-lg scroll-mt-20 xl:scroll-mt-24">
+                                          <h3 className="heading-lg max-md:!text-[1.5rem] md:!text-[1.75rem] scroll-mt-20 xl:scroll-mt-24">
                                             {dict.features[1].title}
                                           </h3>
                                         </div>
@@ -169,7 +169,8 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                         </div>
                       </div>
 
-                      {/* Mobile: sm to md */}
+                      {/* Mobile: sm to md. Its headings are <p>: the desktop tiles above carry the
+                          same H3s, and SEO tools counted them twice (vande-0612 #046 C03). */}
                       <div className="block md:hidden">
                         <div className="grid sm:gap-x-8 grid-cols-1 gap-y-8">
                           {/* Tile 1 mobile */}
@@ -179,9 +180,9 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                 <div className="flex-1 flex items-center">
                                   <div className="md:p-16 px-6 py-8 w-full flex flex-col gap-6 lg:gap-8">
                                     <div className="text-center lg:text-left">
-                                      <h3 className="heading-lg text-start scroll-mt-20 xl:scroll-mt-24">
+                                      <p className="heading-lg text-start scroll-mt-20 xl:scroll-mt-24 max-md:!text-[1.5rem] md:!text-[1.75rem]">
                                         {dict.features[0].title}
-                                      </h3>
+                                      </p>
                                     </div>
                                     <p className="body-md text-secondary scroll-mt-20 xl:scroll-mt-24">
                                       {dict.features[0].description}
@@ -221,9 +222,9 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                           <RocketIcon className="w-6 h-6" />
                                         </div>
                                         <div>
-                                          <h3 className="heading-lg scroll-mt-20 xl:scroll-mt-24">
+                                          <p className="heading-lg max-md:!text-[1.5rem] md:!text-[1.75rem] scroll-mt-20 xl:scroll-mt-24 max-md:!text-[1.5rem] md:!text-[1.75rem]">
                                             {dict.features[1].title}
-                                          </h3>
+                                          </p>
                                         </div>
                                         <div>
                                           <p className="body-md text-secondary scroll-mt-20 xl:scroll-mt-24">
@@ -258,7 +259,7 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                   <div className="h-full w-full flex flex-col gap-y-4">
 
                                     <div>
-                                      <h3 className="heading-lg scroll-mt-20 xl:scroll-mt-24">
+                                      <h3 className="heading-lg max-md:!text-[1.5rem] md:!text-[1.75rem] scroll-mt-20 xl:scroll-mt-24">
                                         {dict.features[2].title}
                                       </h3>
                                     </div>
@@ -303,7 +304,7 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                       <ShieldCheck className="w-6 h-6" />
                                     </div>
                                     <div>
-                                      <p className="heading-lg scroll-mt-20 xl:scroll-mt-24">
+                                      <p className="heading-lg max-md:!text-[1.5rem] md:!text-[1.75rem] scroll-mt-20 xl:scroll-mt-24">
                                         {dict.features[2].title}
                                       </p>
                                     </div>
