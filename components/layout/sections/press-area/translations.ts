@@ -26,6 +26,8 @@ export const pressAreaTranslations: Record<string, PressAreaDict> = {
     speakers: {
       title: "Meet our speakers",
       description: "Our esim.vn experts are always ready to share their expertise at interviews, podcasts, or events.",
+      bioTho: "Duc Tho is the Senior Global Director at esim.vn. He is constantly working to make esim.vn the leading travel eSIM provider today. He conducts in-depth research to understand what travelers truly want, then turns those insights into intuitive, user-friendly features — all while seeking out new partners to expand esim.vn's distribution network worldwide.",
+      bioHa: "Lai Ha is the CEO of esim.vn, a platform dedicated to travel eSIMs designed to keep you seamlessly connected on every trip. After more than 10 years working at a leading telecommunications company in Vietnam, she now channels her expertise in telecom and internet connectivity — paired with her own real-world travel experience — into a single mission: delivering global connectivity that's affordable, secure, and easy to use.",
     },
     pressResources: {
       title: "Press resources",
@@ -73,6 +75,9 @@ export const pressAreaTranslations: Record<string, PressAreaDict> = {
     speakers: {
       title: "Gặp gỡ diễn giả của chúng tôi",
       description: "Các chuyên gia esim.vn luôn sẵn sàng chia sẻ kiến thức chuyên môn tại các cuộc phỏng vấn, podcast hoặc sự kiện.",
+      // Speaker bios in Vietnamese on the Vietnamese page (vande-0612 #046 C25).
+      bioTho: 'Đức Thọ là Giám đốc Toàn cầu Cấp cao tại esim.vn. Anh không ngừng nỗ lực đưa esim.vn trở thành nhà cung cấp eSIM du lịch hàng đầu hiện nay. Anh nghiên cứu chuyên sâu để hiểu điều du khách thực sự cần, rồi biến những hiểu biết đó thành các tính năng trực quan, dễ dùng, đồng thời tìm thêm đối tác mới để mở rộng mạng lưới phân phối của esim.vn trên toàn thế giới.',
+      bioHa: 'Lại Hà là CEO của esim.vn, nền tảng chuyên về eSIM du lịch giúp bạn luôn kết nối liền mạch trong mọi chuyến đi. Sau hơn 10 năm làm việc tại một công ty viễn thông hàng đầu Việt Nam, chị dồn kinh nghiệm về viễn thông và kết nối internet, cùng trải nghiệm du lịch thực tế của bản thân, vào một sứ mệnh duy nhất: mang đến kết nối toàn cầu với chi phí hợp lý, an toàn và dễ sử dụng.',
     },
     pressResources: {
       title: "Tài nguyên báo chí",
@@ -122,6 +127,8 @@ export interface PressAreaDict {
   speakers: {
     title: string;
     description: string;
+    bioTho: string;
+    bioHa: string;
   };
   pressResources: {
     title: string;

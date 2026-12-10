@@ -44,7 +44,8 @@ function FeatureCard({ card }: { card: CardData }) {
   const isPremium = card.isPremium;
   const IconComp = card.icon ? ICON_MAP[card.icon] : null;
   return (
-    <div className="bg-bg-secondary border border-border-secondary py-8 px-6 rounded-[var(--radius-md)] relative overflow-hidden">
+    // White cards, titles 1.25rem (vande-0612 #046 C25).
+    <div className={`${isPremium ? "bg-bg-secondary" : "bg-white"} border border-border-secondary py-8 px-6 rounded-[var(--radius-md)] relative overflow-hidden`}>
       {isPremium && (
         <div className="absolute top-0 left-0 h-full w-full">
           <div className="relative overflow-hidden w-full h-full">
@@ -63,7 +64,7 @@ function FeatureCard({ card }: { card: CardData }) {
           <IconComp className={`w-6 h-6 ${isPremium ? "text-yellow-400" : "text-text-primary"}`} />
         ) : null}
         <div className="flex flex-col gap-2">
-          <p className={`body-lg-medium scroll-mt-20 xl:scroll-mt-24 ${isPremium ? "text-white" : ""}`}>{card.title}</p>
+          <p className={`body-lg-medium !text-[1.25rem] !leading-snug scroll-mt-20 xl:scroll-mt-24 ${isPremium ? "text-white" : ""}`}>{card.title}</p>
           <p className={`body-sm scroll-mt-20 xl:scroll-mt-24 ${isPremium ? "text-gray-300" : "text-text-secondary"}`}>{card.description}</p>
         </div>
       </div>
@@ -73,7 +74,8 @@ function FeatureCard({ card }: { card: CardData }) {
 
 function ImageCard({ image }: { image: (typeof images)[number] }) {
   return (
-    <div className="rounded-[var(--radius-md)] overflow-hidden flex-1 min-h-[275px] relative">
+    // Upright on phones as on saily.com; it was a wide strip there (vande-0612 #046 C25).
+    <div className="rounded-[var(--radius-md)] overflow-hidden relative max-md:aspect-[4/5] md:flex-1 md:min-h-[275px]">
       <div className="absolute top-0 left-0 h-full w-full">
         <div className="relative overflow-hidden w-full h-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -7,13 +7,13 @@ interface MeetSpeakersProps {
 const speakers = [
   {
     name: "Duc Tho — Senior Global Director",
-    bio: "Duc Tho is the Senior Global Director at esim.vn. He is constantly working to make esim.vn the leading travel eSIM provider today. He conducts in-depth research to understand what travelers truly want, then turns those insights into intuitive, user-friendly features — all while seeking out new partners to expand esim.vn's distribution network worldwide.",
+    bioKey: "bioTho" as const,
     image: "https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062665/press-area-headshot-duc-tho_kgjzp8.png",
     alt: "esim.vn's Senior Global Director, Duc Tho, smiling for a photo.",
   },
   {
     name: "Lai Ha — CEO",
-    bio: "Lai Ha is the CEO of esim.vn, a platform dedicated to travel eSIMs designed to keep you seamlessly connected on every trip. After more than 10 years working at a leading telecommunications company in Vietnam, she now channels her expertise in telecom and internet connectivity — paired with her own real-world travel experience — into a single mission: delivering global connectivity that's affordable, secure, and easy to use.",
+    bioKey: "bioHa" as const,
     image: "https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062667/press-area-headshot-lai-ha_eoowig.png",
     alt: "esim.vn's CEO, Lai Ha, smiling for a photo.",
   },
@@ -39,7 +39,7 @@ export function MeetSpeakers({ dict }: MeetSpeakersProps) {
                           <div className="text-center lg:text-left">
                             <p className="heading-lg text-start scroll-mt-20 xl:scroll-mt-24">{speaker.name}</p>
                           </div>
-                          <p className="body-md text-text-secondary scroll-mt-20 xl:scroll-mt-24">{speaker.bio}</p>
+                          <p className="body-md text-text-secondary scroll-mt-20 xl:scroll-mt-24">{dict[speaker.bioKey]}</p>
                         </div>
                       </div>
                       <div className="flex flex-1">
