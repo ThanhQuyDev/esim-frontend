@@ -409,13 +409,13 @@ export default async function UnifiedSlugPage({
             noticeHtml={firstEntityNoticeHtml(group.members, locale)}
             initialCoupons={await getPublicCoupons()}
           />
-          <div className="max-w-[1168px] mx-auto px-4 sm:px-0">
+          <div className="max-w-[1168px] mx-auto">
             <LazyEsimComparison dict={dict.whatIsEsimPage.comparison} />
             {/* "Họ nói về chúng tôi" centred, as on the reference picture (vande #031). */}
           </div>
           {/* Full width, so its grey background reaches both edges (vande #031). */}
           <LazyTestimonialsSection dict={dict.testimonials} />
-          <div className="max-w-[1168px] mx-auto px-4 sm:px-0">
+          <div className="max-w-[1168px] mx-auto">
             <LazyDownloadAppSection dict={dict.downloadApp} />
             <LazyFAQSection
               dict={dict.faq}
@@ -611,7 +611,7 @@ export default async function UnifiedSlugPage({
     name: localizedName,
     plans: await getPlansByRegionSlug(params.slug, locale),
     lang: locale,
-    flagUrl: region.iconUrl || region.avatarUrl,
+    flagUrl: region.iconUrl,
   });
 
   // Same-named regions with a different country count are siblings: offer them
@@ -639,7 +639,7 @@ export default async function UnifiedSlugPage({
         noticeHtml={entityNoticeHtml(region, locale)}
         initialCoupons={await getPublicCoupons()}
       />
-      <div className="max-w-[1168px] mx-auto px-4 sm:px-0">
+      <div className="max-w-[1168px] mx-auto">
         <LazyHowItWorksSection dict={howItWorks} />
         <LazyFeaturesSection
           dict={dict.whyChoose}
@@ -652,7 +652,7 @@ export default async function UnifiedSlugPage({
       </div>
       {/* Full width, so its grey background reaches both edges (vande #031). */}
       <LazyTestimonialsSection dict={dict.testimonials} />
-      <div className="max-w-[1168px] mx-auto px-4 sm:px-0">
+      <div className="max-w-[1168px] mx-auto">
         <LazyDownloadAppSection dict={dict.downloadApp} />
         <LazyFAQSection
           dict={dict.faq}

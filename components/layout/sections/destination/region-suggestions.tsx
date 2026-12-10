@@ -47,8 +47,8 @@ export function RegionSuggestions({
     <section
       data-section="RegionSuggestions"
       data-testid="region-suggestions"
-      // Phones: a grey band parts it from the device check above (vande-0612 #046 C27).
-      className="px-4 pt-6 pb-10 max-sm:border-t-8 max-sm:border-[#f5f5f7] sm:px-0 sm:py-10"
+      // Phones: the grey band above is the purchase block's own bottom edge (.rgm .m-app, vande-0612 #046 C29).
+      className="px-4 pt-6 pb-10 sm:px-0 sm:py-10"
     >
       {/* Section titles 2.25rem, 1.75rem on phones, as in the design (vande-0612 #046 C27). */}
       <h2 className="mb-2 text-[1.75rem] sm:text-[2.25rem] font-medium leading-[1.2] tracking-[-0.02em] text-[#1a1a1a]">
@@ -63,7 +63,8 @@ export function RegionSuggestions({
         {items.map((item) => {
           const slug = localizedSlug(item, lang);
           const href = lang === "vi" ? `/${slug}` : `/${lang}/${slug}`;
-          const icon = item.iconUrl || item.avatarUrl;
+          // The icon only; the photo is not a mark (vande-0612 #046 C29).
+          const icon = item.iconUrl;
           const count = item.destinationCount ?? 0;
 
           return (

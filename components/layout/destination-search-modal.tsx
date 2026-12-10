@@ -162,7 +162,8 @@ export function DestinationSearchModal({
         _type: "region" as const,
         name: r.name,
         slug: r.slug,
-        flagUrl: r.avatarUrl || r.flagUrl,
+        // The region icon, never its photo (vande-0612 #046 C29).
+        flagUrl: r.iconUrl || r.flagUrl,
         destinationCount: r.destinationCount,
       })),
     ]

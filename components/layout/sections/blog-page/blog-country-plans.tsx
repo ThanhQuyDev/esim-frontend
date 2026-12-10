@@ -11,7 +11,7 @@ function planLocation(plan: Plan, lang: string) {
   const place = plan.destination ?? plan.region ?? null;
   const { name, href } = blogPlanDestination(place, lang);
   const flagUrl =
-    plan.destination?.flagUrl || plan.region?.avatarUrl || plan.region?.iconUrl || null;
+    plan.destination?.flagUrl || plan.region?.iconUrl || null;
   return { name: place ? name : "", href, flagUrl };
 }
 

@@ -191,7 +191,7 @@ export async function DomesticCarrierPage({
         }
         page={page}
       />
-      <div className="max-w-[1168px] mx-auto px-4 sm:px-0">
+      <div className="max-w-[1168px] mx-auto">
         <LazyHowItWorksSection dict={dict.howItWorks} />
         <LazyFeaturesSection
           dict={dict.whyChoose}
@@ -203,7 +203,7 @@ export async function DomesticCarrierPage({
       </div>
       {/* Full width, so its grey background reaches both edges (vande #030). */}
       <LazyTestimonialsSection dict={dict.testimonials} />
-      <div className="max-w-[1168px] mx-auto px-4 sm:px-0">
+      <div className="max-w-[1168px] mx-auto">
         <LazyDownloadAppSection dict={dict.downloadApp} />
         <LazyFAQSection
           dict={dict.faq}

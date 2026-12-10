@@ -162,15 +162,17 @@ export function groupRegions(regions: Region[], lang: Locale): RegionGroup[] {
       .map((m) => Number(m.fromPrice))
       .filter((p) => Number.isFinite(p) && p > 0);
     group.fromPrice = prices.length > 0 ? Math.min(...prices) : null;
-    // A group with a parent shows the parent's picture: a pack's own picture is
-    // for that pack alone (vande-1411 #029).
+    // A group with a parent shows the parent's icon: a pack's own icon is for
+    // that pack alone (vande-1411 #029). Only the icon: avatarUrl is the page's
+    // photo, which showed as a tiny landscape in the round mark; without an
+    // icon the card falls back to the design's globe (vande-0612 #046 C29).
     const parentRow = byParent ? byId.get(Number(group.key.slice(1))) : undefined;
     const parentInfo = parentRow ?? group.members.find((m) => m.parent)?.parent ?? null;
     if (byParent && parentInfo) {
-      group.iconUrl = parentInfo.avatarUrl || parentInfo.iconUrl || null;
+      group.iconUrl = parentInfo.iconUrl || null;
     } else {
-      const withIcon = group.members.find((m) => m.avatarUrl || m.iconUrl);
-      group.iconUrl = withIcon?.avatarUrl ?? withIcon?.iconUrl ?? null;
+      const withIcon = group.members.find((m) => m.iconUrl);
+      group.iconUrl = withIcon?.iconUrl ?? null;
     }
     return group;
   });

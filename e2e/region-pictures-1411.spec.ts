@@ -33,5 +33,6 @@ test("should show a pack its own picture, else its parent's — never a sibling'
 
 test("should picture a group card with its parent, not with a pack", () => {
   const [group] = groupRegions([CO_ASIA_10, PLAIN, PARENT], "vi");
-  expect(group.iconUrl).toBe("parent.jpg");
+  // The parent's icon, never its photo (vande-0612 #046 C29).
+  expect(group.iconUrl).toBe("parent-icon.png");
 });

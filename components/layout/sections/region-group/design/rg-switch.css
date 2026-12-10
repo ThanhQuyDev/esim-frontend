@@ -33,3 +33,6 @@
 .rgm .m-app{padding-bottom:1.5rem}
 /* The TikTok / ChatGPT filter sits 0.75rem above "Gói cố định", as in the design (vande-0612 #046 C28). */
 .rgd .af,.rgm .af{margin-bottom:.75rem}
+/* Phones: a grey band closes the purchase block, whatever follows it (cross-sell
+   or the usage steps on a region page) (vande-0612 #046 C29). */
+.rgm .m-app{border-bottom:.5rem solid #f5f5f7}
