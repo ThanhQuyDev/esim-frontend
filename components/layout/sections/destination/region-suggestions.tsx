@@ -58,8 +58,9 @@ export function RegionSuggestions({
 
       {/* Cards as in the design (.cross-card): grey #f5f5f7 tiles, a white
           2.25rem round logo with a thin ring and a globe by default; stacked
-          on phones (vande-0612 #046 C27). */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+          on phones (vande-0612 #046 C27). Three across from 900px, two
+          below, as the design's grid; a darker tile on tap (vande-0612 #050). */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 min-[901px]:grid-cols-3">
         {items.map((item) => {
           const slug = localizedSlug(item, lang);
           const href = lang === "vi" ? `/${slug}` : `/${lang}/${slug}`;
@@ -72,7 +73,7 @@ export function RegionSuggestions({
               key={item.id}
               href={href}
               data-testid={`region-suggestion-${slug}`}
-              className="group flex min-h-[4.75rem] items-center gap-4 rounded-[0.75rem] bg-[#f5f5f7] px-4 py-3.5 transition-colors hover:bg-[#ececee] sm:min-h-[5.5rem] sm:p-4"
+              className="group flex min-h-[4.75rem] items-center gap-4 rounded-[0.75rem] bg-[#f5f5f7] px-4 py-3.5 transition-colors hover:bg-[#ececee] active:bg-[#ececee] sm:min-h-[5.5rem] sm:p-4"
             >
               <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[#1a1a1a] shadow-[0_0_0_1px_#d1d1d6]">
                 {icon ? (
@@ -90,7 +91,7 @@ export function RegionSuggestions({
               </span>
 
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[1.125rem] font-medium leading-[1.25] text-[#1a1a1a]">
+                <span className="block text-[1.125rem] font-medium leading-[1.25] text-[#1a1a1a] [text-wrap:balance]">
                   {(lang === "vi" ? item.titleVi : item.title) || item.name}
                 </span>
                 <span className="mt-1 block text-base leading-[1.35] text-[#4d4e56]">
@@ -113,10 +114,12 @@ export function RegionSuggestions({
                 </span>
               </span>
 
-              {/* The arrow alone, as on the design's cards (vande-1411 #019). */}
+              {/* The arrow alone, as on the design's cards (vande-1411 #019);
+                  none on phones, #6b6b7b on hover (vande-0612 #050). */}
               <ChevronRight
                 aria-hidden="true"
-                className="ml-auto h-4 w-4 shrink-0 text-[#4d4e56]"
+                data-testid="region-suggestion-arrow"
+                className="ml-auto hidden h-4 w-4 shrink-0 text-[#4d4e56] transition-colors group-hover:text-[#6b6b7b] sm:block"
               />
             </Link>
           );

@@ -74,6 +74,39 @@ test.describe("Đi nhiều nước? Gói eSIM khu vực (vande-1411 #019)", () =
     await card.hover();
     await expect(card).toHaveCSS("background-color", "rgb(236, 236, 238)");
   });
+
+  // vande-0612 #050: the rest of the design's cards.
+  const columns = (page: Page) =>
+    page
+      .locator('[data-testid="region-suggestions"] > div')
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+
+  test("should lay three cards across from 900px and two below", async ({ page }) => {
+    await mockRegionSuggest(page);
+    await page.setViewportSize({ width: 1000, height: 900 });
+    await page.goto("/esim-noi-dia/test?view=region-suggest&slug=esim-trung-quoc&lang=vi");
+    await expect(page.getByTestId("region-suggestion-esim-chau-a")).toBeVisible();
+    expect(await columns(page)).toBe(3);
+    await page.setViewportSize({ width: 800, height: 900 });
+    expect(await columns(page)).toBe(2);
+  });
+
+  test("should grey the arrow on hover and drop it on phones", async ({ page }) => {
+    await mockRegionSuggest(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/esim-noi-dia/test?view=region-suggest&slug=esim-trung-quoc&lang=vi");
+    const card = page.getByTestId("region-suggestion-esim-chau-a");
+    const arrow = card.getByTestId("region-suggestion-arrow");
+    await expect(arrow).toBeVisible();
+    await expect(arrow).toHaveCSS("color", "rgb(77, 78, 86)");
+    await card.hover();
+    await expect(arrow).toHaveCSS("color", "rgb(107, 107, 123)");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(arrow).toBeHidden();
+    // A long name wraps instead of ending in "…".
+    await expect(card.locator("span.block").first()).not.toHaveCSS("text-overflow", "ellipsis");
+  });
 });
 
 const CARRIERS = ["wintel", "itel", "vnsky", "viettel", "mobifone", "vinaphone"];
