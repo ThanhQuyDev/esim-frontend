@@ -44,7 +44,7 @@ export function AboutTimeline({ dict }: AboutTimelineProps) {
                   nextEl: ".button-next",
                   prevEl: ".button-previous",
                 }}
-                className="overflow-visible! ml-[-20px] pl-[20px]"
+                className="!overflow-visible ml-[-20px] pl-[20px]"
               >
                 {dict.milestones.map((milestone: any, i: number) => (
                   <SwiperSlide
@@ -54,7 +54,7 @@ export function AboutTimeline({ dict }: AboutTimelineProps) {
                     <div className="flex flex-col h-full group/timeline-slide">
                       {/* Card */}
                       <div className="h-full relative mb-7 bg-primary rounded-sm shadow-[0px_8px_24px_0px_rgba(149,157,165,0.20)]">
-                        <div className="rounded-t-md overflow-hidden">
+                        <div className="rounded-t-sm overflow-hidden">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             alt={milestone.title}
