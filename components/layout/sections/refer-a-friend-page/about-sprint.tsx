@@ -7,8 +7,8 @@ export function ReferAboutSprint({ dict }: ReferAboutSprintProps) {
 
   return (
     <div
-      data-section="SailyRewardSprint"
-      data-testid="section-SailyRewardSprint"
+      data-section="RewardSprint"
+      data-testid="section-RewardSprint"
       className="relative scroll-mt-20 xl:scroll-mt-24"
     >
       <div className="py-16">

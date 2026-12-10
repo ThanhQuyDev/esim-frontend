@@ -30,7 +30,6 @@ import {
   LazyTestimonialsSection,
   LazyDownloadAppSection,
 } from "@/components/layout/sections/destination/lazy-below-fold-sections";
-import { PartnerBar } from "@/components/layout/sections/partner-bar";
 import {
   prepareWhyChooseUs,
   whyChooseUsCount,
@@ -200,7 +199,6 @@ export async function DomesticCarrierPage({
           features={whyChooseUsItems}
           count={whyChooseUsCount("esim_noi_dia")}
         />
-        <PartnerBar dict={dict.partnerBar} centered />
         <LazyEsimComparison dict={domesticComparison(dict.whatIsEsimPage.comparison)} />
       </div>
       {/* Full width, so its grey background reaches both edges (vande #030). */}

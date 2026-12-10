@@ -61,7 +61,7 @@ export function ReferFriendBanner({ dict, lang = "vi" }: ReferFriendBannerProps)
                       <div className="block lg:hidden">
                         <Image
                           alt={dict.imageAlt}
-                          src="https://sb.nordcdn.com/m/679dd975658e23c5/original/refer-a-friend-xs.png"
+                          src="/images/site/refer-a-friend-xs.png"
                           width={800}
                           height={414}
                           loading="lazy"
@@ -72,7 +72,7 @@ export function ReferFriendBanner({ dict, lang = "vi" }: ReferFriendBannerProps)
                       <div className="hidden lg:block">
                         <Image
                           alt={dict.imageAlt}
-                          src="https://sb.nordcdn.com/m/21d0b978993f51f3/original/refer-a-friend-xl.png"
+                          src="/images/site/refer-a-friend-xl.png"
                           width={700}
                           height={800}
                           loading="lazy"

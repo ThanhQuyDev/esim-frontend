@@ -11,7 +11,7 @@ import { HelpCenterSearchBox } from "./help-center-search-box";
 import { getCategoryLabel, getParentLabel, toLocalizedCategorySlug, toLocalizedParentSlug } from "./category-config";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 interface CategoriesContentProps {
   lang: string;

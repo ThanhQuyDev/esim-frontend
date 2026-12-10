@@ -263,7 +263,7 @@ export function getSavedCoupons(): Coupon[] {
 function getDefaultCoupons(): Coupon[] {
   return [
     {
-      code: "Saily5",
+      code: "ESIMVN5",
       discount: 5,
       description: "5% off all plans",
       expiresAt: "2026-12-31",
@@ -321,7 +321,7 @@ export async function fetchCouponByCode(
   token: string,
 ): Promise<Coupon | null> {
   const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+    process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
   const res = await fetch(
     `${API_BASE_URL}/api/v1/coupons/code/${encodeURIComponent(code)}`,
     { headers: { Authorization: `Bearer ${token}` } },
@@ -337,7 +337,7 @@ export async function fetchApiCoupons(): Promise<Coupon[]> {
   const API_BASE_URL =
     (typeof window !== "undefined"
       ? process.env.NEXT_PUBLIC_API_BASE_URL
-      : process.env.NEXT_PUBLIC_API_BASE_URL) || "https://api.saily.example.com";
+      : process.env.NEXT_PUBLIC_API_BASE_URL) || "https://api.esim.vn";
   try {
     const res = await fetch(`${API_BASE_URL}/api/v1/coupons?limit=50`);
     if (!res.ok) throw new Error(`API ${res.status}`);

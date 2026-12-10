@@ -20,7 +20,7 @@ import { ScrollToTop } from "./scroll-to-top";
 import { groupHelpArticles, HELP_CATEGORY_PREVIEW } from "@/lib/help-listing";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 /**
  * Normalize a slug for comparison/URL building.

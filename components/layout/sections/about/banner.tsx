@@ -17,7 +17,7 @@ export function AboutBanner({ dict }: AboutBannerProps) {
               alt="about us cta"
               loading="lazy"
               className="h-full w-full object-cover object-center absolute inset-0"
-              src="https://sb.nordcdn.com/m/6f8964bf193e6517/original/about-us-cta-xl.jpg"
+              src="/images/site/about-us-cta-xl.jpg"
             />
           </picture>
         </div>

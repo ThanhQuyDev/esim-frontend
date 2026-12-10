@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useCallback } from "react";
 
 interface Review {
@@ -19,19 +18,6 @@ interface TestimonialsSectionProps {
     reviews: Review[];
   };
 }
-
-const sourceLogos: Record<string, { src: string; width: number; height: number; alt: string }> = {
-  Trustpilot: { src: "https://sb.nordcdn.com/m/582657296a71bcc7/original/trustpilot-logo.svg", width: 65, height: 16, alt: "trustpilot logo" },
-  YouTube: { src: "https://sb.nordcdn.com/m/523124913b21ba80/original/youtube-logo.svg", width: 23, height: 16, alt: "youtube logo" },
-  "Lonely Planet": { src: "https://sb.nordcdn.com/m/3fe35db6f7e93a89/original/lonely-planet-logo.svg", width: 144, height: 20, alt: "lonely planet logo" },
-  CyberNews: { src: "https://sb.nordcdn.com/m/40568438e8c1f323/original/cybernews-logo.svg", width: 107, height: 16, alt: "cybernews logo" },
-  TechRadar: { src: "https://sb.nordcdn.com/m/5c98bec1f4a1a9ea/original/techradar-logo.svg", width: 107, height: 16, alt: "techradar logo" },
-};
-
-const avatarImages: Record<string, string> = {
-  PewDiePie: "https://sb.nordcdn.com/m/35591c102a63732b/original/pewdiepie.png",
-  DutchPilotGirl: "https://sb.nordcdn.com/m/6a028523fe8e4546/original/dutchpilotgirl.png",
-};
 
 function StarIcon() {
   return (
@@ -52,79 +38,16 @@ function RatingStars({ rating }: { rating: number }) {
   );
 }
 
-function SourceLogo({ source }: { source: string }) {
-  const logo = sourceLogos[source];
-  if (!logo) return null;
-  return (
-    <div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={logo.src}
-        alt={logo.alt}
-        width={logo.width}
-        height={logo.height}
-        loading="lazy"
-        style={{ color: "transparent" }}
-      />
-    </div>
-  );
-}
-
-function AvatarImage({ name }: { name: string }) {
-  const src = avatarImages[name];
-  if (!src) return null;
-  return (
-    <div className="relative rounded-full overflow-hidden w-[24px] min-w-[24px] h-[24px]">
-      <div className="relative overflow-hidden w-full h-full">
-        <Image
-          src={src}
-          alt={name.toLowerCase()}
-          fill
-          className="h-full w-full object-cover object-center"
-          sizes="100vw"
-          style={{ backgroundColor: "rgb(244, 0, 0)" }}
-        />
-      </div>
-    </div>
-  );
-}
-
-/** Featured card (Lonely Planet) */
-function FeaturedCard({ review }: { review: Review }) {
-  return (
-    <div className="grid grid-rows-[min-content_1fr_min-content] p-6 content-start bg-white rounded-sm gap-6 lg:mt-8 lg:pt-[200px]">
-      <div className="flex flex-row gap-4 items-center justify-between">
-        <SourceLogo source={review.source} />
-      </div>
-      <div className="grid gap-3 order-first">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          alt=""
-          loading="lazy"
-          width={20}
-          height={22}
-          src="https://sb.nordcdn.com/m/2aff85ac5e98399b/original/quote-left-sharp-solid.svg"
-          style={{ color: "transparent" }}
-        />
-        <p className="body-lg-medium">{review.text}</p>
-      </div>
-    </div>
-  );
-}
-
 /** User review card (Trustpilot / YouTube) */
 function UserReviewCard({ review }: { review: Review }) {
-  const hasAvatar = review.avatar && review.name && avatarImages[review.name];
   return (
     <div className="grid grid-rows-[min-content_1fr_min-content] gap-4 p-6 content-start bg-white rounded-sm">
       <div className="flex flex-row gap-4 items-center justify-between">
         <div className="flex flex-row gap-2 items-center">
-          {hasAvatar && <AvatarImage name={review.name!} />}
           {review.name && (
             <address className="body-sm-medium not-italic">{review.name}</address>
           )}
         </div>
-        <SourceLogo source={review.source} />
       </div>
       <div className="grid gap-3">
         <p className="body-sm text-secondary">{review.text}</p>
@@ -134,23 +57,7 @@ function UserReviewCard({ review }: { review: Review }) {
   );
 }
 
-/** Press review card (CyberNews / TechRadar) */
-function PressReviewCard({ review }: { review: Review }) {
-  return (
-    <div className="grid grid-rows-[min-content_1fr_min-content] gap-4 p-6 content-start bg-white rounded-sm">
-      <div className="flex flex-row gap-4 items-center justify-between">
-        <SourceLogo source={review.source} />
-      </div>
-      <div className="grid gap-3">
-        <p className="body-sm text-secondary">{review.text}</p>
-      </div>
-    </div>
-  );
-}
-
 function ReviewCard({ review }: { review: Review }) {
-  if (review.type === "featured") return <FeaturedCard review={review} />;
-  if (review.type === "press") return <PressReviewCard review={review} />;
   return <UserReviewCard review={review} />;
 }
 
@@ -173,7 +80,10 @@ function ChevronRight() {
 }
 
 export function TestimonialsSection({ dict }: TestimonialsSectionProps) {
-  const reviews = dict.reviews;
+  // Customer reviews only. The quotes credited to Lonely Planet, CyberNews and
+  // TechRadar, the press and Trustpilot/YouTube logos and the influencer
+  // avatars came from Saily's site and were dropped (vande-0612 #044).
+  const reviews = dict.reviews.filter((r) => !r.type);
   const totalSlides = reviews.length;
   const [currentSlide, setCurrentSlide] = useState(0);
 
@@ -184,11 +94,6 @@ export function TestimonialsSection({ dict }: TestimonialsSectionProps) {
   const goToNext = useCallback(() => {
     setCurrentSlide((prev) => (prev === totalSlides - 1 ? 0 : prev + 1));
   }, [totalSlides]);
-
-  // Separate reviews by type for structured layouts
-  const featuredReview = reviews.find((r) => r.type === "featured");
-  const userReviews = reviews.filter((r) => !r.type);
-  const pressReviews = reviews.filter((r) => r.type === "press");
 
   return (
     <div
@@ -264,54 +169,11 @@ export function TestimonialsSection({ dict }: TestimonialsSectionProps) {
                       </div>
                     </div>
 
-                    {/* Tablet: md visible, lg hidden */}
-                    <div className="hidden md:grid lg:hidden gap-6">
-                      {/* Featured card */}
-                      {featuredReview && <FeaturedCard review={featuredReview} />}
-
-                      {/* User reviews in 2-col grid */}
-                      {userReviews.length > 0 && (
-                        <div className="grid grid-cols-2 gap-6">
-                          {userReviews.map((review, i) => (
-                            <UserReviewCard key={i} review={review} />
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Press reviews in 2-col grid */}
-                      {pressReviews.length > 0 && (
-                        <div className="grid grid-cols-2 gap-6">
-                          {pressReviews.map((review, i) => (
-                            <PressReviewCard key={i} review={review} />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Desktop: lg+ 4-column layout */}
-                    <div className="hidden lg:grid grid-cols-4 gap-6">
-                      {/* Column 1: Jorge A. + PewDiePie */}
-                      <div className="flex flex-col gap-6">
-                        {userReviews[0] && <UserReviewCard review={userReviews[0]} />}
-                        {userReviews[1] && <UserReviewCard review={userReviews[1]} />}
-                      </div>
-
-                      {/* Column 2: Featured (Lonely Planet) */}
-                      <div className="flex flex-col justify-end">
-                        {featuredReview && <FeaturedCard review={featuredReview} />}
-                      </div>
-
-                      {/* Column 3: DutchPilotGirl + Domas R. */}
-                      <div className="flex flex-col gap-6">
-                        {userReviews[2] && <UserReviewCard review={userReviews[2]} />}
-                        {userReviews[3] && <UserReviewCard review={userReviews[3]} />}
-                      </div>
-
-                      {/* Column 4: CyberNews + TechRadar */}
-                      <div className="flex flex-col gap-6 justify-end">
-                        {pressReviews[0] && <PressReviewCard review={pressReviews[0]} />}
-                        {pressReviews[1] && <PressReviewCard review={pressReviews[1]} />}
-                      </div>
+                    {/* Tablet and desktop: one card per customer */}
+                    <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                      {reviews.map((review, i) => (
+                        <UserReviewCard key={i} review={review} />
+                      ))}
                     </div>
                   </div>
                 </div>

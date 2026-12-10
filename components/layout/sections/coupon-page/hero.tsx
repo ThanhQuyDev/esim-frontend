@@ -20,7 +20,7 @@ export function CouponHero({ dict, lang }: CouponHeroProps) {
 
   // Prefer the coupon flagged as popular in the CMS; fall back to the first one.
   const featuredCoupon = coupons?.find((c) => c.isPopular) ?? coupons?.[0];
-  const couponCode = featuredCoupon?.code || dict.couponCode || "Saily5";
+  const couponCode = featuredCoupon?.code || dict.couponCode || "ESIMVN5";
 
   // Real-time month + year (e.g. "Áp dụng từ tháng 6 năm 2026" / "Active from June 2026").
   const now = new Date();
@@ -108,7 +108,7 @@ export function CouponHero({ dict, lang }: CouponHeroProps) {
                         height={555}
                         decoding="async"
                         style={{ color: "transparent" }}
-                        src="https://sb.nordcdn.com/m/1696b6ea0969687d/original/hero-percentage-sign-woman-phone-discount.png"
+                        src="/images/site/hero-percentage-sign-woman-phone-discount.png"
                       />
                     </div>
                   </div>

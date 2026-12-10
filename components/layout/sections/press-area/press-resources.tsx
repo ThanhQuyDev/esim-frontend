@@ -1,4 +1,4 @@
-import { SailyLogo } from "@/components/icons/saily-logo";
+import { BrandLogo } from "@/components/icons/brand-logo";
 import type { PressAreaDict } from "./translations";
 import { MessageSquareMoreIcon } from "lucide-react";
 
@@ -49,7 +49,7 @@ export function PressResources({ dict }: PressResourcesProps) {
                       <div className="md:p-10 px-6 py-8 w-full flex flex-col gap-6 lg:gap-8">
                         <div>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <SailyLogo />
+                          <BrandLogo />
                         </div>
                         <div className="text-center lg:text-left">
                           <p className="heading-lg text-start scroll-mt-20 xl:scroll-mt-24">{dict.mediaTitle}</p>

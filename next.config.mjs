@@ -101,10 +101,6 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "sb.nordcdn.com",
-      },
-      {
-        protocol: "https",
         hostname: "res.cloudinary.com",
       },
       {

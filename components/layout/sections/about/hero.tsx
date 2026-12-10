@@ -43,13 +43,13 @@ export function AboutHero({ dict }: AboutHeroProps) {
       <div className="relative w-full max-w-[1600px] mx-auto">
         {/* Yellow wave backgrounds */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" loading="lazy" width={320} height={471} className="absolute md:hidden w-full mt-16" src="https://sb.nordcdn.com/m/388c325a471abf1e/original/two-sections-wave-xs-yellow.svg" />
+        <img alt="" loading="lazy" width={320} height={471} className="absolute md:hidden w-full mt-16" src="/images/site/two-sections-wave-xs-yellow.svg" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" loading="lazy" width={768} height={650} className="absolute hidden md:block lg:hidden w-full mt-16" src="https://sb.nordcdn.com/m/67df3b7d6f2da96/original/two-sections-wave-md-yellow.svg" />
+        <img alt="" loading="lazy" width={768} height={650} className="absolute hidden md:block lg:hidden w-full mt-16" src="/images/site/two-sections-wave-md-yellow.svg" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" loading="lazy" width={1000} height={734} className="absolute hidden lg:block xl:hidden w-full mt-16" src="https://sb.nordcdn.com/m/59b4f650c9fe680b/original/two-sections-wave-lg-yellow.svg" />
+        <img alt="" loading="lazy" width={1000} height={734} className="absolute hidden lg:block xl:hidden w-full mt-16" src="/images/site/two-sections-wave-lg-yellow.svg" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" loading="lazy" width={1400} height={937} className="absolute hidden xl:block w-full mt-16" src="https://sb.nordcdn.com/m/2fd26ed9ca08f89a/original/two-sections-wave-xl-yellow.svg" />
+        <img alt="" loading="lazy" width={1400} height={937} className="absolute hidden xl:block w-full mt-16" src="/images/site/two-sections-wave-xl-yellow.svg" />
 
         <div className="relative py-16">
           <div className="mx-4 sm:mx-auto">
@@ -83,12 +83,12 @@ export function AboutHero({ dict }: AboutHeroProps) {
                 {/* Sticker: plane */}
                 <div className="absolute hidden md:block rotate-[15deg] md:top-[160px] md:left-[430px] lg:top-[280px] lg:left-[180px] xl:top-[271px] xl:left-[55px] z-10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img alt="plane sticker" loading="lazy" width={88} height={82} src="https://sb.nordcdn.com/m/452227169e641f28/original/about-us-life-at-saily-sticker-plane.svg" />
+                  <img alt="plane sticker" loading="lazy" width={88} height={82} src="/images/site/about-us-life-sticker-plane.svg" />
                 </div>
                 {/* Sticker: sailboat */}
                 <div className="absolute hidden md:block md:-bottom-[25px] md:right-[152px] lg:right-[210px] xl:-bottom-[25px] xl:-right-[15px] z-10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img alt="sailboat sticker" loading="lazy" width={88} height={82} src="https://sb.nordcdn.com/m/1428c68ddf902277/original/about-us-hero-sticker-sailboat.svg" />
+                  <img alt="sailboat sticker" loading="lazy" width={88} height={82} src="/images/site/about-us-hero-sticker-sailboat.svg" />
                 </div>
               </div>
             </div>

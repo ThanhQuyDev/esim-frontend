@@ -68,7 +68,7 @@ export function ContentSections({ dict }: ContentSectionsProps) {
               <div className="flex flex-col gap-y-8">
                 <Image
                   alt={dict.howToCalculate.imageAlt}
-                  src="https://sb.nordcdn.com/m/3fa0cb063dcbfdb4/original/airport-bench-select-plan.png"
+                  src="/images/site/airport-bench-select-plan.png"
                   width={555}
                   height={555}
                   loading="lazy"
@@ -104,7 +104,7 @@ export function ContentSections({ dict }: ContentSectionsProps) {
                 <div className="md:row-start-1">
                   <Image
                     alt={dict.howToCalculate.imageAlt}
-                    src="https://sb.nordcdn.com/m/3fa0cb063dcbfdb4/original/airport-bench-select-plan.png"
+                    src="/images/site/airport-bench-select-plan.png"
                     width={555}
                     height={555}
                     loading="lazy"

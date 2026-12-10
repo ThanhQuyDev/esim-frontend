@@ -9,7 +9,7 @@ import { Search, ChevronDown, X } from "lucide-react";
 import { localizedHref } from "@/lib/route-mapping";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 async function fetchCategories(lang: string): Promise<string[]> {
   const res = await fetch(`${API_BASE_URL}/api/v1/blogs/categories`, {

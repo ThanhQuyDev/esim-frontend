@@ -13,7 +13,7 @@ export function NonprofitBanner({ dict, lang = "vi" }: NonprofitBannerProps) {
       <div className="absolute top-0 bottom-0 w-full">
         <div className="relative overflow-hidden w-full h-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="footer press area cta xl" loading="lazy" decoding="async" className="h-full w-full object-cover object-center absolute inset-0" style={{ backgroundColor: "#5C8FAE" }} src="https://sb.nordcdn.com/m/48608cbefea6ae1c/original/footer-press-area-cta-xl.png" />
+          <img alt="footer press area cta xl" loading="lazy" decoding="async" className="h-full w-full object-cover object-center absolute inset-0" style={{ backgroundColor: "#5C8FAE" }} src="/images/site/footer-press-area-cta-xl.png" />
         </div>
       </div>
       <div className="relative">

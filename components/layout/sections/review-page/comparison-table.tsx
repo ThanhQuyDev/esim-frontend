@@ -5,9 +5,9 @@ interface ReviewComparisonTableProps {
   lang: string;
 }
 
-const TICK_DARK = "https://sb.nordcdn.com/m/4ead107a892b3597/original/tick-dark-mode.svg";
-const TICK_LIGHT = "https://sb.nordcdn.com/m/3b17835a072bfc71/original/tick.svg";
-const X_MARK = "https://sb.nordcdn.com/m/1e89028e3dc88cc6/original/x-mark.svg";
+const TICK_DARK = "/images/site/tick-dark-mode.svg";
+const TICK_LIGHT = "/images/site/tick.svg";
+const X_MARK = "/images/site/x-mark.svg";
 
 interface CompanyLogo {
   alt: string;
@@ -20,10 +20,10 @@ interface CompanyLogo {
 
 const companyLogos: CompanyLogo[] = [
   { alt: "esim.vn logo", src: "/logo/logo_esimvn_white.svg", width: 76, height: 26 },
-  { alt: "Airalo logo", src: "https://sb.nordcdn.com/m/77cc5cef50c57f8b/original/airalo-logo.svg", width: 59, height: 64 },
-  { alt: "Holafly logo", src: "https://sb.nordcdn.com/m/43e603916e183a9c/original/holafly-logo.svg", width: 91, height: 28 },
-  { alt: "Nomad logo", src: "https://sb.nordcdn.com/m/5c39fbbb13daf567/original/nomad-logo.svg", width: 57, height: 48 },
-  { alt: "Ubigi logo", src: "https://sb.nordcdn.com/m/1b50adef9b466b66/original/ubigi-logo.png", width: 76, height: 40, isSrcSet: true },
+  { alt: "Airalo logo", src: "/images/site/airalo-logo.svg", width: 59, height: 64 },
+  { alt: "Holafly logo", src: "/images/site/holafly-logo.svg", width: 91, height: 28 },
+  { alt: "Nomad logo", src: "/images/site/nomad-logo.svg", width: 57, height: 48 },
+  { alt: "Ubigi logo", src: "/images/site/ubigi-logo.png", width: 76, height: 40, isSrcSet: true },
 ];
 
 type CellValue = "tick-dark" | "tick" | "x" | string;
@@ -38,7 +38,7 @@ const tableValues: CellValue[][] = [
   ["tick-dark", "x", "x", "x", "x"],
 ];
 
-function CellIcon({ value, isSaily }: { value: CellValue; isSaily: boolean }) {
+function CellIcon({ value, isOurs }: { value: CellValue; isOurs: boolean }) {
   if (value === "tick-dark") {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -58,7 +58,7 @@ function CellIcon({ value, isSaily }: { value: CellValue; isSaily: boolean }) {
     );
   }
   // Text value
-  if (isSaily) {
+  if (isOurs) {
     return <p className="body-md text-center text-primary-on-color scroll-mt-20 xl:scroll-mt-24">{value}</p>;
   }
   return <p className="body-md text-center scroll-mt-20 xl:scroll-mt-24">{value}</p>;
@@ -142,7 +142,7 @@ export function ReviewComparisonTable({ dict, lang }: ReviewComparisonTableProps
                                   key={colIndex}
                                   className={`align-center p-6 [&_img]:mx-auto${colIndex === 0 ? " bg-dark border-b border-neutral-200/20" : " border-b border-neutral-200"}`}
                                 >
-                                  <CellIcon value={value} isSaily={colIndex === 0} />
+                                  <CellIcon value={value} isOurs={colIndex === 0} />
                                 </td>
                               ))}
                             </tr>

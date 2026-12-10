@@ -13,7 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getCart, clearCart } from "@/lib/cart";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 // ===== Auth expiry callback (module-level, set by AuthProvider) =====
 

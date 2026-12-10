@@ -34,11 +34,11 @@ const ICON_MAP: Record<string, React.ElementType> = {
 
 const PROFILE_IMAGES: Record<string, string> = {
   casual_browser:
-    "https://sb.nordcdn.com/m/561afb39c07dcfb3/original/casual-browser.png",
+    "/images/site/casual-browser.png",
   remote_worker:
-    "https://sb.nordcdn.com/m/5528bd1aa594249d/original/remote-worker.png",
+    "/images/site/remote-worker.png",
   individual:
-    "https://sb.nordcdn.com/m/49ac1da760bf5d94/original/individual.png",
+    "/images/site/individual.png",
 };
 
 interface DataCalculatorProps {

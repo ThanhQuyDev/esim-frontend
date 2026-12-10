@@ -22,9 +22,9 @@ function formatDate(dateStr: string | null): string {
 }
 
 const placeholderGradients = [
-  "from-primary/30 via-saily-teal/20 to-saily-blue/30",
-  "from-accent/30 via-primary/20 to-saily-teal/30",
-  "from-saily-blue/30 via-accent/20 to-primary/30",
+  "from-primary/30",
+  "from-accent/30 via-primary/20",
+  "from-accent/20 to-primary/30",
 ];
 
 export function BlogSection({ dict, lang }: BlogSectionProps) {

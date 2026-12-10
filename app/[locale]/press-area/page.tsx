@@ -1,13 +1,11 @@
 import {
   PressAreaHero,
-  WhyChooseSaily,
-  ResearchHub,
+  WhyChoose,
   MeetSpeakers,
   PressResources,
   NonprofitBanner,
 } from "@/components/layout/sections/press-area";
 import { pressAreaTranslations } from "@/components/layout/sections/press-area/translations";
-import { PartnerBar } from "@/components/layout/sections/partner-bar";
 import { FooterSection } from "@/components/layout/sections/footer";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { getCmsSeoUrlForPage } from "@/lib/cms-seo-url";
@@ -37,9 +35,7 @@ export default async function PressAreaPage() {
         lang={locale}
       />
       <PressAreaHero dict={t.hero} />
-      <PartnerBar dict={dict.partnerBar} />
-      <WhyChooseSaily dict={t.whyChoose} />
-      <ResearchHub dict={t.researchHub} />
+      <WhyChoose dict={t.whyChoose} />
       <MeetSpeakers dict={t.speakers} />
       <PressResources dict={t.pressResources} />
       <NonprofitBanner dict={t.banner} lang={locale} />

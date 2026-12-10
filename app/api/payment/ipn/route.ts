@@ -4,7 +4,7 @@ import { parsePaymentResponse } from "@/lib/onepay";
 export const dynamic = "force-dynamic";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 export async function GET(request: NextRequest) {
   try {

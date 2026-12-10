@@ -21,18 +21,7 @@ export const pressAreaTranslations: Record<string, PressAreaDict> = {
       security: "Security features",
       securityDesc: "esim.vn's the only eSIM app offering advanced digital security. As you use your data, esim.vn blocks malicious sites, limits online trackers and removes annoying ads.",
       premium: "Premium travel plan",
-      premiumDesc: "Meet esim.vn Ultra — a plan for serious travelers. Get unlimited international data, 8% back in credits, a NordVPN subscription, lounge access, fast track, and more.",
-    },
-    researchHub: {
-      title: "esim.vn research hub: Latest insights",
-      description: "Numbers don't lie, and we love digging into them. Here's what the data reveals about the travel community and travelers' habits.",
-      tabs: {
-        travel: "Travel research",
-        security: "Online security research",
-        product: "Product news",
-        initiatives: "esim.vn initiatives",
-      },
-      showAll: "Show All",
+      premiumDesc: "Meet esim.vn Ultra — a plan for serious travelers. Get unlimited international data, 8% back in credits, lounge access, fast track, and more.",
     },
     speakers: {
       title: "Meet our speakers",
@@ -79,18 +68,7 @@ export const pressAreaTranslations: Record<string, PressAreaDict> = {
       security: "Tính năng bảo mật",
       securityDesc: "esim.vn là ứng dụng eSIM duy nhất cung cấp bảo mật kỹ thuật số nâng cao. Khi bạn sử dụng dữ liệu, esim.vn chặn các trang web độc hại, hạn chế trình theo dõi trực tuyến và loại bỏ quảng cáo phiền phức.",
       premium: "Gói du lịch cao cấp",
-      premiumDesc: "Giới thiệu esim.vn Ultra — gói dành cho du khách chuyên nghiệp. Nhận dữ liệu quốc tế không giới hạn, hoàn 8% tín dụng, đăng ký NordVPN, quyền vào phòng chờ, đường ưu tiên và nhiều hơn nữa.",
-    },
-    researchHub: {
-      title: "Trung tâm nghiên cứu esim.vn: Thông tin mới nhất",
-      description: "Số liệu không nói dối, và chúng tôi thích tìm hiểu chúng. Đây là những gì dữ liệu tiết lộ về cộng đồng du lịch và thói quen của du khách.",
-      tabs: {
-        travel: "Nghiên cứu du lịch",
-        security: "Nghiên cứu bảo mật trực tuyến",
-        product: "Tin tức sản phẩm",
-        initiatives: "Sáng kiến esim.vn",
-      },
-      showAll: "Xem tất cả",
+      premiumDesc: "Giới thiệu esim.vn Ultra — gói dành cho du khách chuyên nghiệp. Nhận dữ liệu quốc tế không giới hạn, hoàn 8% tín dụng, quyền vào phòng chờ, đường ưu tiên và nhiều hơn nữa.",
     },
     speakers: {
       title: "Gặp gỡ diễn giả của chúng tôi",
@@ -140,17 +118,6 @@ export interface PressAreaDict {
     securityDesc: string;
     premium: string;
     premiumDesc: string;
-  };
-  researchHub: {
-    title: string;
-    description: string;
-    tabs: {
-      travel: string;
-      security: string;
-      product: string;
-      initiatives: string;
-    };
-    showAll: string;
   };
   speakers: {
     title: string;

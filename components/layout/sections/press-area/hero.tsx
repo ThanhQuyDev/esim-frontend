@@ -14,30 +14,6 @@ export function PressAreaHero({ dict }: PressAreaHeroProps) {
               <div>
                 <div className="h-full flex flex-col justify-center gap-y-6">
                   <div className="list flex flex-col gap-y-4">
-                    <div className="h-full w-full flex flex-col">
-                      <div>
-                        <a
-                          className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus"
-                        >
-                          <div className="inline-flex max-w-full flex-wrap gap-2 items-start">
-                            <div className="flex min-w-0 flex-wrap gap-2 items-baseline">
-                              <p className="body-md-medium text-text-primary scroll-mt-20 xl:scroll-mt-24">{dict.excellent}</p>
-                              <p className="body-sm text-text-primary scroll-mt-20 xl:scroll-mt-24">{dict.rating}</p>
-                            </div>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              alt="Trustpilot"
-                              loading="lazy"
-                              width={98}
-                              height={21}
-                              decoding="async"
-                              style={{ color: "transparent" }}
-                              src="https://sb.nordcdn.com/m/790e17b32e10d831/original/trustpilot-logo.svg"
-                            />
-                          </div>
-                        </a>
-                      </div>
-                    </div>
                     <h1 className="heading-2xl scroll-mt-20 xl:scroll-mt-24">{dict.title}</h1>
                   </div>
                   <p className="body-lg text-text-secondary scroll-mt-20 xl:scroll-mt-24">

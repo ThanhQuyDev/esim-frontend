@@ -29,7 +29,7 @@ export function brandNote(
 }
 
 /**
- * Every note of a brand, one box each (vande #042), like saily.com lists its
+ * Every note of a brand, one box each (vande #042), like the reference design lists its
  * iPhone caveats. Falls back to the single `note` (an older API) and then to
  * the iPhone locale string, through {@link brandNote}.
  */

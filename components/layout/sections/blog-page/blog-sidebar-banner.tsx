@@ -13,7 +13,7 @@ export function BlogSidebarBanner({ lang }: { lang: string }) {
           height={306}
           className="absolute"
           style={{ color: "transparent" }}
-          src="https://sb.nordcdn.com/m/2cee210ed70900e4/original/banner-wave-white.svg"
+          src="/images/site/banner-wave-white.svg"
         />
         <div className="h-full w-full flex group/stack [&>div:empty]:hidden flex-col text-center justify-start items-center gap-y-4 relative p-6 [&>*]:w-full">
           <div>
@@ -37,7 +37,7 @@ export function BlogSidebarBanner({ lang }: { lang: string }) {
                   width={220}
                   height={180}
                   style={{ color: "transparent" }}
-                  src="https://sb.nordcdn.com/m/54d749c3dc7690f8/original/blog-banner-woman-phone.png"
+                  src="/images/site/blog-banner-woman-phone.png"
                 />
               </div>
             </div>

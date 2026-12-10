@@ -225,11 +225,6 @@
     "subtitle": "Check out what fellow travelers are saying about esim.vn!",
     "reviews": [
       {
-        "source": "Lonely Planet",
-        "type": "featured",
-        "text": "esim.vn offers affordable, easy-to-use travel eSIMs with support throughout the trip, delivering fast, reliable internet across destinations worldwide. That's why we recommend esim.vn as our international eSIM partner."
-      },
-      {
         "name": "Jone",
         "source": "Trustpilot",
         "rating": 5,
@@ -252,16 +247,6 @@
         "source": "Trustpilot",
         "rating": 5,
         "text": "Super easy to use. I activated my eSIM and was online the moment I landed in Bangkok, while other passengers from my flight were rushing to find SIM card counters in the crowded, stuffy airport."
-      },
-      {
-        "source": "CyberNews",
-        "type": "press",
-        "text": "Comprehensive coverage, fair pricing — the best eSIM I've found for traveling in Asia. Activation is simple: pick a plan on esim.vn, connect, and you're online instantly. Support is always there via chat or email if needed."
-      },
-      {
-        "source": "TechRadar",
-        "type": "press",
-        "text": "esim.vn delivers a seamless experience for every trip. Based on real-world use, most customers highlight a few standout points: quick, hassle-free setup; pricing that's significantly lower than traditional roaming; and stable internet and mobile connectivity for travelers in over 200 countries."
       }
     ]
   },
@@ -350,7 +335,7 @@
     "ctaPrimary": "Get esim.vn",
     "ctaSecondary": "Download App",
     "trustRating": "4.7/5 on Trustpilot",
-    "trustBrand": "By the creators of NordVPN"
+    "trustBrand": "By the creators of esim.vn"
   },
   "pricing": {
     "badge": "Pricing",
@@ -474,7 +459,7 @@
         }
       ]
     },
-    "saily": {
+    "company": {
       "title": "esim.vn",
       "links": [
         {
@@ -539,22 +524,6 @@
         {
           "label": "YouTube",
           "href": "https://www.youtube.com/@esim_service"
-        },
-        {
-          "label": "Instagram",
-          "href": "https://www.instagram.com/sailyworld"
-        },
-        {
-          "label": "X (Twitter)",
-          "href": "https://x.com/sailyworld"
-        },
-        {
-          "label": "Facebook",
-          "href": "https://www.facebook.com/sailyservice"
-        },
-        {
-          "label": "TikTok",
-          "href": "https://www.tiktok.com/@sailyworld"
         }
       ]
     },
@@ -980,8 +949,7 @@
     "banner": {
       "title": "Always connected. Always on course.",
       "subtitle": "Join a team of passionate travelers shaping the future of mobile connectivity.",
-      "ctaText": "Explore Careers",
-      "ctaHref": "https://nordsecurity.com/careers?searchString=esim.vn"
+      "ctaText": "Explore Careers"
     }
   },
   "whatIsEsimPage": {
@@ -1578,7 +1546,7 @@
           "title": "Join the sprint",
           "description": "In the app, tap \"Refer and earn up to US$100!\", agree to the terms, then tap \"Start referring friends.\" Make sure you follow these steps to join the sprint!",
           "imageAlt": "An esim.vn app screen showing \"Share your code\" with a referral code being generated.",
-          "image": "https://sb.nordcdn.com/asset/12e5801d-a071-4be0-a264-f2b1d66ecf63/1-step-Rewards-sprint.svg"
+          "image": "/images/site/1-step-rewards-sprint.svg"
         },
         {
           "number": "2",
@@ -1592,7 +1560,7 @@
           "title": "Earn rewards",
           "description": "When anyone uses your code to buy their first esim.vn eSIM, it counts as a referral. Earn gift cards when you reach milestones — as well as US$5 in credits for each referral!",
           "imageAlt": "An esim.vn app screen showing a US$50 credit balance with a yellow \"Cash out\" button.",
-          "image": "https://sb.nordcdn.com/asset/31cc1df5-2356-4116-ac52-3b84e8b63a45/3-step-Rewards-sprint.svg"
+          "image": "/images/site/3-step-rewards-sprint.svg"
         }
       ],
       "regularSteps": [
@@ -1601,7 +1569,7 @@
           "title": "Find your referral code",
           "description": "Open the esim.vn app and tap on \"Credits\" to find your code.",
           "imageAlt": "An esim.vn app screen showing \"Share your code\" with a referral code being generated.",
-          "image": "https://sb.nordcdn.com/asset/6476d4c2-a429-4097-9c23-befd37ac7bea/1-step-regular-referral-program.svg"
+          "image": "/images/site/1-step-regular-referral-program.svg"
         },
         {
           "number": "2",

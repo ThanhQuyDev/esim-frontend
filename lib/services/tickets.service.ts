@@ -5,7 +5,7 @@ import type {
 } from "@/lib/types/ticket";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 /**
  * Submit a customer support ticket.

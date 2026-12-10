@@ -33,7 +33,7 @@ import { pickContextFaqs } from "./faq-context";
 import { sellable } from "./sellable";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 // ===== Generic fetcher for client-side with AbortController =====
 

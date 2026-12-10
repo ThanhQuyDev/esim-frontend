@@ -1,5 +1,4 @@
 import { HeroSection } from "@/components/layout/sections/hero";
-import { PartnerBar } from "@/components/layout/sections/partner-bar";
 import { WhatIsEsim } from "@/components/layout/sections/what-is-esim";
 import { DestinationsSection } from "@/components/layout/sections/destinations";
 import { FeaturesSection } from "@/components/layout/sections/features";
@@ -56,7 +55,6 @@ export default async function Home() {
   return (
     <main role="main">
       <HeroSection dict={dict.hero} heroBanners={heroBanners} lang={locale} />
-      <PartnerBar dict={dict.partnerBar} />
       <WhatIsEsim dict={dict.whatIsEsim} lang={locale} />
       <DestinationsSection dict={dict.destinations} lang={locale} />
       <FeaturesSection

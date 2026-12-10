@@ -112,7 +112,7 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                         loading="lazy"
                                         width={609}
                                         height={609}
-                                        src="https://sb.nordcdn.com/m/5f5e15f2fe290a34/original/homepage-display-tile-1.png"
+                                        src="/images/site/homepage-display-tile-1.png"
                                         style={{ color: "transparent" }}
                                       />
                                     </div>
@@ -156,7 +156,7 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                           loading="lazy"
                                           width={609}
                                           height={609}
-                                          src="https://sb.nordcdn.com/m/7b18929dcd6459c9/original/homepage-display-tile-2.png"
+                                          src="/images/site/homepage-display-tile-2.png"
                                           style={{ color: "transparent" }}
                                         />
                                       </div>
@@ -196,7 +196,7 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                         loading="lazy"
                                         width={609}
                                         height={609}
-                                        src="https://sb.nordcdn.com/m/5f5e15f2fe290a34/original/homepage-display-tile-1.png"
+                                        src="/images/site/homepage-display-tile-1.png"
                                         style={{ color: "transparent" }}
                                       />
                                     </div>
@@ -280,7 +280,7 @@ export function SecurityFeatures({ dict, lang = "vi" }: SecurityFeaturesProps) {
                                     loading="lazy"
                                     width={600}
                                     height={555}
-                                    src="https://sb.nordcdn.com/m/174fc00da8400ee5/original/homepage-display-tile-3.png"
+                                    src="/images/site/homepage-display-tile-3.png"
                                     style={{ color: "transparent" }}
                                   />
                                 </div>

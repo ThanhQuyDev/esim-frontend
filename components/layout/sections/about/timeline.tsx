@@ -10,15 +10,15 @@ interface AboutTimelineProps {
 
 const timelineImages = [
   "https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062661/about-us-timeline-step-1_okfxik.svg",
-  "https://sb.nordcdn.com/m/5d0a526e01f5d1e6/original/about-us-timeline-step-2.svg",
-  "https://sb.nordcdn.com/m/3a52b19ab728cf16/original/about-us-timeline-step-3.svg",
-  "https://sb.nordcdn.com/m/319134988244ae10/original/about-us-timeline-step-4.svg",
-  "https://sb.nordcdn.com/m/3d6cc88efb8c9575/original/about-us-timeline-step-5.svg",
+  "/images/site/about-us-timeline-step-2.svg",
+  "/images/site/about-us-timeline-step-3.svg",
+  "/images/site/about-us-timeline-step-4.svg",
+  "/images/site/about-us-timeline-step-5.svg",
 ];
 
 export function AboutTimeline({ dict }: AboutTimelineProps) {
   return (
-    <section data-section="SailyTale" className="relative scroll-mt-20 xl:scroll-mt-24">
+    <section data-section="AboutTimeline" className="relative scroll-mt-20 xl:scroll-mt-24">
       <div className="py-16">
         {/* Header */}
         <div className="mx-4 sm:mx-auto">

@@ -6,7 +6,7 @@ import { usePathname as useIntlPathname } from "@/i18n/navigation";
 import Link from "next/link";
 import { Menu, X, Search, Globe, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SailyLogo } from "@/components/icons/saily-logo";
+import { BrandLogo } from "@/components/icons/brand-logo";
 import { localizedHref } from "@/lib/route-mapping";
 import type { Locale } from "@/lib/i18n-config";
 
@@ -116,7 +116,7 @@ export function HelpCenterNavbar({ lang }: HelpCenterNavbarProps) {
                         className="flex items-center shrink-0"
                         aria-label={isVi ? "Về trang chủ esim.vn" : "Back to esim.vn home"}
                     >
-                        <SailyLogo className="w-[100px] lg:w-[140px]" />
+                        <BrandLogo className="w-[100px] lg:w-[140px]" />
                     </Link>
                     <span
                         className={cn("hidden sm:inline-block h-6 w-px", "bg-black")}

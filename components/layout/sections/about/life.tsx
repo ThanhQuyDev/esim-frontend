@@ -13,15 +13,16 @@ const lifeIcons = [GraduationCap, Scale, Sprout, Compass, Microscope];
 const lifeImages = [
   "https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062658/about-us-life-at-esimvn-1_s3seqy.webp",
   "https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062659/about-us-life-at-esimvn-2_xpkyto.png",
-  "https://sb.nordcdn.com/m/290b710c37296382/original/about-us-life-at-saily-3.png",
-  "https://sb.nordcdn.com/m/5ea489d3dbb04d5/original/about-us-life-at-saily-4.png",
+  // was a Nord Security staff photo (company T-shirt), vande-0612 #044
+  "/images/site/remote-worker.png",
+  "/images/site/about-us-life-4.png",
   "https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062660/about-us-life-at-esimvn-5_wgn9ck.webp",
 ];
 
 export function AboutLife({ dict }: AboutLifeProps) {
 
   return (
-    <section data-section="SailyLife" className="relative scroll-mt-20 xl:scroll-mt-24">
+    <section data-section="AboutLife" className="relative scroll-mt-20 xl:scroll-mt-24">
       <div className="py-16">
         <div className="mx-4 sm:mx-auto">
           <div className="container mx-auto">
@@ -109,11 +110,11 @@ export function AboutLife({ dict }: AboutLifeProps) {
                           <div className="absolute z-10" style={{ bottom: "-60px", right: "15px" }}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              alt="about us life at saily sticker trophy"
+                              alt=""
                               loading="lazy"
                               width={80}
                               height={80}
-                              src="https://sb.nordcdn.com/m/2fdf52457e4e83ac/original/about-us-life-at-saily-sticker-trophy.svg"
+                              src="/images/site/about-us-life-sticker-trophy.svg"
                               style={{ color: "transparent" }}
                             />
                           </div>
@@ -122,11 +123,11 @@ export function AboutLife({ dict }: AboutLifeProps) {
                           <div className="absolute z-10" style={{ top: "-30px", right: "20px" }}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              alt="about us life at saily sticker plane"
+                              alt=""
                               loading="lazy"
                               width={80}
                               height={80}
-                              src="https://sb.nordcdn.com/m/452227169e641f28/original/about-us-life-at-saily-sticker-plane.svg"
+                              src="/images/site/about-us-life-sticker-plane.svg"
                               style={{ color: "transparent" }}
                             />
                           </div>
@@ -135,11 +136,11 @@ export function AboutLife({ dict }: AboutLifeProps) {
                           <div className="absolute z-10" style={{ top: "-48px", right: "-40px" }}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              alt="about us life at saily sticker rocket"
+                              alt=""
                               loading="lazy"
                               width={80}
                               height={80}
-                              src="https://sb.nordcdn.com/m/e6c1106925e87de/original/about-us-life-at-saily-sticker-rocket.svg"
+                              src="/images/site/about-us-life-sticker-rocket.svg"
                               style={{ color: "transparent" }}
                             />
                           </div>

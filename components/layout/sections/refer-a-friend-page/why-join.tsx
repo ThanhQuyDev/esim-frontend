@@ -5,8 +5,8 @@ interface ReferWhyJoinProps {
 export function ReferWhyJoin({ dict }: ReferWhyJoinProps) {
   return (
     <div
-      data-section="why-saily"
-      data-testid="section-why-saily"
+      data-section="why-join"
+      data-testid="section-why-join"
       className="relative scroll-mt-20 xl:scroll-mt-24"
     >
       <div className="py-16">

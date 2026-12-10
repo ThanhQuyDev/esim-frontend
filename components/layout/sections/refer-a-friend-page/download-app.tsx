@@ -35,7 +35,7 @@ export function ReferDownloadApp({ dict }: ReferDownloadAppProps) {
                             width={163}
                             height={48}
                             decoding="async"
-                            src="https://sb.nordcdn.com/m/3bd4c58600abc36b/original/app-store.svg"
+                            src="/images/site/app-store.svg"
                             style={{ color: "transparent" }}
                           />
                         </a>
@@ -49,7 +49,7 @@ export function ReferDownloadApp({ dict }: ReferDownloadAppProps) {
                             width={163}
                             height={48}
                             decoding="async"
-                            src="https://sb.nordcdn.com/m/61c12f9617ed35b4/original/google-play.svg"
+                            src="/images/site/google-play.svg"
                             style={{ color: "transparent" }}
                           />
                         </a>
@@ -76,7 +76,7 @@ export function ReferDownloadApp({ dict }: ReferDownloadAppProps) {
                           width={163}
                           height={48}
                           decoding="async"
-                          src="https://sb.nordcdn.com/m/3bd4c58600abc36b/original/app-store.svg"
+                          src="/images/site/app-store.svg"
                           style={{ color: "transparent" }}
                         />
                       </a>
@@ -90,7 +90,7 @@ export function ReferDownloadApp({ dict }: ReferDownloadAppProps) {
                           width={163}
                           height={48}
                           decoding="async"
-                          src="https://sb.nordcdn.com/m/61c12f9617ed35b4/original/google-play.svg"
+                          src="/images/site/google-play.svg"
                           style={{ color: "transparent" }}
                         />
                       </a>

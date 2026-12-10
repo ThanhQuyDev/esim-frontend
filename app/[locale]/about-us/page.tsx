@@ -7,7 +7,6 @@ import {
   AboutLife,
   AboutBanner,
 } from "@/components/layout/sections/about";
-import { PartnerBar } from "@/components/layout/sections/partner-bar";
 import { FooterSection } from "@/components/layout/sections/footer";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { getCmsSeoUrlForPage } from "@/lib/cms-seo-url";
@@ -38,7 +37,6 @@ export default async function AboutUsPage() {
       />
       <AboutHero dict={about.hero} />
       <AboutStory dict={about.story} />
-      <PartnerBar dict={dict.partnerBar} />
       <AboutValues dict={about.values} />
       <AboutTimeline dict={about.timeline} />
       <div className="bg-black">

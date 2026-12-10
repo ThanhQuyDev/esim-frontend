@@ -220,7 +220,7 @@ export function CartPageContent({ dict, lang }: CartPageContentProps) {
       // If user is logged in, validate via backend API (checks per-user usage, expiry, etc.)
       if (user && token) {
         try {
-          const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+          const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
           const res = await fetch(`${API_BASE_URL}/api/v1/coupons/validate`, {
             method: "POST",
             headers: {

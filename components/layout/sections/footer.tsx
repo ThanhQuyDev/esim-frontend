@@ -21,19 +21,19 @@ interface FooterSectionProps {
 }
 
 const paymentIcons = [
-  { name: "Apple Pay", src: "https://sb.nordcdn.com/m/3a97dd853ad8a7a5/original/apple-pay.svg", width: 38 },
-  { name: "Google Pay", src: "https://sb.nordcdn.com/m/4472df3ff7fad3db/original/google-pay.svg", width: 46 },
-  { name: "Visa", src: "https://sb.nordcdn.com/m/7053db2e1118cc8/original/visa.svg", width: 36 },
-  { name: "Mastercard", src: "https://sb.nordcdn.com/m/7f0ece0e4ee50365/original/mastercard.svg", width: 29 },
-  { name: "Amex", src: "https://sb.nordcdn.com/m/7f041c7528221650/original/amex.svg", width: 25 },
-  { name: "UnionPay", src: "https://sb.nordcdn.com/m/7fee670fbbf9292b/original/union-pay.svg", width: 38 },
-  { name: "JCB", src: "https://sb.nordcdn.com/m/783f5e58e6359300/original/jcb.svg", width: 31 },
+  { name: "Apple Pay", src: "/images/site/apple-pay.svg", width: 38 },
+  { name: "Google Pay", src: "/images/site/google-pay.svg", width: 46 },
+  { name: "Visa", src: "/images/site/visa.svg", width: 36 },
+  { name: "Mastercard", src: "/images/site/mastercard.svg", width: 29 },
+  { name: "Amex", src: "/images/site/amex.svg", width: 25 },
+  { name: "UnionPay", src: "/images/site/union-pay.svg", width: 38 },
+  { name: "JCB", src: "/images/site/jcb.svg", width: 31 },
 ];
 
 function getFallbackColumns(dict: Record<string, any>): FooterColumn[] {
   return [
     { title: dict.popularDestinations.title, links: dict.popularDestinations.links },
-    { title: dict.saily.title, links: dict.saily.links },
+    { title: dict.company.title, links: dict.company.links },
     { title: dict.esim.title, links: dict.esim.links },
     { title: dict.helpLinks.title, links: dict.helpLinks.links },
     { title: dict.followUs.title, links: dict.followUs.links },
@@ -82,7 +82,7 @@ export async function FooterSection({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://sb.nordcdn.com/m/3bd4c58600abc36b/original/app-store.svg"
+                src="/images/site/app-store.svg"
                 alt="app store"
                 width={108}
                 height={32}
@@ -95,7 +95,7 @@ export async function FooterSection({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://sb.nordcdn.com/m/61c12f9617ed35b4/original/google-play.svg"
+                src="/images/site/google-play.svg"
                 alt="google play"
                 width={108}
                 height={32}

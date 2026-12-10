@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { PARTNER_CLICK_TOKEN_COOKIE_NAME } from "@/lib/partner-link";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 export const dynamic = "force-dynamic";
 

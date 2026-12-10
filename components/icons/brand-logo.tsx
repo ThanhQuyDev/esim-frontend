@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export function SailyLogo({ className = "w-[100px] lg:w-[140px]" }: { className?: string }) {
+export function BrandLogo({ className = "w-[100px] lg:w-[140px]" }: { className?: string }) {
   return (
     <Image
       src="/logo.svg"

@@ -16,18 +16,18 @@ const crewImages = [
 
 export function AboutCrew({ dict }: AboutCrewProps) {
   return (
-    <section data-section="SailyCrew" className="relative scroll-mt-20 xl:scroll-mt-24">
+    <section data-section="AboutCrew" className="relative scroll-mt-20 xl:scroll-mt-24">
       <div>
         <div className="relative w-full max-w-[1600px] mx-auto">
           {/* Dark wave backgrounds */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" loading="lazy" width={320} height={471} className="absolute md:hidden w-full mt-16" src="https://sb.nordcdn.com/m/642c93fcc4433f74/original/two-sections-wave-xs-dark.svg" />
+          <img alt="" loading="lazy" width={320} height={471} className="absolute md:hidden w-full mt-16" src="/images/site/two-sections-wave-xs-dark.svg" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" loading="lazy" width={768} height={650} className="absolute hidden md:block lg:hidden w-full mt-16" src="https://sb.nordcdn.com/m/82fbca0f2d5076b/original/two-sections-wave-md-dark.svg" />
+          <img alt="" loading="lazy" width={768} height={650} className="absolute hidden md:block lg:hidden w-full mt-16" src="/images/site/two-sections-wave-md-dark.svg" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" loading="lazy" width={1000} height={734} className="absolute hidden lg:block xl:hidden w-full mt-16" src="https://sb.nordcdn.com/m/1f823717fd6dae6f/original/two-sections-wave-lg-dark.svg" />
+          <img alt="" loading="lazy" width={1000} height={734} className="absolute hidden lg:block xl:hidden w-full mt-16" src="/images/site/two-sections-wave-lg-dark.svg" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" loading="lazy" width={1400} height={937} className="absolute hidden xl:block w-full mt-16" src="https://sb.nordcdn.com/m/1b7fd84e2cf2a366/original/two-sections-wave-xl-dark.svg" />
+          <img alt="" loading="lazy" width={1400} height={937} className="absolute hidden xl:block w-full mt-16" src="/images/site/two-sections-wave-xl-dark.svg" />
 
           <div className="relative py-16">
             {/* Header */}

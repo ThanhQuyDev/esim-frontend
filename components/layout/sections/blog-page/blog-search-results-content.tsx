@@ -13,7 +13,7 @@ import { blogDetailHref } from "./blog-detail-helpers";
 import { ScrollToTop } from "./scroll-to-top";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 const RESULTS_PER_PAGE = 12;
 

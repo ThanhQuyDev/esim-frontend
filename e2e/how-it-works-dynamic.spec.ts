@@ -264,7 +264,7 @@ test.describe("How it works on a country page", () => {
       "/esim-noi-dia/test?view=how-it-works&slug=esim-nhat-ban&lang=vi",
     );
 
-    const section = page.getByTestId("section-HowSailyWorks");
+    const section = page.getByTestId("section-HowItWorks");
     await expect(section).toBeVisible();
     await expect(section).toContainText("Nhật Bản");
 
@@ -282,7 +282,7 @@ test.describe("How it works on a country page", () => {
       "/esim-noi-dia/test?view=how-it-works&slug=esim-nhat-ban&lang=vi",
     );
 
-    const section = page.getByTestId("section-HowSailyWorks");
+    const section = page.getByTestId("section-HowItWorks");
     await expect(section).toContainText("Nhật Bản");
     await expect(page.getByTestId("how-it-works-note-0")).toHaveCount(0);
     // No placeholder leaked into the visible copy.

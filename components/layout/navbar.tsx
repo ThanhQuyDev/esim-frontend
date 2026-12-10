@@ -13,7 +13,7 @@ import { rememberLocaleChoice } from "@/i18n/geo-locale";
 import * as Dialog from "@radix-ui/react-dialog";
 import { cn } from "@/lib/utils";
 import { optimizeCloudinary } from "@/lib/cdn-image";
-import { SailyLogo } from "@/components/icons/saily-logo";
+import { BrandLogo } from "@/components/icons/brand-logo";
 import { HelpCenterNavbar } from "@/components/layout/help-center-navbar";
 import { DestinationDropdown } from "@/components/layout/destination-dropdown";
 import { useAuth } from "@/lib/auth";
@@ -228,7 +228,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Discover esim.vn's built-in digital protection.",
           href: localizedHref(lang, 'destinations'),
           image:
-            "https://sb.nordcdn.com/m/7bf573d226cb4b2d/original/mega-menu-explore-security-features.png",
+            "/images/site/mega-menu-explore-security-features.png",
           imageAlt: "A man uses esim.vn's built-in digital protection.",
         },
         {
@@ -238,7 +238,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Manage all your team's eSIM plans.",
           href: localizedHref(lang, 'destinations'),
           image:
-            "https://sb.nordcdn.com/m/37ec43195ff7cbbd/original/mega-menu-explore-b2b-admin-panel.png",
+            "/images/site/remote-worker.png",
           imageAlt:
             "A smiling woman using her phone, which mirrors the esim.vn business dashboard.",
         },
@@ -249,7 +249,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Unlimited data, 8% back in credits, and extra perks.",
           href: localizedHref(lang, 'destinations'),
           image:
-            "https://sb.nordcdn.com/m/681452996b3d756b/original/mega-menu-explore-ultra-plan.png",
+            "/images/site/mega-menu-explore-ultra-plan.png",
           imageAlt: "The Ultra plan tab on the esim.vn app.",
         },
       ],
@@ -316,7 +316,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Discover esim.vn's built-in digital protection.",
           href: localizedHref(lang, 'destinations'),
           image:
-            "https://sb.nordcdn.com/m/7bf573d226cb4b2d/original/mega-menu-explore-security-features.png",
+            "/images/site/mega-menu-explore-security-features.png",
           imageAlt: "A man uses esim.vn's built-in digital protection.",
         },
         {
@@ -326,7 +326,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Find out how much data you'll need on your trip.",
           href: localizedHref(lang, 'data-calculator'),
           image:
-            "https://sb.nordcdn.com/m/6c224dbf48f13441/original/mega-menu-explore-data-usage-calculator.png",
+            "/images/site/mega-menu-explore-data-usage-calculator.png",
           imageAlt: "A woman uses esim.vn's data usage calculator.",
         },
         {
@@ -336,7 +336,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Unlimited data, 8% back in credits, and extra perks.",
           href: localizedHref(lang, 'destinations'),
           image:
-            "https://sb.nordcdn.com/m/681452996b3d756b/original/mega-menu-explore-ultra-plan.png",
+            "/images/site/mega-menu-explore-ultra-plan.png",
           imageAlt: "The Ultra plan tab on the esim.vn app.",
         },
       ],
@@ -381,7 +381,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Discover esim.vn's built-in digital protection.",
           href: localizedHref(lang, 'destinations'),
           image:
-            "https://sb.nordcdn.com/m/7bf573d226cb4b2d/original/mega-menu-explore-security-features.png",
+            "/images/site/mega-menu-explore-security-features.png",
           imageAlt: "A man uses esim.vn's built-in digital protection.",
         },
         {
@@ -391,7 +391,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Find out how much data you'll need on your trip.",
           href: localizedHref(lang, 'data-calculator'),
           image:
-            "https://sb.nordcdn.com/m/6c224dbf48f13441/original/mega-menu-explore-data-usage-calculator.png",
+            "/images/site/mega-menu-explore-data-usage-calculator.png",
           imageAlt: "A woman uses esim.vn's data usage calculator.",
         },
         {
@@ -401,7 +401,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Unlimited data, 8% back in credits, and extra perks.",
           href: localizedHref(lang, 'destinations'),
           image:
-            "https://sb.nordcdn.com/m/681452996b3d756b/original/mega-menu-explore-ultra-plan.png",
+            "/images/site/mega-menu-explore-ultra-plan.png",
           imageAlt: "The Ultra plan tab on the esim.vn app.",
         },
       ],
@@ -461,7 +461,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Find out how much data you'll need on your trip.",
           href: localizedHref(lang, 'data-calculator'),
           image:
-            "https://sb.nordcdn.com/m/6c224dbf48f13441/original/mega-menu-explore-data-usage-calculator.png",
+            "/images/site/mega-menu-explore-data-usage-calculator.png",
           imageAlt: "A woman uses esim.vn's data usage calculator.",
         },
       ],
@@ -528,7 +528,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Discover esim.vn's built-in digital protection.",
           href: localizedHref(lang, 'destinations'),
           image:
-            "https://sb.nordcdn.com/m/7bf573d226cb4b2d/original/mega-menu-explore-security-features.png",
+            "/images/site/mega-menu-explore-security-features.png",
           imageAlt: "A man uses esim.vn's built-in digital protection.",
         },
         {
@@ -538,7 +538,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Find out how much data you'll need on your trip.",
           href: localizedHref(lang, 'data-calculator'),
           image:
-            "https://sb.nordcdn.com/m/6c224dbf48f13441/original/mega-menu-explore-data-usage-calculator.png",
+            "/images/site/mega-menu-explore-data-usage-calculator.png",
           imageAlt: "A woman uses esim.vn's data usage calculator.",
         },
         {
@@ -548,7 +548,7 @@ function getMenuData(lang: Locale): Record<string, MegaMenuData> {
             : "Unlimited data, 8% back in credits, and extra perks.",
           href: localizedHref(lang, 'destinations'),
           image:
-            "https://sb.nordcdn.com/m/681452996b3d756b/original/mega-menu-explore-ultra-plan.png",
+            "/images/site/mega-menu-explore-ultra-plan.png",
           imageAlt: "The Ultra plan tab on the esim.vn app.",
         },
       ],
@@ -892,7 +892,7 @@ function MainNavbar({ lang, dict, topBars = [], menuSlides }: NavbarProps) {
               {/* Logo — never squeezed by the menu beside it (doitac-1410 #014). */}
               <div className="shrink-0 pr-6 xl:pr-12">
                 <Link href={homeHref} className="block">
-                  <SailyLogo />
+                  <BrandLogo />
                   <span className="sr-only">esim.vn</span>
                 </Link>
               </div>
@@ -1366,7 +1366,7 @@ function MobileSidebar({
               {/* Header */}
               <div className="flex justify-between items-center mb-4 sticky top-0 z-50 py-4 bg-white h-14">
                 <Link href={homeHref} onClick={() => setOpen(false)}>
-                  <SailyLogo />
+                  <BrandLogo />
                 </Link>
                 <Dialog.Close asChild>
                   <button className="w-6 h-6 flex items-center justify-center cursor-pointer" aria-label="Close">

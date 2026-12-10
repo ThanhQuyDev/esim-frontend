@@ -81,7 +81,7 @@ export function CouponFreeCredits({ dict, lang }: CouponFreeCreditsProps) {
                         height={555}
                         decoding="async"
                         style={{ color: "transparent" }}
-                        src="https://sb.nordcdn.com/m/72c05c36bb93b1cf/original/friends-referral-program-sky-money.png"
+                        src="/images/site/friends-referral-program-sky-money.png"
                       />
                     </div>
                   </div>

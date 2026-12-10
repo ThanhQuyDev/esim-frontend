@@ -7,16 +7,16 @@ interface HowItWorksSectionProps {
 }
 
 const stepImages = [
-  "https://sb.nordcdn.com/m/2e23689ebdcc105/original/1-step.svg",
-  "https://sb.nordcdn.com/m/2a28e7fa0cb54961/original/2-step.svg",
+  "/images/site/1-step.svg",
+  "/images/site/2-step.svg",
   "https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062654/3-step_by4lao.svg",
 ];
 
 export function HowItWorksSection({ dict }: HowItWorksSectionProps) {
   return (
     <div
-      data-section="HowSailyWorks"
-      data-testid="section-HowSailyWorks"
+      data-section="HowItWorks"
+      data-testid="section-HowItWorks"
       className="relative scroll-mt-20 xl:scroll-mt-24"
     >
       <div className="py-16">

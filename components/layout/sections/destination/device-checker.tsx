@@ -10,7 +10,7 @@ interface DeviceCheckerProps {
 }
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 const BigCheckIcon = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none">

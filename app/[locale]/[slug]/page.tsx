@@ -57,7 +57,6 @@ import {
 import type { Locale } from "@/lib/i18n-config";
 import type { Metadata } from "next";
 import type { Destination, Region } from "@/lib/api";
-import { PartnerBar } from "@/components/layout/sections/partner-bar";
 import { EntityNotice } from "@/components/layout/sections/destination/entity-notice";
 import { entityNoticeHtml, firstEntityNoticeHtml } from "@/lib/entity-notice";
 
@@ -413,7 +412,6 @@ export default async function UnifiedSlugPage({
           <div className="max-w-[1168px] mx-auto px-4 sm:px-0">
             <LazyEsimComparison dict={dict.whatIsEsimPage.comparison} />
             {/* "Họ nói về chúng tôi" centred, as on the reference picture (vande #031). */}
-            <PartnerBar dict={dict.partnerBar} centered />
           </div>
           {/* Full width, so its grey background reaches both edges (vande #031). */}
           <LazyTestimonialsSection dict={dict.testimonials} />
@@ -566,7 +564,6 @@ export default async function UnifiedSlugPage({
           />
           <LazyEsimComparison dict={dict.whatIsEsimPage.comparison} />
           {/* "Họ nói về chúng tôi" centred, as on the reference picture (vande #032). */}
-          <PartnerBar dict={dict.partnerBar} centered />
         </div>
         {/* Full width, so its grey background reaches both edges (vande #032). */}
         <LazyTestimonialsSection dict={dict.testimonials} />
@@ -650,7 +647,6 @@ export default async function UnifiedSlugPage({
         />
         <LazyEsimComparison dict={dict.whatIsEsimPage.comparison} />
         {/* "Họ nói về chúng tôi" centred, as on the reference picture (vande #031). */}
-        <PartnerBar dict={dict.partnerBar} centered />
       </div>
       {/* Full width, so its grey background reaches both edges (vande #031). */}
       <LazyTestimonialsSection dict={dict.testimonials} />

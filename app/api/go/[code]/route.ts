@@ -13,7 +13,7 @@ import {
 } from "@/lib/partner-link";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.saily.example.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
 /**
  * Never cached: this is a click counter as much as a redirect, and a cached

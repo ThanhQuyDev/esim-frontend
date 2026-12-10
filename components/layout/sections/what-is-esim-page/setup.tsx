@@ -8,14 +8,14 @@ interface EsimSetupProps {
 
 const stepImages: Record<string, string[]> = {
   iphone: [
-    "https://sb.nordcdn.com/m/2e23689ebdcc105/original/1-step.svg",
-    "https://sb.nordcdn.com/m/2a28e7fa0cb54961/original/2-step.svg",
+    "/images/site/1-step.svg",
+    "/images/site/2-step.svg",
     "https://res.cloudinary.com/deqfcfcwf/image/upload/v1782062654/3-step_by4lao.svg",
   ],
   android: [
-    "https://sb.nordcdn.com/m/5404d702d27288fe/original/card-choose-data-plan.svg",
-    "https://sb.nordcdn.com/m/33e36bb6782200d1/original/card-setup-instructions.svg",
-    "https://sb.nordcdn.com/m/6857537a7e59a70c/original/card-activate-plan.svg",
+    "/images/site/card-choose-data-plan.svg",
+    "/images/site/card-setup-instructions.svg",
+    "/images/site/card-activate-plan.svg",
   ],
 };
 

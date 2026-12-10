@@ -1,26 +1,26 @@
 import { Signpost, Wallet, Rocket, ShieldCheck, Gem } from "lucide-react";
 import type { PressAreaDict } from "./translations";
 
-interface WhyChooseSailyProps {
+interface WhyChooseProps {
   dict: PressAreaDict["whyChoose"];
 }
 
 const images = [
   {
     alt: "A smiling woman using her phone outside.",
-    src: "https://sb.nordcdn.com/m/6ff5ac1a5fc98440/original/benefit-section-one-sim.png",
+    src: "/images/site/benefit-section-one-sim.png",
   },
   {
     alt: "A phone screen showing esim.vn's global coverage and security features.",
-    src: "https://sb.nordcdn.com/m/4a18c3a25c9f5a26/original/benefit-section-security-features.png",
+    src: "/images/site/benefit-section-security-features.png",
   },
   {
     alt: "ultra plan featureblock v2",
-    src: "https://sb.nordcdn.com/m/643e08f767581cea/original/ultra_plan_featureblock_v2.png",
+    src: "/images/site/ultra-plan-featureblock-v2.png",
   },
   {
     alt: "A phone screen showing the esim.vn Ultra plan.",
-    src: "https://sb.nordcdn.com/m/490d72ea0ed85194/original/benefit-section-ultra-plan.png",
+    src: "/images/site/benefit-section-ultra-plan.png",
   },
 ];
 
@@ -57,7 +57,7 @@ function FeatureCard({ card }: { card: CardData }) {
         {card.flagsImage ? (
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="flags feature block" loading="lazy" width={168} height={24} decoding="async" style={{ color: "transparent" }} src="https://sb.nordcdn.com/m/138f37c5e6a9005d/original/flags-feature-block.svg" />
+            <img alt="flags feature block" loading="lazy" width={168} height={24} decoding="async" style={{ color: "transparent" }} src="/images/site/flags-feature-block.svg" />
           </div>
         ) : IconComp ? (
           <IconComp className={`w-6 h-6 ${isPremium ? "text-yellow-400" : "text-text-primary"}`} />
@@ -84,7 +84,7 @@ function ImageCard({ image }: { image: (typeof images)[number] }) {
   );
 }
 
-export function WhyChooseSaily({ dict }: WhyChooseSailyProps) {
+export function WhyChoose({ dict }: WhyChooseProps) {
   const featureCards: CardData[] = [
     { icon: "fa-signs-post", title: dict.worldwideCoverage, description: dict.worldwideCoverageDesc },
     { icon: "fa-wallet", title: dict.noRoaming, description: dict.noRoamingDesc },
@@ -95,7 +95,7 @@ export function WhyChooseSaily({ dict }: WhyChooseSailyProps) {
   ];
 
   return (
-    <div data-section="WhyChooseSaily" data-testid="section-WhyChooseSaily" className="relative scroll-mt-20 xl:scroll-mt-24">
+    <div data-section="WhyChoose" data-testid="section-WhyChoose" className="relative scroll-mt-20 xl:scroll-mt-24">
       <div className="py-16">
         <div className="mx-4 sm:mx-auto">
           <div className="container grid sm:gap-x-8 grid-cols-12 mb-10 mx-auto">

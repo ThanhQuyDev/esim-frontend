@@ -8,8 +8,8 @@ interface DownloadAppSectionProps {
 export function DownloadAppSection({ dict }: DownloadAppSectionProps) {
   return (
     <div
-      data-section="DownloadSailyApp"
-      data-testid="section-DownloadSailyApp"
+      data-section="DownloadApp"
+      data-testid="section-DownloadApp"
       className="relative scroll-mt-20 xl:scroll-mt-24"
     >
       <div className="py-16">
@@ -21,35 +21,6 @@ export function DownloadAppSection({ dict }: DownloadAppSectionProps) {
                   {/* Left Content */}
                   <div className="h-full flex flex-col justify-center gap-y-4">
                     <div className="h-full w-full flex group/stack [&>div:empty]:hidden flex-col justify-center gap-y-4">
-                      {/* Trustpilot */}
-                      <div>
-                        <div className="body-md-medium text-disabled">
-                          <a
-                            className="align-bottom transition-colors ease-out focus-visible:outline-hidden focus-visible:shadow-focus"
-                          >
-                            <div className="inline-flex gap-2 items-start">
-                              <div className="flex gap-2 items-baseline">
-                                <p className="body-md-medium text-primary scroll-mt-20 xl:scroll-mt-24">
-                                  {dict.trustpilot.label}
-                                </p>
-                                <p className="body-sm text-primary scroll-mt-20 xl:scroll-mt-24">
-                                  {dict.trustpilot.rating} out of {dict.trustpilot.total}
-                                </p>
-                              </div>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                alt="Trustpilot"
-                                loading="lazy"
-                                width={98}
-                                height={21}
-                                src="https://sb.nordcdn.com/m/790e17b32e10d831/original/trustpilot-logo.svg"
-                                style={{ color: "transparent" }}
-                              />
-                            </div>
-                          </a>
-                        </div>
-                      </div>
-
                       {/* Title, Description & Store Buttons */}
                       <div>
                         <div className="h-full w-full flex group/stack [&>div:empty]:hidden flex-col justify-start gap-y-6">
@@ -84,7 +55,7 @@ export function DownloadAppSection({ dict }: DownloadAppSectionProps) {
                                                 loading="lazy"
                                                 width={163}
                                                 height={48}
-                                                src="https://sb.nordcdn.com/m/3bd4c58600abc36b/original/app-store.svg"
+                                                src="/images/site/app-store.svg"
                                                 style={{ color: "transparent" }}
                                               />
                                             </div>
@@ -128,7 +99,7 @@ export function DownloadAppSection({ dict }: DownloadAppSectionProps) {
                                                 loading="lazy"
                                                 width={163}
                                                 height={48}
-                                                src="https://sb.nordcdn.com/m/61c12f9617ed35b4/original/google-play.svg"
+                                                src="/images/site/google-play.svg"
                                                 style={{ color: "transparent" }}
                                               />
                                             </div>

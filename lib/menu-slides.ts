@@ -4,7 +4,7 @@ import type { GroupedMenuSlides, MenuSlide } from "./api";
  * The mega-menu "Explore" carousels, filled from the CMS (#073).
  *
  * The cards used to be hard-coded in `navbar.tsx` — still pointing at the
- * reference design's NordVPN CDN images — so changing a picture or a line of copy
+ * reference design's hot-linked images — so changing a picture or a line of copy
  * needed a developer and a deploy.
  *
  * The built-in cards stay as the fallback, per panel. A panel the admin has not

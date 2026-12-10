@@ -1,6 +1,5 @@
 export { PressAreaHero } from "./hero";
-export { WhyChooseSaily } from "./why-choose";
-export { ResearchHub } from "./research-hub";
+export { WhyChoose } from "./why-choose";
 export { MeetSpeakers } from "./meet-speakers";
 export { PressResources } from "./press-resources";
 export { NonprofitBanner } from "./nonprofit-banner";

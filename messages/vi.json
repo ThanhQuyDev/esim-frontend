@@ -37,7 +37,7 @@
     "language": "Ngôn ngữ"
   },
   "hero": {
-    "badge": "Bởi nhà sáng tạo NordVPN",
+    "badge": "Bởi đội ngũ ESIM Telecom Co., Limited",
     "title": "Dữ liệu eSIM giá rẻ cho du lịch quốc tế",
     "subtitle": "Chọn từ các gói dữ liệu tại 150+ quốc gia. Cài đặt dễ dàng, kết nối tức thì.",
     "ctaPrimary": "Tìm điểm đến của bạn",
@@ -225,11 +225,6 @@
     "subtitle": "Xem những du khách khác nói gì về esim.vn!",
     "reviews": [
       {
-        "source": "Lonely Planet",
-        "type": "featured",
-        "text": "esim.vn là website cung cấp eSIM du lịch giá rẻ, dễ sử dụng và được hỗ trợ suốt chuyến đi, mang lại kết nối internet tốc độ cao và tin cậy ở mọi quốc gia trên thế giới. Đó là lý do chúng tôi giới thiệu esim.vn là đối tác eSIM quốc tế của mình."
-      },
-      {
         "name": "Jone",
         "source": "Trustpilot",
         "rating": 5,
@@ -252,16 +247,6 @@
         "source": "Trustpilot",
         "rating": 5,
         "text": "Sử dụng rất dễ dàng. Tôi đã kích hoạt eSIM và sử dụng gói cước internet ngay khi hạ cánh tại thủ đô Bangkok. Trong khi những hành khách đi cùng chuyến bay với tôi phải nhanh chóng tìm đến các quầy bán thẻ sim tại sân bay đông đúc và ngột ngạt."
-      },
-      {
-        "source": "CyberNews",
-        "type": "press",
-        "text": "Phủ sóng toàn diện, giá cả phải chăng - với tôi đây là lựa chọn eSIM tốt nhất khi đi châu Á. Kích hoạt cũng rất đơn giản: truy cập website esim.vn, chọn gói, kết nối mạng là dùng được ngay. Nếu có vấn đề gì, đội hỗ trợ luôn sẵn sàng qua chat hoặc email."
-      },
-      {
-        "source": "TechRadar",
-        "type": "press",
-        "text": "esim.vn mang đến trải nghiệm liền mạch cho mọi chuyến đi. Qua quá trình sử dụng thực tế, phần lớn khách hàng đều ghi nhận các điểm nổi bật: cài đặt nhanh gọn, không rườm rà; mức giá rẻ hơn nhiều so với roaming truyền thống; giúp các du khách kết nối internet và di động ổn định tại hơn 200 quốc gia trên thế giới."
       }
     ]
   },
@@ -474,7 +459,7 @@
         }
       ]
     },
-    "saily": {
+    "company": {
       "title": "esim.vn",
       "links": [
         {
@@ -539,22 +524,6 @@
         {
           "label": "YouTube",
           "href": "https://www.youtube.com/@esim_service"
-        },
-        {
-          "label": "Instagram",
-          "href": "https://www.instagram.com/sailyworld"
-        },
-        {
-          "label": "X (Twitter)",
-          "href": "https://x.com/sailyworld"
-        },
-        {
-          "label": "Facebook",
-          "href": "https://www.facebook.com/sailyservice"
-        },
-        {
-          "label": "TikTok",
-          "href": "https://www.tiktok.com/@sailyworld"
         }
       ]
     },
@@ -980,8 +949,7 @@
     "banner": {
       "title": "Luôn kết nối. Luôn đúng hướng.",
       "subtitle": "Tham gia đội ngũ những du khách đam mê đang định hình tương lai kết nối di động.",
-      "ctaText": "Khám phá cơ hội nghề nghiệp",
-      "ctaHref": "https://nordsecurity.com/careers?searchString=esim.vn"
+      "ctaText": "Khám phá cơ hội nghề nghiệp"
     }
   },
   "whatIsEsimPage": {
@@ -1578,7 +1546,7 @@
           "title": "Tham gia Sprint",
           "description": "Trong ứng dụng, nhấn \"Giới thiệu và nhận tới 200.000đ!\", đồng ý điều khoản, sau đó nhấn \"Bắt đầu giới thiệu bạn bè\". Hãy nhớ làm theo các bước này để tham gia Sprint!",
           "imageAlt": "Màn hình ứng dụng esim.vn hiển thị \"Chia sẻ mã của bạn\" với mã giới thiệu đang được tạo.",
-          "image": "https://sb.nordcdn.com/asset/12e5801d-a071-4be0-a264-f2b1d66ecf63/1-step-Rewards-sprint.svg"
+          "image": "/images/site/1-step-rewards-sprint.svg"
         },
         {
           "number": "2",
@@ -1592,7 +1560,7 @@
           "title": "Nhận thưởng",
           "description": "Khi ai đó dùng mã của bạn để mua eSIM esim.vn đầu tiên, đó sẽ được tính là một lượt giới thiệu. Nhận tiền thưởng khi đạt các cột mốc — cùng với 10.000đ tín dụng cho mỗi lượt giới thiệu!",
           "imageAlt": "Màn hình ứng dụng esim.vn hiển thị số dư 100.000đ với nút \"Rút thưởng\" màu vàng.",
-          "image": "https://sb.nordcdn.com/asset/31cc1df5-2356-4116-ac52-3b84e8b63a45/3-step-Rewards-sprint.svg"
+          "image": "/images/site/3-step-rewards-sprint.svg"
         }
       ],
       "regularSteps": [
@@ -1601,7 +1569,7 @@
           "title": "Tìm mã giới thiệu của bạn",
           "description": "Mở ứng dụng esim.vn và nhấn vào \"Tín dụng\" để tìm mã giới thiệu.",
           "imageAlt": "Màn hình ứng dụng esim.vn hiển thị \"Chia sẻ mã của bạn\" với mã giới thiệu đang được tạo.",
-          "image": "https://sb.nordcdn.com/asset/6476d4c2-a429-4097-9c23-befd37ac7bea/1-step-regular-referral-program.svg"
+          "image": "/images/site/1-step-regular-referral-program.svg"
         },
         {
           "number": "2",
