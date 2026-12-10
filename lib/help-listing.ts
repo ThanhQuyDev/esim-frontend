@@ -16,8 +16,17 @@ export function helpFeatured(articles: HelpCenterArticle[]): HelpCenterArticle[]
 }
 
 /** /ho-tro: the category cards, in the order the API's articles name them. */
+/** Fixed order of the main categories on every help page (vande-0612 #046 C21). */
+export const HELP_CATEGORY_ORDER = ["getting_started", "plans_and_payments", "troubleshooting", "faq"];
+
 export function helpCategoryKeys(articles: HelpCenterArticle[]): string[] {
-  return Array.from(new Set(articles.map((a) => a.category)));
+  const keys = Array.from(new Set(articles.map((a) => a.category)));
+  const rank = (k: string) => {
+    const i = HELP_CATEGORY_ORDER.indexOf(resolveCategoryKey(k) || k);
+    return i === -1 ? HELP_CATEGORY_ORDER.length : i;
+  };
+  // Stable sort: unknown categories keep their API order, after the four.
+  return keys.map((k, i) => [k, i] as const).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([k]) => k);
 }
 
 export type HelpGroups = Record<string, Record<string, HelpCenterArticle[]>>;

@@ -2634,6 +2634,16 @@ html {
   }
 }
 
+/* Help-center search popup: thin scrollbar kept inside the rounded box,
+   as on the device-check search (vande-0612 #046 C21). */
+.help-search-list::-webkit-scrollbar { width: 0.375rem; }
+.help-search-list::-webkit-scrollbar-track { background: transparent; margin: 0.375rem 0; }
+.help-search-list::-webkit-scrollbar-thumb { background: #c9cbd0; border-radius: 62rem; }
+.help-search-list::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+@supports not selector(::-webkit-scrollbar) {
+  .help-search-list { scrollbar-width: thin; scrollbar-color: #c9cbd0 transparent; }
+}
+
 /* Legal pages (terms-of-service) hierarchical numbered lists.
    Reproduces Saily-style auto-numbering: 1, 1.1, 1.1.1 using nested
    CSS counters. Each ol.numbered-list opens a counter level and each

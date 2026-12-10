@@ -101,7 +101,11 @@ export function HelpCenterNavbar({ lang }: HelpCenterNavbarProps) {
     return (
         <header
             className={cn(
-                "sticky top-0 z-40 w-full transition-all duration-300 bg-white shadow-sm",
+                "sticky top-0 z-40 w-full transition-all duration-300",
+                // See-through over the blue hero at the top of the help home, as
+                // it was at first; white once scrolled or with the menu open
+                // (vande-0612 #046 C21).
+                isHelpCenterHome && !hasScrolled && !isOpen ? "bg-transparent" : "bg-white shadow-sm",
             )}
             role="banner"
         >

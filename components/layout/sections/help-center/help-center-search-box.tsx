@@ -10,6 +10,7 @@ import {
   helpCenterArticleSlug,
   helpCenterResults,
   helpCenterSearchUrl,
+  helpCenterTotal,
   moveActiveIndex,
 } from "@/lib/help-center-search";
 import { getCategoryLabel, getParentLabel } from "./category-config";
@@ -54,6 +55,7 @@ export function HelpCenterSearchBox({
 
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<HelpCenterArticle[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [open, setOpen] = useState(false);
@@ -94,7 +96,9 @@ export function HelpCenterSearchBox({
           headers: { "x-custom-lang": lang },
           signal: controller.signal,
         });
-        setResults(res.ok ? helpCenterResults(await res.json()) : []);
+        const payload = res.ok ? await res.json() : null;
+        setResults(helpCenterResults(payload));
+        setTotal(helpCenterTotal(payload));
       } catch {
         if (controller.signal.aborted) return;
         setResults([]);
@@ -213,7 +217,7 @@ export function HelpCenterSearchBox({
             aria-label={isVi ? "Tìm kiếm bài viết trợ giúp" : "Search help articles"}
             className={
               isHero
-                ? "w-full pl-12 pr-10 py-3 rounded-full text-sm sm:text-base border-0 border-black focus:border-[0.5px] focus:py-[11.5px] shadow-lg focus:outline-none"
+                ? "w-full h-14 pl-12 pr-12 rounded-full text-base sm:text-[1.125rem] bg-white text-[#1a1a1a] placeholder:text-[#4D5761] border border-[#E5E7EB] shadow-sm hover:border-[#1a1a1a] focus:border-[#1a1a1a] focus:shadow-[inset_0_0_0_1px_#1a1a1a] focus:outline-none transition-colors"
                 : "w-full pl-10 pr-10 py-2.5 rounded-full text-base sm:text-sm border border-gray-300 shadow-sm bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent"
             }
             value={query}
@@ -230,10 +234,10 @@ export function HelpCenterSearchBox({
               type="button"
               onClick={clear}
               data-testid="help-center-search-clear"
-              className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-500 hover:text-gray-700 transition-colors cursor-pointer"
+              className={`absolute top-1/2 -translate-y-1/2 flex items-center justify-center rounded-full ${isHero ? "right-3 w-8 h-8" : "right-3 w-6 h-6"} bg-gray-200 hover:bg-gray-300 text-gray-500 hover:text-gray-700 transition-colors cursor-pointer`}
               aria-label={isVi ? "Xóa tìm kiếm" : "Clear search"}
             >
-              <X className="w-3.5 h-3.5" />
+              <X className={isHero ? "w-4 h-4" : "w-3.5 h-3.5"} />
             </button>
           )}
         </div>
@@ -242,7 +246,7 @@ export function HelpCenterSearchBox({
           <button
             type="submit"
             disabled={!trimmed}
-            className="inline-flex items-center justify-center gap-2 px-3 py-3 rounded-full bg-black text-white text-base sm:text-sm font-semibold shadow-lg hover:bg-gray-600 transition-colors disabled:bg-gray-700 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 h-14 w-14 sm:w-[8.5rem] rounded-full bg-black text-white text-base font-medium shadow-sm hover:bg-gray-600 transition-colors disabled:bg-gray-700 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
             aria-label={isVi ? "Tìm kiếm" : "Search"}
           >
             <Search className="w-4 h-4" aria-hidden="true" />
@@ -251,11 +255,13 @@ export function HelpCenterSearchBox({
         )}
       </form>
 
+      {/* Same box as the device-check search: 1rem corners, a count on top,
+          rules between rows and the scrollbar kept inside (vande-0612 #046 C21). */}
       {showPopup && (
         <div
           data-testid="help-center-search-popup"
-          className={`absolute top-full left-0 mt-1 bg-white rounded-lg shadow-xl border border-gray-200 max-h-80 overflow-y-auto z-50 ${
-            isHero ? "right-0 sm:right-[7.5rem]" : "right-0"
+          className={`absolute top-full left-0 mt-2 flex flex-col bg-white rounded-2xl shadow-[0_0.5rem_1.5rem_rgba(0,0,0,0.12)] border border-[#E5E7EB] max-h-96 overflow-hidden z-50 text-left ${
+            isHero ? "right-0 sm:right-[9rem]" : "right-0"
           }`}
         >
           {isSearching && results.length === 0 ? (
@@ -267,7 +273,20 @@ export function HelpCenterSearchBox({
             </p>
           ) : results.length > 0 ? (
             <>
-              <ul id={listboxId} role="listbox" className="list-none p-0 m-0">
+              <p
+                data-testid="help-center-search-count"
+                className="flex-none m-0 px-4 py-2 bg-[#F3F4F6] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-[0.04em] text-[#4D5761]"
+              >
+                {isVi ? "Bài viết" : "Articles"}{" "}
+                <span className="font-normal normal-case tracking-normal text-[#5F6672]">
+                  {total ?? results.length}
+                </span>
+              </p>
+              <ul
+                id={listboxId}
+                role="listbox"
+                className="help-search-list flex-1 min-h-0 overflow-y-auto overscroll-contain list-none p-0 m-0"
+              >
                 {results.map((article, index) => (
                   <li key={article.id} role="presentation">
                     <Link
@@ -278,11 +297,11 @@ export function HelpCenterSearchBox({
                       href={`${localizedHref(lang, "help-center")}/${helpCenterArticleSlug(article)}`}
                       onClick={() => setOpen(false)}
                       onMouseEnter={() => setActiveIndex(index)}
-                      className={`block px-4 py-2.5 text-gray-900 no-underline transition-colors border-b border-gray-100 last:border-b-0 ${
-                        index === activeIndex ? "bg-gray-100" : "hover:bg-gray-50"
+                      className={`block px-4 py-2.5 text-[#1a1a1a] no-underline transition-colors border-b border-[#E5E7EB] ${
+                        index === activeIndex ? "bg-[#F3F4F6]" : "hover:bg-[#F3F4F6]"
                       }`}
                     >
-                      <span className="block text-base sm:text-sm font-medium">
+                      <span className="block text-base leading-[1.5] font-medium">
                         {article.title}
                       </span>
                       <span className="block text-sm text-gray-500 mt-0.5">
@@ -297,7 +316,7 @@ export function HelpCenterSearchBox({
                 href={searchPageHref}
                 onClick={() => setOpen(false)}
                 data-testid="help-center-search-see-all"
-                className="block px-4 py-2.5 text-center text-sm font-medium text-gray-700 no-underline bg-gray-50 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+                className="flex-none block px-4 py-2.5 text-center text-sm font-medium text-gray-700 no-underline bg-gray-50 hover:bg-gray-100 hover:text-gray-900 transition-colors"
               >
                 {isVi ? "Xem tất cả kết quả" : "See all results"}
               </Link>

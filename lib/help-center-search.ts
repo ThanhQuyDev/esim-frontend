@@ -58,6 +58,15 @@ export function helpCenterArticleSlug(article: {
  * responses wrap it in `data`; a bare array is accepted too so a change on the
  * API side degrades to "no results" rather than a crash inside the popup.
  */
+/** Total matches the search reports (`totalCount`), or null when it does not say. */
+export function helpCenterTotal(payload: unknown): number | null {
+  if (payload && typeof payload === "object") {
+    const total = (payload as { totalCount?: unknown }).totalCount;
+    if (typeof total === "number" && Number.isFinite(total)) return total;
+  }
+  return null;
+}
+
 export function helpCenterResults(payload: unknown): HelpCenterArticle[] {
   if (Array.isArray(payload)) return payload as HelpCenterArticle[];
   if (payload && typeof payload === "object") {
