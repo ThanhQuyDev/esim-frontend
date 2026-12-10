@@ -49,6 +49,28 @@ import type { CarrierMeta } from "../carrier-meta";
 let openCount = 0;
 
 /** `.ov` overlay: Esc, backdrop click and `[data-close]` close it; body scroll locked. */
+/**
+ * Lock the page under a popup. overflow:hidden alone does not stop a fast
+ * swipe on phones from scrolling the page behind the dark layer, so the body
+ * is pinned where it was and put back on close (vande-0612 #046 C27).
+ */
+let lockedY = 0;
+function lockPage() {
+  lockedY = window.scrollY;
+  const b = document.body.style;
+  b.overflow = "hidden";
+  b.position = "fixed";
+  b.top = `-${lockedY}px`;
+  b.left = "0";
+  b.right = "0";
+  b.width = "100%";
+}
+function unlockPage() {
+  const b = document.body.style;
+  b.overflow = b.position = b.top = b.left = b.right = b.width = "";
+  window.scrollTo({ top: lockedY, behavior: "instant" as ScrollBehavior });
+}
+
 export function Overlay({
   id,
   open,
@@ -65,7 +87,7 @@ export function Overlay({
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    if (openCount++ === 0) document.body.style.overflow = "hidden";
+    if (openCount++ === 0) lockPage();
     const opener = document.activeElement as HTMLElement | null;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -78,7 +100,7 @@ export function Overlay({
     }
     return () => {
       document.removeEventListener("keydown", onKey);
-      if (--openCount === 0) document.body.style.overflow = "";
+      if (--openCount === 0) unlockPage();
       opener?.focus?.();
     };
   }, [open, onClose]);
@@ -683,7 +705,8 @@ export function DeliveryRows({ plan }: { plan: Plan | null }) {
       {start && (
         <div className="sr" data-testid="plan-validity-start">
           <span className="sl">{start.title}</span>
-          <span className="sv-2">
+          {/* Wraps beside its label instead of squeezing it (vande-0612 #046 C27). */}
+          <span className="sv-2 sv-wrap">
             <b>{start.value}</b>
             <small>{start.note}</small>
           </span>
@@ -1095,10 +1118,19 @@ export function DeviceModal({
   const brands = useMemo(() => brandsOf(devices), [devices]);
   const [q, setQ] = useState("");
   const [picked, setBrand] = useState<Brand>("");
+  // The sheet keeps the height it opened with while searching or switching
+  // brands, as in the design: a search with no match no longer shrinks it
+  // (vande-0612 #046 C27).
+  const sheet = useRef<HTMLDivElement>(null);
+  const freeze = () => {
+    const el = sheet.current;
+    if (el && !el.style.height) el.style.height = `${el.offsetHeight}px`;
+  };
   useEffect(() => {
     if (open) {
       setQ("");
       setBrand(initialBrand);
+      if (sheet.current) sheet.current.style.height = "";
     }
   }, [open, initialBrand]);
   // Every CMS brand is a tab, under its own name (vande-0612 #026).
@@ -1118,7 +1150,7 @@ export function DeviceModal({
   );
   return (
     <Overlay id="devOv" open={open} onClose={onClose}>
-      <div className="modal modal--md" role="dialog" aria-labelledby="devTitle" aria-modal="true">
+      <div className="modal modal--md" role="dialog" aria-labelledby="devTitle" aria-modal="true" ref={sheet}>
         {" "}
         <div className="modal-hd">
           {" "}
@@ -1140,7 +1172,10 @@ export function DeviceModal({
               placeholder={tx("Tìm thiết bị…")}
               type="search"
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e) => {
+                freeze();
+                setQ(e.target.value);
+              }}
             />
             <button className="search-clr" type="button" aria-label={tx("Xoá tìm kiếm")} hidden={!q} onClick={() => setQ("")}>
               <Ic name="ic-close" w={12} />
@@ -1155,6 +1190,7 @@ export function DeviceModal({
                 aria-pressed={!needle && b === brand}
                 data-brand={b}
                 onClick={() => {
+                  freeze();
                   setBrand(b);
                   setQ("");
                 }}

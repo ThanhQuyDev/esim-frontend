@@ -1706,7 +1706,8 @@ export function DeliveryRows({ plan }: { plan: Plan | null }) {
       {start && (
         <div className="sr" data-testid="plan-validity-start">
           <span className="sl">{start.title}</span>
-          <span className="sv-2">
+          {/* Wraps beside its label instead of squeezing it (vande-0612 #046 C27). */}
+          <span className="sv-2 sv-wrap">
             <b>{start.value}</b>
             <small>{start.note}</small>
           </span>

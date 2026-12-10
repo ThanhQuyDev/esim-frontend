@@ -19,3 +19,15 @@
    clipped it and squeezed the label to one word per line. Let it wrap. */
 .rgm.m .sr>.sv-text.sv-wrap,.rgm .sr>.sv-text.sv-wrap,.rgd .sr>.sv-text.sv-wrap{flex:1 1 auto;min-width:0;white-space:normal}
 .rgm .sr:has(>.sv-wrap)>.sl,.rgd .sr:has(>.sv-wrap)>.sl{flex:0 0 auto;max-width:45%}
+/* "Thời điểm bắt đầu tính gói": value and note wrap beside the label (vande-0612 #046 C27). */
+.rgm.m .sr>.sv-2.sv-wrap,.rgm .sr>.sv-2.sv-wrap,.rgd .sr>.sv-2.sv-wrap{flex:1 1 auto;min-width:0;white-space:normal}
+.rgm .sr>.sv-2.sv-wrap>*,.rgd .sr>.sv-2.sv-wrap>*{white-space:normal;text-wrap:pretty}
+.rgm .sr:has(>.sv-2.sv-wrap)>.sl,.rgd .sr:has(>.sv-2.sv-wrap)>.sl{flex:0 0 auto;max-width:45%}
+/* Popups never scroll the page behind them (vande-0612 #046 C27). */
+.rgm .ov,.rgd .ov{overscroll-behavior:contain}
+.rgm .modal-body,.rgd .modal-body{overscroll-behavior:contain}
+/* Phones: the device sheet has one fixed height whatever the list holds (vande-0612 #046 C27). */
+.rgm #devOv .modal{height:min(85dvh,42rem)!important}
+/* The page goes on below (cross-sell, steps, FAQ), so no bar-sized gap under
+   "Kiểm tra thiết bị" (vande-0612 #046 C27). */
+.rgm .m-app{padding-bottom:1.5rem}

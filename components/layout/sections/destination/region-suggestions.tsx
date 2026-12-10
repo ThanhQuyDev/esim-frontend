@@ -47,7 +47,8 @@ export function RegionSuggestions({
     <section
       data-section="RegionSuggestions"
       data-testid="region-suggestions"
-      className="px-4 py-10 sm:px-0"
+      // Phones: a grey band parts it from the device check above (vande-0612 #046 C27).
+      className="px-4 pt-6 pb-10 max-sm:border-t-8 max-sm:border-[#f5f5f7] sm:px-0 sm:py-10"
     >
       {/* Section titles 2.25rem, 1.75rem on phones, as in the design (vande-0612 #046 C27). */}
       <h2 className="mb-2 text-[1.75rem] sm:text-[2.25rem] font-medium leading-[1.2] tracking-[-0.02em] text-[#1a1a1a]">
@@ -56,9 +57,9 @@ export function RegionSuggestions({
       <p className="mb-5 text-[0.875rem] sm:text-base leading-[1.5] text-[#4d4e56]">{dict.subtitle}</p>
 
       {/* Cards as in the design (.cross-card): grey #f5f5f7 tiles, a white
-          2.25rem round logo with a thin ring and a globe by default; phones
-          scroll them sideways two at a time (vande-0612 #046 C27). */}
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+          2.25rem round logo with a thin ring and a globe by default; stacked
+          on phones (vande-0612 #046 C27). */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
         {items.map((item) => {
           const slug = localizedSlug(item, lang);
           const href = lang === "vi" ? `/${slug}` : `/${lang}/${slug}`;
@@ -70,7 +71,7 @@ export function RegionSuggestions({
               key={item.id}
               href={href}
               data-testid={`region-suggestion-${slug}`}
-              className="group flex shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start flex-col items-start gap-3 rounded-[0.75rem] bg-[#f5f5f7] px-4 py-3.5 transition-colors hover:bg-[#ececee] sm:min-h-[5.5rem] sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+              className="group flex min-h-[4.75rem] items-center gap-4 rounded-[0.75rem] bg-[#f5f5f7] px-4 py-3.5 transition-colors hover:bg-[#ececee] sm:min-h-[5.5rem] sm:p-4"
             >
               <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[#1a1a1a] shadow-[0_0_0_1px_#d1d1d6]">
                 {icon ? (
@@ -91,7 +92,7 @@ export function RegionSuggestions({
                 <span className="block truncate text-[1.125rem] font-medium leading-[1.25] text-[#1a1a1a]">
                   {(lang === "vi" ? item.titleVi : item.title) || item.name}
                 </span>
-                <span className="mt-1 block text-base leading-[1.35] text-[#4d4e56] [text-wrap:balance] sm:whitespace-nowrap">
+                <span className="mt-1 block text-base leading-[1.35] text-[#4d4e56]">
                   {count > 0 && (
                     <>
                       {count} {count === 1 ? dict.country : dict.countries}
@@ -114,7 +115,7 @@ export function RegionSuggestions({
               {/* The arrow alone, as on the design's cards (vande-1411 #019). */}
               <ChevronRight
                 aria-hidden="true"
-                className="ml-auto hidden h-4 w-4 shrink-0 text-[#4d4e56] sm:block"
+                className="ml-auto h-4 w-4 shrink-0 text-[#4d4e56]"
               />
             </Link>
           );

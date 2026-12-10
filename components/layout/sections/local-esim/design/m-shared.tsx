@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { useT } from "./design-i18n";
 import { Ic } from "./nd-icons";
 import { Overlay } from "./nd-parts";
@@ -130,13 +130,21 @@ export function SpecModal({
             ))}
           </div>
         </div>
-        <div className="modal-body" ref={body} style={minH ? { minHeight: minH } : undefined}>
+        {/* The taller tab's height for both tabs, so switching never resizes the
+            sheet: the design's --sh (the CSS forces min-height:0, which made the
+            old inline min-height a no-op) (vande-0612 #046 C27). */}
+        <div className="modal-body" ref={body} style={minH ? ({ "--sh": `${minH}px` } as CSSProperties) : undefined}>
           {([0, 1] as const).map((i) => (
             <div key={i} className="dt-pane" id={`sp${i}`} role="tabpanel" aria-labelledby={`tab-sp${i}`} hidden={tab !== i}>
               <h2 className="sr-only">{tabs[i][1]}</h2>
               {children(i)}
             </div>
           ))}
+        </div>
+        <div className="modal-ft">
+          <button className="btn btn-block btn-dark" type="button" data-close="" data-testid="spec-ok">
+            {tx("Đã hiểu")}
+          </button>
         </div>
       </div>
     </Overlay>

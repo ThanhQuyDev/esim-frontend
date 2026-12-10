@@ -10,3 +10,12 @@
 .nd-was{display:inline-flex;align-items:center;gap:6px;margin-right:6px;font-size:13px;font-weight:500;color:#9ca3af;white-space:nowrap;vertical-align:middle}
 .nd-was s{text-decoration:line-through}
 .nd-off{padding:1px 5px;border-radius:4px;background:#fef2f2;color:#dc2626;font-size:12px;font-weight:700}
+/* "Thời điểm bắt đầu tính gói": value and note wrap beside the label (vande-0612 #046 C27). */
+.ndm.m .sr>.sv-2.sv-wrap,.ndm .sr>.sv-2.sv-wrap,.ndd .sr>.sv-2.sv-wrap{flex:1 1 auto;min-width:0;white-space:normal}
+.ndm .sr>.sv-2.sv-wrap>*,.ndd .sr>.sv-2.sv-wrap>*{white-space:normal;text-wrap:pretty}
+.ndm .sr:has(>.sv-2.sv-wrap)>.sl,.ndd .sr:has(>.sv-2.sv-wrap)>.sl{flex:0 0 auto;max-width:45%}
+/* Popups never scroll the page behind them (vande-0612 #046 C27). */
+.ndm .ov,.ndd .ov{overscroll-behavior:contain}
+.ndm .modal-body,.ndd .modal-body{overscroll-behavior:contain}
+/* Phones: the device sheet has one fixed height whatever the list holds (vande-0612 #046 C27). */
+.ndm #devOv .modal{height:min(85dvh,42rem)!important}
