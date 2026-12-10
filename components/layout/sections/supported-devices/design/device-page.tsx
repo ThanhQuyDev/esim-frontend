@@ -4,6 +4,7 @@ import "./tbh.css";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { eidValid, getDeviceInfo, norm, verdictFor, type CheckState, type Verdict } from "./device-detect";
+import { forgetScan, rememberScan, rememberedScan } from "./device-handoff";
 
 /**
  * "Thiết bị hỗ trợ eSIM" as designed in Drive row 32 (vande-2011 #031, v25,
@@ -250,6 +251,12 @@ export function DevicePage({
       const info = await getDeviceInfo();
       const v = verdictFor(info, allDevices.map((d) => `${d.brand} ${d.name}`), t.phone);
       if (v.state === "pc") {
+        // A phone already scanned in this browser session (vande-0612 #025).
+        const kept = rememberedScan();
+        if (kept) {
+          show(kept, t.labelScanned, "ph");
+          return;
+        }
         show({ state: "pc", name: t.pcName }, t.labelPc, "");
         newSession();
         return;
@@ -281,6 +288,7 @@ export function DevicePage({
         const body = (await res.json()) as { status: string; result?: Verdict };
         if (stop) return;
         if (body.status === "done" && body.result) {
+          rememberScan(body.result);
           show(body.result, t.labelScanned, "ph");
           setToken(null);
           return;
@@ -595,6 +603,7 @@ export function DevicePage({
                     type="button"
                     className="ag"
                     onClick={() => {
+                      forgetScan();
                       show({ state: "pc", name: t.pcName }, t.labelPc, "");
                       newSession();
                     }}

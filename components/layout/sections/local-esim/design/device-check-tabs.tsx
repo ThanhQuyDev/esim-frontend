@@ -17,9 +17,8 @@ import { DeviceCheck, useDeviceList, type Brand } from "./nd-parts";
 
 type Shown = "ok" | "no" | "unk";
 
-/** The browser never says which iPhone it is: "Chưa chắc chắn", as the design draws it. */
+/** Same verdict as the supported-devices page: an iPhone is narrowed by its screen now (vande-0612 #025). */
 function shownState(v: Verdict): Shown {
-  if (/^iP(hone|ad)\b/.test(v.name)) return "unk";
   return v.state === "ok" || v.state === "no" ? v.state : "unk";
 }
 
@@ -49,10 +48,15 @@ const COPY: Record<Shown, { badge: string; note: string; go: string; icon: strin
 const IPHONE_NOTE =
   "Trình duyệt không cho biết chính xác đời máy. iPhone mua tại Trung Quốc đại lục, Hồng Kông hoặc Ma Cao thường không có eSIM — hãy kiểm tra bằng *#06#.";
 
+const IPHONE_OK_NOTE =
+  "Máy này dùng được eSIM. Lưu ý: iPhone mua tại Trung Quốc đại lục, Hồng Kông hoặc Ma Cao thường không có eSIM.";
+
 function copyFor(v: Verdict) {
   const s = shownState(v);
   const c = COPY[s];
-  return { state: s, ...c, note: s === "unk" && /^iP(hone|ad)\b/.test(v.name) ? IPHONE_NOTE : c.note };
+  const iphone = /^iP(hone|ad)\b/.test(v.name);
+  const note = iphone && s === "unk" ? IPHONE_NOTE : iphone && s === "ok" ? IPHONE_OK_NOTE : c.note;
+  return { state: s, ...c, note };
 }
 
 /** Supported names for matching the phone in hand ("Samsung Galaxy S24 Ultra"). */

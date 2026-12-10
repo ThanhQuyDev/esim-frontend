@@ -1,10 +1,13 @@
+import { androidModelName, iphoneGroup, type ScreenInfo } from "./device-models";
+
 /**
  * What the browser can tell about the device it runs on (vande-2011 #031,
  * spec section 9), and the verdict against the supported list (section 11).
  *
- * Never guesses: no browser on an iPhone says which iPhone it is, so the page
- * says "iPhone" rather than a wrong model; an Android phone that gives no
- * model is "unknown". Nothing here identifies the visitor.
+ * No browser on an iPhone says which iPhone it is; its screen narrows it to
+ * the few models sharing that screen (vande-0612 #025), and with no match the
+ * page says just "iPhone". An Android model code is read as a name where we
+ * know it. Nothing here identifies the visitor.
  */
 
 export type CheckState = "ok" | "no" | "unk" | "pc";
@@ -15,6 +18,8 @@ export type DeviceInfo = {
   model: string;
   os: string;
   osVersion: string;
+  /** Screen size in points and pixel ratio, for naming an iPhone (#025). */
+  screen?: ScreenInfo;
 };
 
 type UAData = {
@@ -30,7 +35,8 @@ export async function getDeviceInfo(): Promise<DeviceInfo> {
 
   if (/iPhone/.test(ua)) {
     const m = /OS (\d+)[_ ]/.exec(ua);
-    return { ...info, type: "phone", name: "iPhone", os: "iOS", osVersion: m ? m[1] : "" };
+    const screen = { w: window.screen.width, h: window.screen.height, dpr: window.devicePixelRatio };
+    return { ...info, type: "phone", name: "iPhone", os: "iOS", osVersion: m ? m[1] : "", screen };
   }
   if (/iPad/.test(ua) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1)) {
     const m = /OS (\d+)[_ ]/.exec(ua);
@@ -92,19 +98,42 @@ function withOs(name: string, os: string, version: string): string {
   return version ? `${name}${NBSP}·${NBSP}${os}${NBSP}${version}` : name;
 }
 
+/** Is `name` on the supported list? Brand, case and a trailing "5G" aside. */
+function onList(name: string, devices: string[]): string | undefined {
+  const bare = (x: string) => norm(x.replace(/\(.*?\)/g, "")).replace(/ 5g$/, "");
+  const key = bare(name);
+  return devices.find((d) => {
+    const n = bare(d);
+    return n === key || key.endsWith(` ${n}`) || n.endsWith(` ${key}`);
+  });
+}
+
+/** Android before 9 has no eSIM support at all. */
+function tooOldForEsim(osVersion: string): boolean {
+  const major = Number(osVersion);
+  return major > 0 && major < 9;
+}
+
 /**
  * The verdict for this device against the supported list (spec 11): by
- * model when the browser gives one, by name otherwise; unknown when unsure.
+ * model when the browser gives one, by name otherwise; unknown only when
+ * nothing settles it (vande-0612 #025).
  */
 export function verdictFor(info: DeviceInfo, devices: string[], phoneLabel: string): Verdict {
   if (info.type === "desktop") return { state: "pc", name: "" };
   if (info.name === "iPhone" || info.name === "iPad") {
     const major = Number(info.osVersion);
+    const group = info.name === "iPhone" ? iphoneGroup(info.screen, major) : null;
+    if (group) return { state: group.esim ? "ok" : "no", name: group.name };
     return { state: major >= 17 ? "ok" : "unk", name: info.name };
   }
   if (/android/i.test(info.os)) {
     const model = info.model;
-    if (!model) return { state: "unk", name: withOs(phoneLabel, "Android", info.osVersion) };
+    const old = tooOldForEsim(info.osVersion);
+    if (!model) {
+      return { state: old ? "no" : "unk", name: withOs(phoneLabel, "Android", info.osVersion) };
+    }
+    // The browser gave a name the list knows ("Pixel 9").
     const key = norm(model);
     const hit = devices.find((d) => {
       const n = norm(d.replace(/\(.*?\)/g, ""));
@@ -113,8 +142,15 @@ export function verdictFor(info: DeviceInfo, devices: string[], phoneLabel: stri
     if (hit) {
       return { state: "ok", name: withOs(hit.replace(/\s*\(.*?\)\s*/g, " ").trim(), "Android", info.osVersion), model };
     }
-    // A hardware code (SM-S928B) we cannot read as a name: unsure, not "no".
-    return { state: "unk", name: withOs(phoneLabel, "Android", info.osVersion), model };
+    // A model code read as a name ("SM-G981B" → "Samsung Galaxy S20 5G").
+    const guess = androidModelName(model);
+    if (guess) {
+      const named = onList(guess.name, devices);
+      const state = named || guess.esim === true ? "ok" : guess.esim === false || old ? "no" : "unk";
+      return { state, name: withOs(guess.name, "Android", info.osVersion), model };
+    }
+    // A code we cannot read: unsure, unless the Android is too old for eSIM.
+    return { state: old ? "no" : "unk", name: withOs(phoneLabel, "Android", info.osVersion), model };
   }
   return { state: "unk", name: phoneLabel };
 }

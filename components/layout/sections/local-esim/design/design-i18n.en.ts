@@ -495,6 +495,7 @@ export const DESIGN_EN: Record<string, string> = {
   "Có vẻ thiết bị của bạn là": "Looks like your device is",
   "Được hỗ trợ": "Compatible",
   "Máy này dùng được eSIM. Máy cần được mua chính hãng hoặc đã mở khóa mạng.": "This phone supports eSIM. It must be an official, carrier-unlocked device.",
+  "Máy này dùng được eSIM. Lưu ý: iPhone mua tại Trung Quốc đại lục, Hồng Kông hoặc Ma Cao thường không có eSIM.": "This phone supports eSIM. Note: iPhones bought in mainland China, Hong Kong or Macao usually have no eSIM.",
   "Không đúng máy của bạn?": "Not your phone?",
   "đã hỗ trợ eSIM": "supports eSIM",
   "Không hỗ trợ": "Not compatible",

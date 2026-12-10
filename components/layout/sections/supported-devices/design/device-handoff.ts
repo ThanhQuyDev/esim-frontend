@@ -13,6 +13,39 @@ import { getDeviceInfo, verdictFor, type Verdict } from "./device-detect";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
+/**
+ * The phone's answer, kept for the rest of the browser session (vande-0612
+ * #025): a session cookie, so every tab of this browser shows it without a
+ * new QR code, and closing the browser forgets it. It holds only the verdict
+ * ("ok", "Samsung Galaxy S20 5G · Android 13", "SM-G981B"), nothing personal.
+ */
+const SCAN_COOKIE = "esim_device_scan";
+
+export function rememberedScan(): Verdict | null {
+  if (typeof document === "undefined") return null;
+  const raw = document.cookie
+    .split("; ")
+    .find((c) => c.startsWith(`${SCAN_COOKIE}=`))
+    ?.slice(SCAN_COOKIE.length + 1);
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(decodeURIComponent(raw)) as Verdict;
+    return v && typeof v.name === "string" && ["ok", "no", "unk"].includes(v.state) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function rememberScan(v: Verdict): void {
+  const value = encodeURIComponent(JSON.stringify({ state: v.state, name: v.name, model: v.model ?? null }));
+  // No Expires / Max-Age: gone when the browser closes.
+  document.cookie = `${SCAN_COOKIE}=${value}; Path=/; SameSite=Lax`;
+}
+
+export function forgetScan(): void {
+  document.cookie = `${SCAN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
 /** Takes `?k=` off the address once, so a reload or a shared link does not reuse it. */
 function takeToken(): string | null {
   const url = new URL(window.location.href);
@@ -77,9 +110,15 @@ export function useQrHandoff(enabled: boolean): { qrUrl: string; result: Verdict
   }, []);
 
   // Once per page view, even when React runs effects twice in development.
+  // A phone already scanned in this browser session: show it, no new code (#025).
   useEffect(() => {
     if (!enabled || started.current) return;
     started.current = true;
+    const kept = rememberedScan();
+    if (kept) {
+      setResult(kept);
+      return;
+    }
     newSession();
   }, [enabled, newSession]);
 
@@ -94,6 +133,7 @@ export function useQrHandoff(enabled: boolean): { qrUrl: string; result: Verdict
         const body = (await res.json()) as { status: string; result?: Verdict };
         if (stop) return;
         if (body.status === "done" && body.result) {
+          rememberScan(body.result);
           setResult(body.result);
           setToken(null);
           return;
@@ -115,6 +155,7 @@ export function useQrHandoff(enabled: boolean): { qrUrl: string; result: Verdict
   }, [token, result, newSession]);
 
   const again = useCallback(() => {
+    forgetScan();
     setResult(null);
     newSession();
   }, [newSession]);
