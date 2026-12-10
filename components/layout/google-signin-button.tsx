@@ -110,7 +110,10 @@ export function GoogleSignInButton({
     <div
       className={`flex justify-center ${disabled ? "pointer-events-none opacity-60" : ""}`}
     >
-      <div ref={containerRef} />
+      {/* The button's room is kept from the first paint (vande-0612 #033):
+          Google's script draws it a moment later, and the 40 px it added
+          made the centred sign-in popup jump. "large" is 40 px tall. */}
+      <div ref={containerRef} className="min-h-[40px]" />
     </div>
   );
 }
