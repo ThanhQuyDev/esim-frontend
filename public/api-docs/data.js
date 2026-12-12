@@ -19,7 +19,7 @@
     code: 'jp-100mb-7days-fixed-es',
     name: 'Japan (Nhật Bản) - Total 100 MB - 7 days',
     coverage: 'country',
-    destination: { name: 'Nhật Bản', flagUrl: null },
+    destination: { name: 'Nhật Bản', countryCode: 'JP', flagUrl: 'https://esim.vn/flags/JP.svg' },
     region: null,
     dataMb: 100,
     isUnlimited: false,
@@ -27,11 +27,13 @@
     durationDays: 7,
     isDayPass: false,
     supportsTopup: true,
+    topupKind: 'topup',
     hasCallSms: false,
     sms: null,
     call: null,
     kycRequired: false,
     hotspot: true,
+    hotspotAllowance: '100MB',
     speed: '3G/4G/5G',
     throttleSpeed: null,
     network: 'NTT docomo, KDDI/au, SoftBank',
@@ -39,6 +41,10 @@
     validityStart: 'installation',
     dailyReset: { policy: 'rolling_24h', utcOffset: null },
     tiktokAndAi: false,
+    appSupport: { tiktokIos: true, tiktokAndroid: false, chatGpt: true },
+    activationDeadline: '2027-06-10',
+    stockAvailable: null,
+    isCheapest: true,
     refundable: true,
     price: {
       agentVnd: 8000,
@@ -50,19 +56,39 @@
     purchasable: true,
   };
 
+  var ESIM_PLAN = {
+    id: 10242,
+    code: 'jp-100mb-7days-fixed-es',
+    name: 'Japan (Nhật Bản) - Total 100 MB - 7 days',
+    coverage: 'country',
+    destination: { name: 'Nhật Bản', countryCode: 'JP' },
+    planType: 'fixed',
+    dataMb: 100,
+    isUnlimited: false,
+    durationDays: 7,
+    supportsTopup: true,
+    topupKind: 'topup',
+    network: 'NTT docomo, KDDI/au, SoftBank',
+    speed: '3G/4G/5G',
+    throttleSpeed: null,
+    sms: null,
+    call: null,
+    kycRequired: false,
+    hotspot: true,
+    hotspotAllowance: '100MB',
+    validityStart: 'installation',
+    dailyReset: null,
+    refundable: true,
+  };
+
   var ESIM = {
     iccid: ICCID,
     status: 'sold',
     orderNumber: ORDER_NO,
     externalRef: 'WEB-100045',
-    plan: {
-      id: 10242,
-      name: 'Japan (Nhật Bản) - Total 100 MB - 7 days',
-      dataMb: 100,
-      isUnlimited: false,
-      durationDays: 7,
-      supportsTopup: true,
-    },
+    recipientEmail: 'khach@example.com',
+    plan: ESIM_PLAN,
+    price: { agentVnd: 8000, suggestedRetailVnd: 13000 },
     install: {
       smdpAddress: 'rsp.example-smdp.com',
       activationCode: 'K2-1ABCD-23EFGH',
@@ -74,7 +100,11 @@
         'https://esimsetup.android.com/esim_qrcode_provisioning?carddata=LPA:1$rsp.example-smdp.com$K2-1ABCD-23EFGH',
       apn: null,
     },
-    usage: { usedMb: null, totalMb: 100 },
+    usage: { usedMb: null, totalMb: 100, updatedAt: '2026-11-29T03:37:50.002Z' },
+    device: { eid: null, model: null },
+    phoneNumber: null,
+    roaming: null,
+    openReport: null,
     createdAt: '2026-11-29T03:37:50.002Z',
     activatedAt: null,
     expiresAt: null,
@@ -94,7 +124,11 @@
     quantity: 2,
     unitPriceVnd: 8000,
     totalVnd: 16000,
+    suggestedRetailUnitVnd: 13000,
+    suggestedRetailTotalVnd: 26000,
     esimCount: 2,
+    plan: ESIM_PLAN,
+    provisioning: null,
   };
 
   function order(extra) {
@@ -113,6 +147,9 @@
       topup: null,
       createdAt: '2026-11-29T03:37:48.578Z',
       updatedAt: '2026-11-29T03:37:50.120Z',
+      suggestedRetailTotalVnd: 26000,
+      refunds: [],
+      provisioning: null,
       items: [ORDER_ITEM],
       esims: [ESIM, ESIM_2],
     };
@@ -123,6 +160,9 @@
   var ORDER_SUMMARY = order({});
   delete ORDER_SUMMARY.items;
   delete ORDER_SUMMARY.esims;
+  delete ORDER_SUMMARY.suggestedRetailTotalVnd;
+  delete ORDER_SUMMARY.refunds;
+  delete ORDER_SUMMARY.provisioning;
 
   function apiError(code, message, details, rid) {
     return {
@@ -574,14 +614,22 @@
           ['id', 'integer', 'Dùng khi đặt đơn (<code>planId</code>)'],
           ['code', 'string', 'Mã gói ổn định, dễ đọc. <code>GET /plans/{code}</code> cũng được'],
           ['coverage', 'string', '<code>country</code> (một nước, xem <code>destination</code>) hoặc <code>region</code> (nhiều nước, xem <code>region.countries</code>)'],
+          ['destination.countryCode', 'string | null', 'Mã nước ISO 2 chữ (<code>JP</code>, <code>TH</code>) để khớp với danh sách nước bên bạn. Mỗi nước trong <code>region.countries</code> cũng có'],
+          ['flagUrl', 'string | null', 'Ảnh cờ SVG trên esim.vn, dùng thẳng trong thẻ <code>&lt;img&gt;</code> được'],
           ['price.agentVnd', 'integer', '<b>Số tiền bị trừ ví</b> cho một eSIM'],
           ['price.suggestedRetailVnd', 'integer', 'Giá bán lẻ gợi ý. Bạn tự quyết giá bán của mình'],
           ['price.listVnd', 'integer', 'Giá niêm yết trên esim.vn'],
           ['purchasable', 'boolean', '<code>false</code> khi gói tạm chưa có giá, đặt sẽ bị từ chối'],
-          ['isDayPass', 'boolean', 'Gói theo ngày: khách chọn 1–365 ngày, truyền <code>days</code> khi đặt. Giá trong <code>price</code> là giá 1 ngày, dùng <a href="#bao-gia">POST /quotes</a> để biết giá đúng số ngày'],
+          ['isDayPass', 'boolean', 'Gói theo ngày: khách chọn 1–365 ngày, truyền <code>days</code> khi đặt. Giá trong <code>price</code> là giá 1 ngày. Giá từng số ngày nằm trong <code>dayPassPrices</code> của <a href="#chi-tiet-goi">GET /plans/{id}</a>'],
+          ['activationDeadline', 'string | null', 'Ngày cuối khách phải kích hoạt eSIM (<code>yyyy-mm-dd</code>, giờ Việt Nam), tính từ hôm nay. Quá ngày này eSIM mất hiệu lực. <code>null</code> khi nhà mạng không công bố'],
+          ['topupKind', 'string', 'Mua thêm cho eSIM này thì được gì: <code>topup</code> (gia hạn gói), <code>addon</code> (thêm data trong cùng thời hạn), <code>none</code> (không mua thêm được)'],
+          ['hotspotAllowance', 'string | null', 'Mức chia sẻ hotspot nhà mạng cho phép, ví dụ <code>10GB/ngày</code>'],
           ['validityStart', 'string', 'Gói bắt đầu tính từ lúc nào: <code>installation</code> (cài eSIM) hay <code>first_connection</code> (kết nối mạng lần đầu)'],
           ['dailyReset', 'object', 'Với gói theo ngày: data đặt lại theo 24 giờ cuốn chiếu (<code>rolling_24h</code>) hay theo giờ cố định'],
-          ['tiktokAndAi', 'boolean | null', '<code>null</code> khi chưa xác định được'],
+          ['tiktokAndAi', 'boolean | null', '<code>true</code> khi TikTok chạy trên cả iPhone lẫn Android <b>và</b> ChatGPT chạy. <code>null</code> khi chưa xác định được'],
+          ['appSupport', 'object', 'Chi tiết của câu trên: <code>tiktokIos</code>, <code>tiktokAndroid</code>, <code>chatGpt</code> (cả ba <code>null</code> khi chưa xác định). Có gói TikTok chạy trên iPhone mà không chạy trên Android, nên đừng hứa với khách chỉ dựa vào <code>tiktokAndAi</code>'],
+          ['stockAvailable', 'integer | null', 'Số eSIM còn trong kho với gói bán từ kho có sẵn. <code>null</code> với gói nhà mạng cấp theo yêu cầu'],
+          ['isCheapest', 'boolean', 'Gói rẻ nhất cùng điểm đến, dung lượng và số ngày. Hợp để gắn nhãn "Rẻ nhất"'],
           ['kycRequired', 'boolean', 'Gói cần khách xác minh danh tính'],
           ['refundable', 'boolean', 'Gói có hỗ trợ hoàn tiền khi eSIM lỗi'],
         ],
@@ -599,10 +647,39 @@
         method: 'GET',
         path: '/plans/{idOrCode}',
         title: 'Một gói',
-        desc: '<p>Một gói, theo <code>id</code> (<code>/plans/10242</code>) hoặc <code>code</code> (<code>/plans/jp-100mb-7days-fixed-es</code>). Gói đã ngừng bán trả <code>404 plan_not_found</code>.</p>',
+        desc:
+          '<p>Một gói, theo <code>id</code> (<code>/plans/10242</code>) hoặc <code>code</code> (<code>/plans/jp-100mb-7days-fixed-es</code>). Gói đã ngừng bán trả <code>404 plan_not_found</code>.</p>' +
+          '<p>Trả các trường như trong <a href="#danh-sach-goi">danh sách</a>, thêm <code>dayPassPrices</code>. Với gói thường, trường này là <code>null</code>. Với gói theo ngày, đây là bảng giá từ 1 đến 365 ngày, đúng số tiền bị trừ khi đặt với <code>days</code> đó.</p>' +
+          '<div class="note">Giá đại lý theo ngày không tăng đều (làm tròn tới nghìn, có mức trần theo giá web), nên đọc đúng dòng trong bảng, đừng lấy giá 1 ngày nhân số ngày.</div>',
         pathParams: [['idOrCode', 'string', '<code>id</code> hoặc <code>code</code> của gói', '10242']],
+        fields: [
+          ['dayPassPrices[].days', 'integer', 'Số ngày, 1–365'],
+          ['dayPassPrices[].agentVnd', 'integer', 'Số tiền bị trừ ví cho một eSIM với số ngày đó'],
+          ['dayPassPrices[].listVnd', 'integer', 'Giá trên esim.vn'],
+          ['dayPassPrices[].suggestedRetailVnd', 'integer', 'Giá bán lẻ gợi ý'],
+        ],
         responses: [
-          { name: 'Thành công', status: 200, body: PLAN },
+          { name: 'Gói thường', status: 200, body: Object.assign({}, PLAN, { dayPassPrices: null }) },
+          {
+            name: 'Gói theo ngày',
+            status: 200,
+            body: Object.assign({}, PLAN, {
+              id: 10092,
+              code: 'tr-500mb-1days-daily-es',
+              name: 'Turkey - Daily 500 MB/day - 1 day',
+              destination: { name: 'Thổ Nhĩ Kỳ', countryCode: 'TR', flagUrl: 'https://esim.vn/flags/TR.svg' },
+              planType: 'daily',
+              dataMb: 500,
+              durationDays: 1,
+              isDayPass: true,
+              dayPassPrices: [
+                { days: 1, agentVnd: 8000, listVnd: 58000, suggestedRetailVnd: 13000 },
+                { days: 2, agentVnd: 16000, listVnd: 66000, suggestedRetailVnd: 27000 },
+                { days: 3, agentVnd: 23000, listVnd: 73000, suggestedRetailVnd: 38000 },
+                '… tới 365 ngày',
+              ],
+            }),
+          },
           { name: 'Không có gói', status: 404, body: apiError('plan_not_found', 'Không tìm thấy gói này hoặc gói đã ngừng bán.') },
         ],
       },
@@ -752,8 +829,47 @@
         title: 'Chi tiết đơn',
         desc: '<p>Chi tiết đơn, có <code>items</code> và <code>esims</code>. Đây là nguồn trạng thái chính xác nhất: khi thứ tự webhook không rõ ràng, hỏi lệnh này.</p>',
         pathParams: [['orderNumber', 'string', 'Mã đơn esim.vn', ORDER_NO]],
+        fieldsTitle: 'Các trường chỉ có ở chi tiết đơn',
+        fields: [
+          ['suggestedRetailTotalVnd', 'integer', 'Tổng giá bán lẻ gợi ý của cả đơn'],
+          ['refunds[]', 'array', 'Từng lần tiền được hoàn về ví: <code>amountVnd</code>, <code>reason</code> (lý do esim.vn ghi), <code>at</code>'],
+          ['provisioning', 'object | null', 'Đơn lớn được cấp eSIM dần dần: <code>pacedRemaining</code> (còn bao nhiêu eSIM chưa cấp), <code>pacedEndsAt</code> (dự kiến xong lúc nào)'],
+          ['items[].plan', 'object', 'Thông tin gói của dòng: điểm đến, nhà mạng, dung lượng, KYC… (cùng dạng <code>plan</code> của eSIM)'],
+          ['items[].provisioning', 'object | null', 'Khi dòng còn thiếu eSIM: <code>missingEsims</code>, <code>supplierAccepted</code> (nhà mạng đã nhận, đang chờ), <code>canRetry</code> (gọi <a href="#goi-lai-don">retry</a> được), <code>attempts</code>, <code>lastAttemptAt</code>, <code>nextRetryAt</code> (lần hệ thống tự gọi lại), <code>settled</code> (dòng đã hoàn tiền, không cấp nữa). <code>null</code> khi dòng đã đủ eSIM'],
+        ],
         responses: [
           { name: 'Thành công', status: 200, body: order({}) },
+          {
+            name: 'Đang thiếu eSIM',
+            status: 200,
+            body: order({
+              status: 'failed',
+              esimCount: 0,
+              esims: [],
+              items: [
+                Object.assign({}, ORDER_ITEM, {
+                  esimCount: 0,
+                  provisioning: {
+                    missingEsims: 2,
+                    supplierAccepted: false,
+                    canRetry: true,
+                    attempts: 3,
+                    lastAttemptAt: '2026-11-29T03:52:10.000Z',
+                    nextRetryAt: '2026-11-29T04:22:10.000Z',
+                    settled: false,
+                  },
+                }),
+              ],
+            }),
+          },
+          {
+            name: 'Có hoàn tiền',
+            status: 200,
+            body: order({
+              refundedVnd: 8000,
+              refunds: [{ amountVnd: 8000, reason: 'Hoàn 1 eSIM lỗi không kết nối được', at: '2026-11-30T09:12:00.000Z' }],
+            }),
+          },
           { name: 'Không có đơn', status: 404, body: apiError('order_not_found', 'Không tìm thấy đơn ' + ORDER_NO + '.') },
         ],
       },
@@ -837,7 +953,9 @@
         method: 'GET',
         path: '/esims/{iccid}',
         title: 'Chi tiết eSIM',
-        desc: '<p>Một eSIM kèm thông tin cài đặt, thêm <code>topupOrders</code> (mã các đơn topup của eSIM này). QR, LPA lấy lại được bất cứ lúc nào qua lệnh này.</p>',
+        desc:
+          '<p>Một eSIM kèm thông tin cài đặt và gói đã bán. QR, LPA lấy lại được bất cứ lúc nào qua lệnh này.</p>' +
+          '<p>Riêng lệnh này có thêm <code>topupOrders</code> (mã các đơn topup) và <code>topups[]</code>: chi tiết từng lần bạn nạp thêm cho eSIM (<code>orderNumber</code>, <code>status</code>, <code>packageName</code>, <code>dataText</code>, <code>durationDays</code>, <code>isUnlimited</code>, <code>totalVnd</code>, <code>refundedVnd</code>, <code>createdAt</code>). Không gồm các lần khách tự nạp trên esim.vn.</p>',
         pathParams: [['iccid', 'string', 'ICCID của eSIM', ICCID]],
         fields: [
           ['status', 'string', '<code>sold</code> (đã bán, chưa dùng), <code>active</code> (đang dùng), <code>expired</code> (hết hạn), <code>deactivated</code> (bị khoá), <code>refunded</code> (đã hoàn tiền)'],
@@ -848,10 +966,35 @@
           ['install.appleInstallUrl', 'string', 'iPhone iOS 17.4 trở lên: bấm link là cài, không cần quét'],
           ['install.androidInstallUrl', 'string', 'Tương tự cho Android hỗ trợ'],
           ['install.apn', 'string | null', 'APN cần cài tay, nếu nhà mạng yêu cầu'],
-          ['usage', 'object', 'Số đã lưu lần gần nhất. Muốn số mới nhất thì gọi <a href="#dung-luong">/usage</a>'],
+          ['usage', 'object', 'Số đã lưu lần gần nhất (<code>updatedAt</code>). <code>totalMb</code> gồm cả data các lần topup. Muốn số mới nhất thì gọi <a href="#dung-luong">/usage</a>'],
+          ['plan', 'object', 'Gói đã bán cho eSIM: điểm đến, nhà mạng, tốc độ, KYC, hotspot… cùng ý nghĩa như ở <a href="#danh-sach-goi">GET /plans</a>'],
+          ['price', 'object', '<code>agentVnd</code>: số tiền bạn đã trả. <code>suggestedRetailVnd</code>: giá bán lẻ gợi ý'],
+          ['device', 'object', '<code>eid</code> và <code>model</code> (dòng máy) đã cài eSIM, khi nhà mạng báo về'],
+          ['phoneNumber', 'string | null', 'Số điện thoại của eSIM, với gói có số'],
+          ['roaming', 'boolean | null', 'eSIM đang chuyển vùng hay dùng mạng trong nước, khi nhà mạng báo về'],
+          ['openReport', 'string | null', '<code>fault</code>: có báo lỗi đang xử lý. <code>refund</code>: có yêu cầu hoàn tiền đang xử lý'],
         ],
         responses: [
-          { name: 'Thành công', status: 200, body: Object.assign({}, ESIM, { topupOrders: [] }) },
+          {
+            name: 'Thành công',
+            status: 200,
+            body: Object.assign({}, ESIM, {
+              topupOrders: ['PTN-TOPUP-261201091502113-KQWZTA'],
+              topups: [
+                {
+                  orderNumber: 'PTN-TOPUP-261201091502113-KQWZTA',
+                  status: 'completed',
+                  packageName: '1 GB - 7 ngày',
+                  dataText: '1 GB',
+                  durationDays: 7,
+                  isUnlimited: false,
+                  totalVnd: 50000,
+                  refundedVnd: 0,
+                  createdAt: '2026-12-01T09:15:02.113Z',
+                },
+              ],
+            }),
+          },
           { name: 'Không có eSIM', status: 404, body: apiError('esim_not_found', 'Không tìm thấy eSIM ' + ICCID + '.') },
         ],
       },
@@ -1507,6 +1650,7 @@
         html:
           '<table><thead><tr><th>Ngày</th><th>Thay đổi</th></tr></thead><tbody>' +
           '<tr><td>29/11/2026</td><td>Phiên bản 1</td></tr>' +
+          '<tr><td>12/12/2026</td><td>Thêm trường, không đổi trường cũ. <b>Gói</b>: <code>activationDeadline</code>, <code>appSupport</code>, <code>topupKind</code>, <code>hotspotAllowance</code>, <code>stockAvailable</code>, <code>isCheapest</code>, <code>countryCode</code>, link cờ đầy đủ; <code>GET /plans/{id}</code> có <code>dayPassPrices</code>. <b>eSIM</b>: <code>plan</code> đầy đủ, <code>price</code>, <code>recipientEmail</code>, <code>device</code>, <code>phoneNumber</code>, <code>roaming</code>, <code>openReport</code>, <code>usage.updatedAt</code>; chi tiết eSIM có <code>topups[]</code>. <b>Đơn</b>: <code>refunds[]</code>, <code>provisioning</code>, <code>suggestedRetailTotalVnd</code>, <code>items[].plan</code>, <code>items[].provisioning</code></td></tr>' +
           '</tbody></table>' +
           '<p>Thay đổi không làm hỏng tích hợp cũ (thêm trường, thêm loại sự kiện, thêm mã lỗi) có thể diễn ra bất cứ lúc nào, nên code của bạn hãy bỏ qua trường lạ thay vì báo lỗi. Thay đổi phá vỡ tương thích sẽ ra phiên bản mới (<code>/api/v2/…</code>) và được báo trước.</p>',
       },
