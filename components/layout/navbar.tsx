@@ -892,7 +892,7 @@ function MainNavbar({ lang, dict, topBars = [], menuSlides }: NavbarProps) {
               aria-label="Main navigation"
             >
               {/* Logo — never squeezed by the menu beside it (doitac-1410 #014). */}
-              <div className="shrink-0 pr-6 xl:pr-12">
+              <div className="shrink-0 pr-6 min-[1360px]:pr-12">
                 <Link href={homeHref} className="block">
                   <BrandLogo />
                   <span className="sr-only">esim.vn</span>
@@ -900,7 +900,7 @@ function MainNavbar({ lang, dict, topBars = [], menuSlides }: NavbarProps) {
               </div>
 
               {/* Desktop Nav */}
-              <div className="flex gap-2 xl:gap-4 items-center">
+              <div className="flex gap-2 max-[1099px]:gap-1 min-[1360px]:gap-4 items-center">
                 <div className="hidden lg:flex gap-1">
                   {NAV_ITEMS.map((item) => (
                     <button
@@ -912,7 +912,7 @@ function MainNavbar({ lang, dict, topBars = [], menuSlides }: NavbarProps) {
                         setDestinationsOpen(false);
                       }}
                       className={cn(
-                        "px-2 xl:px-3 py-1.5 body-sm-medium whitespace-nowrap text-text-primary bg-transparent rounded-md cursor-pointer flex gap-1.5 xl:gap-2 items-center transition-colors duration-200 hover:bg-[rgba(0,0,0,0.06)]",
+                        "px-2 min-[1360px]:px-3 py-1.5 body-sm-medium whitespace-nowrap text-text-primary bg-transparent rounded-md cursor-pointer flex gap-1.5 min-[1360px]:gap-2 items-center transition-colors duration-200 hover:bg-[rgba(0,0,0,0.06)]",
                         openDropdown === item && "bg-[rgba(0,0,0,0.06)]"
                       )}
                       aria-expanded={openDropdown === item}
@@ -941,7 +941,7 @@ function MainNavbar({ lang, dict, topBars = [], menuSlides }: NavbarProps) {
                     setOpenDropdown(null);
                   }}
                   className={cn(
-                    "hidden lg:flex items-center gap-2 px-4 xl:px-6 py-[5.5px] whitespace-nowrap text-text-primary border border-black rounded-full body-sm-medium cursor-pointer transition-all duration-200 hover:bg-bg-dark hover:text-text-primary-on-color hover:border-bg-dark group",
+                    "hidden lg:flex items-center gap-2 px-4 min-[1360px]:px-6 py-[5.5px] whitespace-nowrap text-text-primary border border-black rounded-full body-sm-medium cursor-pointer transition-all duration-200 hover:bg-bg-dark hover:text-text-primary-on-color hover:border-bg-dark group",
                   )}
                   aria-label={lang === "vi" ? "Điểm đến" : "Destinations"}
                 >
@@ -1017,7 +1017,7 @@ function MainNavbar({ lang, dict, topBars = [], menuSlides }: NavbarProps) {
                   ) : (
                     <button
                       onClick={openAuthModal}
-                      className="flex items-center gap-2 px-4 xl:px-5 py-[5.5px] whitespace-nowrap text-text-primary-on-color bg-bg-dark hover:bg-[#3C3D44] hover:border-[#3C3D44] border-md border-bg-dark rounded-full transition-colors body-sm-medium cursor-pointer"
+                      className="flex items-center gap-2 px-4 min-[1360px]:px-5 py-[5.5px] whitespace-nowrap text-text-primary-on-color bg-bg-dark hover:bg-[#3C3D44] hover:border-[#3C3D44] border-md border-bg-dark rounded-full transition-colors body-sm-medium cursor-pointer"
                     >
                       <User className="w-3.5 h-3.5" />
                       {lang === "vi" ? "Đăng nhập" : "Sign In"}

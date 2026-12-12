@@ -55,13 +55,13 @@ export function NavPicker({
         aria-controls={menuId}
         data-testid={testId}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex items-center gap-1 px-3 py-[7px] text-text-primary rounded-full cursor-pointer transition-colors hover:bg-[rgba(0,0,0,0.06)] ${
+        className={`inline-flex items-center gap-1 px-3 lg:max-[1099px]:px-1.5 py-[7px] text-text-primary rounded-full cursor-pointer transition-colors hover:bg-[rgba(0,0,0,0.06)] ${
           open ? "bg-[rgba(0,0,0,0.06)]" : ""
         }`}
       >
         {trigger}
         <ChevronDown
-          className={`w-3 h-3 ml-0.5 text-text-tertiary transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`w-3 h-3 ml-0.5 lg:max-[1099px]:hidden text-text-tertiary transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
       </button>
       {open && (
