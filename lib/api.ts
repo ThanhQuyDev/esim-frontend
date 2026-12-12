@@ -1394,7 +1394,7 @@ export async function fetchSeoConfigByUrl(
       const encodedUrl = encodeURIComponent(u);
       const res = await fetch(
         `${API_BASE_URL}/api/v1/seo-configs/by-url?url=${encodedUrl}`,
-        cacheOptions
+        { ...cacheOptions, headers: siteHeaders() }
       );
       if (!res.ok) continue;
       const data: SeoConfig = await res.json();
