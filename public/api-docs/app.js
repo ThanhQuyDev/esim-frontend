@@ -5,11 +5,39 @@
 (function () {
   'use strict';
 
-  var D = window.ESIM_API_DOCS;
+  // Tiếng Anh: en.js là bảng tra "câu tiếng Việt" -> "câu tiếng Anh". Câu chưa
+  // dịch thì hiện tiếng Việt; chạy scripts/check-api-docs-en.mjs để tìm câu sót.
+  var EN = document.documentElement.lang === 'en';
+  var DICT = (EN && window.ESIM_API_DOCS_EN) || {};
+  var BLOCK = /(<\/?(?:p|ul|ol|li|table|thead|tbody|tr|td|th|h3|h4|div|dl|dt|dd|pre)\b[^>]*>|\n)/;
+  function tr(s) {
+    if (!EN) return s;
+    return s
+      .split(BLOCK)
+      .map(function (x) {
+        var t = x.trim();
+        return t && Object.prototype.hasOwnProperty.call(DICT, t) ? x.replace(t, function () { return DICT[t]; }) : x;
+      })
+      .join('');
+  }
+  /** Dịch cả cây nội dung, trừ ví dụ JSON: API trả đúng như vậy. */
+  function trTree(v) {
+    if (typeof v === 'string') return tr(v);
+    if (Array.isArray(v)) return v.map(trTree);
+    if (!v || typeof v !== 'object') return v;
+    var o = {};
+    Object.keys(v).forEach(function (k) {
+      var sample = k === 'json' || k === 'bodyExample' || (k === 'body' && !Array.isArray(v[k]));
+      o[k] = sample || k === 'id' ? v[k] : trTree(v[k]);
+    });
+    return o;
+  }
+
+  var D = EN ? trTree(window.ESIM_API_DOCS) : window.ESIM_API_DOCS;
   var LANGS = { curl: 'cURL', node: 'Node.js', php: 'PHP', python: 'Python' };
-  var KEYS = { live: 'esk_live_KEY_CUA_BAN', test: 'esk_test_KEY_CUA_BAN' };
+  var KEYS = { live: EN ? 'esk_live_YOUR_KEY' : 'esk_live_KEY_CUA_BAN', test: EN ? 'esk_test_YOUR_KEY' : 'esk_test_KEY_CUA_BAN' };
   var IDEM = '4f1c2a7e-0b9d-4e55-9c1a-2d7f3b8e6a10';
-  var RATE_LABEL = { write: 'Nhóm write · 60 lần/phút', supplier: 'Nhóm supplier · 30 lần/phút' };
+  var RATE_LABEL = { write: tr('Nhóm write · 60 lần/phút'), supplier: tr('Nhóm supplier · 30 lần/phút') };
 
   var state = {
     env: read('esim-docs-env', 'live'),
@@ -170,7 +198,7 @@
       L.push('  headers: {');
       L.push('    Authorization: `Bearer ${process.env.ESIM_API_KEY}`, // ' + key);
       if (body) L.push("    'Content-Type': 'application/json',");
-      if (ep.idem) L.push("    'Idempotency-Key': '" + IDEM + "', // tạo mới cho mỗi đơn, lưu cùng đơn");
+      if (ep.idem) L.push("    'Idempotency-Key': '" + IDEM + "', " + tr('// tạo mới cho mỗi đơn, lưu cùng đơn'));
       L.push('  },');
       if (body) L.push('  body: JSON.stringify(' + literal(body, 'node', '  ') + '),');
       L.push('});');
@@ -222,6 +250,11 @@
     return L.join('\n');
   }
 
+  function sampleJson(v) {
+    var s = JSON.stringify(v, null, 2);
+    return EN ? s.replace('… tới 365 ngày', '… up to 365 days') : s;
+  }
+
   // ------------------------------------------------------------ khối code ở cột phải
 
   var blocks = []; // { el, get(lang, env) -> { text, kind, langs } }
@@ -238,7 +271,7 @@
     opts = opts || {};
     var id = blocks.length;
     blocks.push({ get: get, label: opts.label });
-    return '<div class="ex-block" data-block="' + id + '"><div class="ex-bar"></div><pre class="ex-code"><code></code></pre><div class="more"><button type="button">Xem thêm</button></div></div>';
+    return '<div class="ex-block" data-block="' + id + '"><div class="ex-bar"></div><pre class="ex-code"><code></code></pre><div class="more"><button type="button">' + tr('Xem thêm') + '</button></div></div>';
   }
 
   function paintBlock(el) {
@@ -258,8 +291,8 @@
     bar.innerHTML =
       head +
       '<span class="grow"></span>' +
-      '<button type="button" class="ex-btn wrap-btn' + (el.classList.contains('wrap') ? ' on' : '') + '" title="Xuống dòng">' + wrapIcon() + '</button>' +
-      '<button type="button" class="ex-btn copy-btn" title="Chép">' + copyIcon() + '</button>';
+      '<button type="button" class="ex-btn wrap-btn' + (el.classList.contains('wrap') ? ' on' : '') + '" title="' + tr('Xuống dòng') + '">' + wrapIcon() + '</button>' +
+      '<button type="button" class="ex-btn copy-btn" title="' + tr('Chép') + '">' + copyIcon() + '</button>';
     el._text = r.text;
     el.querySelector('code').innerHTML = highlight(r.text, r.kind);
     var lines = r.text.split('\n').length;
@@ -282,7 +315,7 @@
     if (r.code) html += codeBlock(fromMap(r.code));
     else if (r.json !== undefined)
       html += codeBlock(function () {
-        return { text: JSON.stringify(r.json, null, 2), kind: 'json', label: 'json' };
+        return { text: sampleJson(r.json), kind: 'json', label: 'json' };
       });
     else
       html += codeBlock(function (lang, env) {
@@ -301,7 +334,7 @@
 
   function paramRows(list, withReq) {
     return list.map(function (p) {
-      var req = withReq ? (p[2] ? '<span class="req">bắt buộc</span>' : '<span class="opt">không bắt buộc</span>') : '';
+      var req = withReq ? (p[2] ? '<span class="req">' + tr('bắt buộc') + '</span>' : '<span class="opt">' + tr('không bắt buộc') + '</span>') : '';
       var desc = withReq ? p[3] : p[2];
       return (
         '<tr><td class="param-name"><code>' + esc(p[0]) + '</code></td><td><span class="param-type">' + esc(p[1]) + '</span>' + (req ? '<br>' + req : '') + '</td><td>' + desc + '</td></tr>'
@@ -318,51 +351,51 @@
     left += '<div class="ep-head"><span class="method m-' + ep.method + '">' + ep.method + '</span><h2>' + esc(ep.title) + '</h2></div>';
     left +=
       '<div class="ep-url mono"><span><span class="base">' + esc(D.base) + '</span><span class="path">' + esc(ep.path) + '</span></span>' +
-      '<button type="button" class="icon-btn copy-url" title="Chép địa chỉ" data-copy="' + esc(D.base + ep.path) + '">' + copyIcon() + '</button></div>';
+      '<button type="button" class="icon-btn copy-url" title="' + tr('Chép địa chỉ') + '" data-copy="' + esc(D.base + ep.path) + '">' + copyIcon() + '</button></div>';
 
     var tags = [];
-    if (ep.idem) tags.push('<span class="tag money">Trừ ví</span><span class="tag idem">Nên gửi Idempotency-Key</span>');
+    if (ep.idem) tags.push('<span class="tag money">' + tr('Trừ ví') + '</span><span class="tag idem">' + tr('Nên gửi Idempotency-Key') + '</span>');
     if (ep.rate) tags.push('<span class="tag ' + ep.rate + '">' + RATE_LABEL[ep.rate] + '</span>');
-    if (ep.sandbox) tags.push('<span class="tag sandbox">Chỉ key sandbox</span>');
+    if (ep.sandbox) tags.push('<span class="tag sandbox">' + tr('Chỉ key sandbox') + '</span>');
     if (tags.length) left += '<div class="tags">' + tags.join('') + '</div>';
 
     left += ep.desc || '';
 
     var headers = [['Authorization', 'string', true, '<code>Bearer ' + '&lt;key&gt;</code>']];
     if (ep.bodyExample) headers.push(['Content-Type', 'string', true, '<code>application/json</code>']);
-    if (ep.idem) headers.push(['Idempotency-Key', 'string', false, 'Chuỗi ngẫu nhiên mỗi đơn, tối đa 255 ký tự. Xem <a href="#idempotency">chống mua trùng</a>']);
-    left += '<div class="params-title">Header</div>' + table(['Tên', 'Kiểu', 'Mô tả'], paramRows(headers, true));
+    if (ep.idem) headers.push(['Idempotency-Key', 'string', false, '' + tr('Chuỗi ngẫu nhiên mỗi đơn, tối đa 255 ký tự. Xem <a href="#idempotency">chống mua trùng</a>') + '']);
+    left += '<div class="params-title">Header</div>' + table(['Tên', 'Kiểu', 'Mô tả'].map(tr), paramRows(headers, true));
 
-    if (ep.pathParams) left += '<div class="params-title">Tham số đường dẫn</div>' + table(['Tên', 'Kiểu', 'Mô tả'], paramRows(ep.pathParams.map(function (p) {
+    if (ep.pathParams) left += '<div class="params-title">' + tr('Tham số đường dẫn') + '</div>' + table(['Tên', 'Kiểu', 'Mô tả'].map(tr), paramRows(ep.pathParams.map(function (p) {
       return [p[0], p[1], true, p[2]];
     }), true));
 
     if (ep.query)
       left +=
-        '<div class="params-title">Tham số query <small>đều không bắt buộc</small></div>' +
+        '<div class="params-title">' + tr('Tham số query') + ' <small>' + tr('đều không bắt buộc') + '</small></div>' +
         table(
-          ['Tên', 'Kiểu', 'Mô tả', 'Ví dụ'],
+          ['Tên', 'Kiểu', 'Mô tả', 'Ví dụ'].map(tr),
           ep.query.map(function (q) {
             return '<tr><td class="param-name"><code>' + esc(q[0]) + '</code></td><td><span class="param-type">' + esc(q[1]) + '</span></td><td>' + q[2] + '</td><td>' + (q[3] ? '<code>' + esc(q[3]) + '</code>' : '') + '</td></tr>';
           }),
         );
 
-    if (ep.body) left += '<div class="params-title">Body</div>' + table(['Trường', 'Kiểu', 'Mô tả'], paramRows(ep.body, true));
+    if (ep.body) left += '<div class="params-title">Body</div>' + table(['Trường', 'Kiểu', 'Mô tả'].map(tr), paramRows(ep.body, true));
 
-    if (ep.fields) left += '<div class="params-title">' + esc(ep.fieldsTitle || 'Các trường trong kết quả') + '</div>' + table(['Trường', 'Kiểu', 'Ý nghĩa'], paramRows(ep.fields, false));
+    if (ep.fields) left += '<div class="params-title">' + esc(ep.fieldsTitle || tr('Các trường trong kết quả')) + '</div>' + table(['Trường', 'Kiểu', 'Ý nghĩa'].map(tr), paramRows(ep.fields, false));
 
     if (ep.after) left += ep.after;
 
     if (ep.errors && ep.errors.length)
       left +=
-        '<div class="params-title">Lỗi hay gặp</div><div class="err-list">' +
+        '<div class="params-title">' + tr('Lỗi hay gặp') + '</div><div class="err-list">' +
         ep.errors.map(function (c) {
           return '<a href="#err-' + c + '"><code>' + c + '</code></a>';
         }).join('') +
         '</div>';
 
     // cột phải
-    var right = '<div class="ex-title"><span>Ví dụ request</span></div>';
+    var right = '<div class="ex-title"><span>' + tr('Ví dụ request') + '</span></div>';
     right += codeBlock(function (lang, env) {
       return { text: requestCode(ep, lang, env), kind: 'code', lang: lang, langs: Object.keys(LANGS) };
     });
@@ -371,7 +404,7 @@
     if (resps.length) {
       var rid = 'r-' + ep.id;
       right +=
-        '<div class="ex-title"><span>Ví dụ response</span><span style="display:flex;align-items:center;gap:8px">' +
+        '<div class="ex-title"><span>' + tr('Ví dụ response') + '</span><span style="display:flex;align-items:center;gap:8px">' +
         (resps.length > 1
           ? '<select class="resp-sel" data-resp="' + rid + '">' + resps.map(function (r, i) {
               return '<option value="' + i + '">' + r.status + ' · ' + esc(r.name) + '</option>';
@@ -382,7 +415,7 @@
       var html = codeBlock(function () {
         var r = resps[holder.i];
         if (r.raw) return { text: r.raw, kind: 'raw', label: 'http' };
-        return { text: JSON.stringify(r.body, null, 2), kind: 'json', label: 'json' };
+        return { text: sampleJson(r.body), kind: 'json', label: 'json' };
       });
       right += html.replace('class="ex-block"', 'class="ex-block" id="' + rid + '"');
       respHolders[rid] = { holder: holder, list: resps };
@@ -440,7 +473,7 @@
   var openFolders = {};
 
   function renderSidebar(q) {
-    var html = '<span class="side-title">API đối tác esim.vn</span>';
+    var html = '<span class="side-title">' + tr('API đối tác esim.vn') + '</span>';
     var any = false;
     D.groups.forEach(function (g) {
       var items = g.items.filter(function (it) {
@@ -462,7 +495,7 @@
           return sideLink(it, q);
         }).join('') + '</div></div>';
     });
-    if (!any) html += '<div class="side-empty">Không có mục nào khớp.</div>';
+    if (!any) html += '<div class="side-empty">' + tr('Không có mục nào khớp.') + '</div>';
     $('sidebar').innerHTML = html;
     markActive(activeId, false);
   }
@@ -483,7 +516,7 @@
         first = false;
       });
     });
-    html += '<div class="footer">esim.vn · Cần hỗ trợ tích hợp, nhắn esim.vn qua mục Hỗ trợ trong Cổng đối tác và gửi kèm <code>requestId</code> nếu có.</div>';
+    html += '<div class="footer">esim.vn · ' + tr('Cần hỗ trợ tích hợp, nhắn esim.vn qua mục Hỗ trợ trong Cổng đối tác và gửi kèm <code>requestId</code> nếu có.') + '</div>';
     $('content').innerHTML = html;
 
     D.groups.forEach(function (g) {
@@ -603,7 +636,7 @@
       }
       var header = [];
       if (ep.bodyExample) header.push({ key: 'Content-Type', value: 'application/json' });
-      if (ep.idem) header.push({ key: 'Idempotency-Key', value: '{{$guid}}', description: 'Mỗi đơn mới một key' });
+      if (ep.idem) header.push({ key: 'Idempotency-Key', value: '{{$guid}}', description: tr('Mỗi đơn mới một key') });
       var req = { method: ep.method, header: header, url: url, description: strip2(ep.desc) };
       if (ep.bodyExample) req.body = { mode: 'raw', raw: JSON.stringify(ep.bodyExample, null, 2), options: { raw: { language: 'json' } } };
       return req;
@@ -632,7 +665,7 @@
                   code: r.status,
                   _postman_previewlanguage: 'json',
                   header: [{ key: 'Content-Type', value: 'application/json' }],
-                  body: JSON.stringify(r.body, null, 2),
+                  body: sampleJson(r.body),
                 };
               }),
           };
@@ -641,8 +674,8 @@
     });
     return {
       info: {
-        name: 'esim.vn — API đối tác',
-        description: 'Bộ lệnh API đối tác esim.vn. Điền biến apiKey (esk_test_… để thử sandbox). Tài liệu: ' + location.origin + '/api-docs',
+        name: tr('esim.vn — API đối tác'),
+        description: tr('Bộ lệnh API đối tác esim.vn. Điền biến apiKey (esk_test_… để thử sandbox). Tài liệu:') + ' https://docs.esim.vn' + (EN ? '/en' : ''),
         schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
       },
       auth: { type: 'bearer', bearer: [{ key: 'token', value: '{{apiKey}}', type: 'string' }] },
@@ -682,7 +715,7 @@
 
   function copy(text) {
     function done() {
-      toast('Đã chép');
+      toast(tr('Đã chép'));
     }
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(done, fallback);
@@ -734,7 +767,7 @@
       state.env = this.value;
       save('esim-docs-env', state.env);
       repaintKeepingPlace();
-      toast(state.env === 'live' ? 'Mã mẫu dùng key chính thức' : 'Mã mẫu dùng key sandbox');
+      toast(state.env === 'live' ? tr('Mã mẫu dùng key chính thức') : tr('Mã mẫu dùng key sandbox'));
     });
     $('langSel').addEventListener('change', function () {
       setLang(this.value);
@@ -746,13 +779,19 @@
       document.documentElement.classList.toggle('single', state.layout === 'single');
       if (anchor) anchor.el.scrollIntoView();
     });
+    var links = document.querySelectorAll('.lang-switch a');
+    for (var i = 0; i < links.length; i++)
+      links[i].addEventListener('click', function () {
+        // Giữ đúng mục đang đọc khi đổi ngôn ngữ.
+        this.hash = activeId || '';
+      });
     $('themeBtn').addEventListener('click', function () {
       var dark = document.documentElement.classList.toggle('dark');
       save('esim-docs-theme', dark ? 'dark' : 'light');
     });
     $('postmanBtn').addEventListener('click', function () {
       download('esim-vn-partner-api.postman_collection.json', JSON.stringify(postmanCollection(), null, 2));
-      toast('Đã tải bộ lệnh Postman');
+      toast(tr('Đã tải bộ lệnh Postman'));
     });
 
     // Tìm kiếm

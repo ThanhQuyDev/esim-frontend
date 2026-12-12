@@ -8,10 +8,15 @@
   <!-- Tài liệu gửi đối tác đã được duyệt; chưa đưa lên công cụ tìm kiếm. -->
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="/api-docs/docs.css?v=1" />
+  <link rel="stylesheet" href="/api-docs/docs.css?v=2" />
   <script>
     // Đặt giao diện sáng / tối trước khi vẽ trang để khỏi nháy.
     (function () {
+      // Tiếng Anh: docs.esim.vn/en, hoặc /api-docs?lang=en ở các tên miền khác.
+      if (/\/en\/?$/.test(location.pathname) || /[?&]lang=en\b/.test(location.search)) {
+        document.documentElement.lang = 'en';
+        document.title = 'Partner API documentation · esim.vn';
+      }
       try {
         var t = localStorage.getItem('esim-docs-theme');
         if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -28,10 +33,10 @@
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="Mở mục lục">
         <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
-      <a class="brand" href="/" title="esim.vn">
+      <a class="brand" href="https://esim.vn" title="esim.vn">
         <img src="/logo.svg" alt="esim.vn" height="26" />
       </a>
-      <span class="brand-sub">Tài liệu API đối tác</span>
+      <span class="brand-sub" data-en="Partner API docs">Tài liệu API đối tác</span>
       <div class="spacer"></div>
       <label class="search">
         <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -45,21 +50,21 @@
     </div>
     <div class="topbar-row controls">
       <label class="ctl">
-        <span>Môi trường</span>
+        <span data-en="Environment">Môi trường</span>
         <select id="envSel">
-          <option value="live">Chính thức (esk_live_)</option>
+          <option value="live" data-en="Live (esk_live_)">Chính thức (esk_live_)</option>
           <option value="test">Sandbox (esk_test_)</option>
         </select>
       </label>
       <label class="ctl layout-ctl">
-        <span>Bố cục</span>
+        <span data-en="Layout">Bố cục</span>
         <select id="layoutSel">
-          <option value="double">Hai cột</option>
-          <option value="single">Một cột</option>
+          <option value="double" data-en="Two columns">Hai cột</option>
+          <option value="single" data-en="One column">Một cột</option>
         </select>
       </label>
       <label class="ctl">
-        <span>Ngôn ngữ</span>
+        <span data-en="Code">Mã mẫu</span>
         <select id="langSel">
           <option value="curl">cURL</option>
           <option value="node">Node.js</option>
@@ -69,6 +74,10 @@
       </label>
       <div class="spacer"></div>
       <span class="base-url" title="Base URL"><code id="baseUrl"></code></span>
+      <div class="lang-switch" role="group" aria-label="Ngôn ngữ / Language">
+        <a class="vi" href="?lang=vi" lang="vi" title="Tiếng Việt">VI</a>
+        <a class="en" href="?lang=en" lang="en" title="English">EN</a>
+      </div>
       <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng / tối" title="Sáng / tối">
         <svg class="moon" viewBox="0 0 24 24" width="18" height="18"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" fill="currentColor"/></svg>
         <svg class="sun" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -86,7 +95,26 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="/api-docs/data.js?v=1"></script>
-  <script src="/api-docs/app.js?v=1"></script>
+  <script>
+    (function () {
+      // docs.esim.vn dùng đường dẫn / và /en; nơi khác dùng ?lang=.
+      if (location.hostname === 'docs.esim.vn') {
+        document.querySelector('.lang-switch .vi').href = '/';
+        document.querySelector('.lang-switch .en').href = '/en';
+      }
+      if (document.documentElement.lang !== 'en') return;
+      document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = el.getAttribute('data-en'); });
+      document.getElementById('search').placeholder = 'Search endpoints, fields, error codes…';
+      document.getElementById('postmanBtn').title = 'Download the requests for Postman';
+      document.getElementById('menuBtn').setAttribute('aria-label', 'Open contents');
+      document.getElementById('sidebar').setAttribute('aria-label', 'Contents');
+      var theme = document.getElementById('themeBtn');
+      theme.title = 'Light / dark';
+      theme.setAttribute('aria-label', 'Switch light / dark');
+      document.write('<script src="/api-docs/en.js?v=2"><\/script>');
+    })();
+  </script>
+  <script src="/api-docs/data.js?v=2"></script>
+  <script src="/api-docs/app.js?v=2"></script>
 </body>
 </html>

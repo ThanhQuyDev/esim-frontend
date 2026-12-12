@@ -200,7 +200,7 @@
 
   var D = {
     title: 'Tài liệu API đối tác esim.vn',
-    version: 'Phiên bản 1 · cập nhật 29/11/2026',
+    version: 'Phiên bản 1 · cập nhật 12/12/2026',
     base: 'https://api.esim.vn/api/v1/partner-api',
     samples: { orderNumber: ORDER_NO, iccid: ICCID },
     groups: [],
