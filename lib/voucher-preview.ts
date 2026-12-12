@@ -36,6 +36,8 @@ export interface VoucherCandidate {
   maxDiscountAmount?: number | null;
   /** Set for a partner (KOL) code — theirs to hand out, not ours to advertise. */
   partnerId?: number | null;
+  /** What the API says instead of naming the partner (13/12/2026). */
+  partnerOnly?: boolean;
   /**
    * Admin switch: a private code works when typed in but is never listed
    * (#081). The API already withholds these from anonymous callers; this
@@ -67,7 +69,7 @@ export function isPubliclyOfferable(
   if (coupon.isPublic === false) return false;
   // A KOL's code belongs to that KOL's audience. Advertising it to everyone
   // would hand out their commission and their exclusivity.
-  if (coupon.partnerId != null) return false;
+  if (coupon.partnerId != null || coupon.partnerOnly) return false;
   // A code has to actually take something off: a percentage, or a flat amount
   // for a fixed-amount code, whose percentage is 0 by definition (#082).
   const hasValue =

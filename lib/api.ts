@@ -2,6 +2,7 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.esim.vn";
 
+import { siteHeaders } from "./site-headers";
 import { mockSupportedDevices } from "./mock-supported-devices";
 import { pickContextFaqs } from "./faq-context";
 
@@ -248,9 +249,11 @@ export interface Plan {
   provider: string;
   providerPlanId: string;
   name: string;
-  /** The name under the one naming rule (vande #020); `name` is the supplier's. */
+  /** Our own name, when it differs from `name` (domestic plans). */
+  displayName?: string | null;
+  /** @deprecated admin answers only. */
   standardName?: string | null;
-  slug: string;
+  slug?: string;
   countryCode?: string;
   destinationId?: number;
   destination?: Destination;
@@ -260,8 +263,11 @@ export interface Plan {
   dataMb: number;
   costPrice: number;
   price: number;
-  retailPrice: number;
-  currency: string;
+  /** The struck-out price in đồng, as printed; read it with `planListVnd`. */
+  listPriceVnd?: number | null;
+  /** Not sent to visitors any more (13/12/2026). */
+  retailPrice?: number;
+  currency?: string;
   sms?: number | null;
   call?: number | null;
   type: string;
@@ -554,6 +560,8 @@ interface FetchOptions {
    * detail page so the backend can return FAQs attached to that post.
    */
   blogId?: string;
+  /** The sitemap's request: keeps `updatedAt`, its lastmod (13/12/2026). */
+  sitemap?: boolean;
   /** Generic `type` query param (e.g. `trang_chu` | `quoc_gia` | `khu_vuc`). */
   type?: string;
 }
@@ -655,7 +663,7 @@ async function apiFetch<T>(
   const queryString = params.toString();
   const url = `${API_BASE_URL}${endpoint}${queryString ? `?${queryString}` : ""}`;
 
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = siteHeaders(options.sitemap ? "sitemap" : "1");
   if (options.lang) {
     headers["x-custom-lang"] = options.lang;
   }

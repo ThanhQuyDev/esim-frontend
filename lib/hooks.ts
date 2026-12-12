@@ -1005,6 +1005,7 @@ export interface EsimInfo {
 export interface OrderItemPlan {
   /** The name under the one naming rule (vande-0411 #043). */
   standardName?: string | null;
+  displayName?: string | null;
   id: number;
   name: string;
   slug: string;
@@ -1216,6 +1217,7 @@ interface ApiCartItemPlan {
   name: string;
   /** The name under the one naming rule (vande #020). */
   standardName?: string | null;
+  displayName?: string | null;
   slug: string;
   dataMb: number;
   durationDays: number;
@@ -1341,8 +1343,10 @@ export function useCart() {
           id: String(item.id),
           planId: item.planId,
           name:
-            withChosenDays(item.plan?.standardName, item.periodNum) ||
-            item.plan?.name ||
+            withChosenDays(
+              item.plan?.displayName || item.plan?.standardName || item.plan?.name,
+              item.periodNum,
+            ) ||
             `Plan #${item.planId}`,
           description: `${(item.plan?.type === 'unlimited' || item.plan?.type === 'unlimited-reduce') ? 'Unlimited' : item.plan?.dataMb ? dataLabel : "?"} / ${(item.periodNum ?? item.plan?.durationDays) || "?"} days`,
           price: 0,

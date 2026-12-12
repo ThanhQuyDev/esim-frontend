@@ -47,8 +47,8 @@ async function safely<T>(load: () => Promise<T>, fallback: T): Promise<T> {
  */
 export async function GET(request: Request): Promise<Response> {
   const [destinations, regions, blogs, helpArticles, carriers] = await Promise.all([
-    safely(() => getDestinations({ limit: CATALOGUE_LIMIT }).then((r) => r.data), []),
-    safely(() => getRegions({ limit: CATALOGUE_LIMIT }).then((r) => r.data), []),
+    safely(() => getDestinations({ limit: CATALOGUE_LIMIT, sitemap: true }).then((r) => r.data), []),
+    safely(() => getRegions({ limit: CATALOGUE_LIMIT, sitemap: true }).then((r) => r.data), []),
     safely(() => getBlogs({ limit: CONTENT_LIMIT }).then((r) => r.data), []),
     safely(() => fetchHelpCenterArticles().then((r) => r.data), []),
     safely(() => getLocalCarriers(), []),

@@ -16,7 +16,7 @@ export function withChosenDays(name: string | null | undefined, days: number | n
  */
 export function planDisplayName(
   plan:
-    | { name?: string | null; standardName?: string | null; call?: number | null; sms?: number | null }
+    | { name?: string | null; displayName?: string | null; standardName?: string | null; call?: number | null; sms?: number | null }
     | null
     | undefined,
   /** The days a day pass was bought for: "… - 1 day" reads "… - 30 days" (vande-1411 #011). */
@@ -24,7 +24,7 @@ export function planDisplayName(
 ): string {
   // The name under the one naming rule when the plan has one (vande #020):
   // "China - Total 5 GB - 7 days", not the supplier's "China 5GB / 7day".
-  const base = (withChosenDays(plan?.standardName, chosenDays) || plan?.name)?.trim() ?? "";
+  const base = withChosenDays(plan?.displayName || plan?.standardName || plan?.name, chosenDays).trim();
   if (!base) return "";
   const parts = [base];
   const call = Number(plan?.call) || 0;

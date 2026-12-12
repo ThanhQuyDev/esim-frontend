@@ -38,8 +38,7 @@ export function planCartItem(
     planId: plan.id,
     // The days bought, not the day pass's 1 (vande-1411 #011).
     name:
-      withChosenDays(plan.standardName, cartDurationDays) ||
-      plan.name ||
+      withChosenDays(plan.displayName || plan.standardName || plan.name, cartDurationDays) ||
       `eSIM ${destination || ""}`.trim(),
     description: `${data} / ${displayDays} days`,
     price: unitPrice,

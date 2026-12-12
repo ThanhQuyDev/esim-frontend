@@ -1,5 +1,6 @@
 import type { Destination, Plan, PlansByDestinationResponse, Region } from "@/lib/api";
 import { multidayFactor, multidayVnd } from "@/lib/multiday-price";
+import { planListVnd } from "@/lib/plan-list-price";
 import { roundVndToThousands } from "@/lib/utils";
 
 // ===== Dictionary shape for destinationPage =====
@@ -221,17 +222,6 @@ export function calcTotalPrice(plan: Plan, days: number): number {
 }
 
 /**
- * Calculate the total retail price (before discount) for a selected plan.
- * When a plan has a discount, the retail price is the original (undiscounted) price.
- */
-export function calcTotalRetailPrice(plan: Plan, days: number): number {
-  if (plan.isAbleMultidate) {
-    return Number(plan.retailPrice) * multidayFactor(plan, days);
-  }
-  return Number(plan.retailPrice);
-}
-
-/**
  * The saving to advertise, as a whole percent.
  */
 export function savingPercent(totalRetail: number, totalPrice: number): number {
@@ -269,7 +259,7 @@ export function calcTotalVndPrice(plan: Plan, days: number): number {
 /**
  * Calculate the total VND retail price.
  * When a plan has a discount, the "retail" is the original undiscounted vndPrice.
- * Otherwise, derive from the USD retail/price ratio.
+ * Otherwise the plan's own struck-out price, 0 when it has none.
  */
 export function calcTotalVndRetailPrice(plan: Plan, days: number): number {
   if (plan.discount != null && plan.discount > 0) {
@@ -277,11 +267,7 @@ export function calcTotalVndRetailPrice(plan: Plan, days: number): number {
     const base = plan.isAbleMultidate ? multidayVnd(plan, days) : Number(plan.vndPrice);
     return base;
   }
-  const price = Number(plan.price);
-  const retailPrice = Number(plan.retailPrice);
-  const vndPrice = Number(plan.vndPrice);
-  // Derive VND retail from the USD ratio
-  const vndRetail = price > 0 ? roundVndToThousands((vndPrice * retailPrice) / price) : 0;
+  const vndRetail = planListVnd(plan);
   if (plan.isAbleMultidate) {
     return roundVndToThousands(vndRetail * multidayFactor(plan, days));
   }

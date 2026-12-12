@@ -78,7 +78,7 @@ export function PlanTagBadges({ tags, lang = "vi", className = "" }: PlanTagBadg
  */
 export function ProviderBadge({ plan }: { plan: Plan }) {
   if (!plan.isLocalInventory && plan.provider !== 'viettel') return null;
-  const provider = (plan.provider || "").toUpperCase();
+  const provider = (plan.provider || plan.operatorName || "").toUpperCase();
   if (!provider) return null;
   return (
     <span

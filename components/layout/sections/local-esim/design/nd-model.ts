@@ -1,3 +1,4 @@
+import { planListVnd } from "@/lib/plan-list-price";
 import { carrierNetworkLine } from "@/lib/plan-network";
 import { tr } from "./design-i18n-core";
 import type { DomesticOffer, Plan } from "@/lib/api";
@@ -235,24 +236,9 @@ export function priceVnd(plan: Plan): number {
   return Number(plan.vndPrice) || 0;
 }
 
-/**
- * The list price shown struck through ("Giá gốc"), from the plan's retail
- * price, rounded to thousands — the same figure the old page showed.
- */
+/** The list price shown struck through ("Giá gốc"); 0 when there is none. */
 export function listVnd(plan: Plan): number {
-  const price = Number(plan.price);
-  const retail = Number(plan.retailPrice);
-  const vnd = priceVnd(plan);
-  // Stock imported by file: "Sell Price" is the carrier's retail price in VND,
-  // struck through as it is (vande-0612 #019). Scaling it by cost/price, as
-  // for a supplier's USD prices, gave a figure nobody wrote.
-  if (plan.isLocalInventory) {
-    const list = Math.round(retail);
-    return retail > 0 && list > vnd ? list : 0;
-  }
-  if (!(price > 0) || !(retail > 0)) return 0;
-  const list = Math.round((vnd * retail) / price / 1000) * 1000;
-  return list > vnd ? list : 0;
+  return planListVnd(plan);
 }
 
 /** Renewal fee per cycle: "119.000₫/30 ngày". */

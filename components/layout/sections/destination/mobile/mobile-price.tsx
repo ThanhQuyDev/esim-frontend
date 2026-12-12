@@ -1,5 +1,6 @@
 "use client";
 
+import { planListVnd } from "@/lib/plan-list-price";
 import type { Plan } from "@/lib/api";
 import type { DestinationDict } from "../types";
 import {
@@ -10,7 +11,6 @@ import {
   savingPercent,
 } from "../types";
 import { useMoney } from "@/lib/money";
-import { roundVndToThousands } from "@/lib/utils";
 import { VoucherPrice } from "../voucher-price";
 
 interface MobilePriceProps {
@@ -66,13 +66,7 @@ export function MobilePrice({
       if (selectedPlan.discount != null && selectedPlan.discount > 0) {
         totalRetail = Number(selectedPlan.vndPrice) * quantity;
       } else {
-        const price = Number(selectedPlan.price);
-        const retailPrice = Number(selectedPlan.retailPrice);
-        const vndRetail =
-          price > 0
-            ? roundVndToThousands((Number(selectedPlan.vndPrice) * retailPrice) / price)
-            : 0;
-        totalRetail = vndRetail * quantity;
+        totalRetail = planListVnd(selectedPlan) * quantity;
       }
     } else {
       totalPrice = calcTotalVndPrice(selectedPlan, days) * quantity;
